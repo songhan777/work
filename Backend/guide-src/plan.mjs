@@ -196,7 +196,7 @@ const delivery = {
         table(['要核验的交付物', '阅读位置', '核验动作'], [
           ['架构与目录', '[系统架构](#ch1) · [工程初始化](#ch3)', '指出认证、事务、存储与异步任务各自所在位置'],
           ['下单实现与数据模型', '[核心业务](#ch6) · [数据库关系](#ch7)', '从请求字段追到 Order、Product 和 Outbox 的写入'],
-          ['异常与安全', '[并发控制](#ch8) · [安全设计](#ch9)', '重放请求、修改数量、使用无效令牌并检查响应'],
+          ['异常与安全', '[并发控制](#ch8) · [安全设计](#ch9) · [权限回归](#s18-3)', '执行 npm run test:security 检查不同用户的订单归属、重放和拒绝路径'],
           ['部署与巡检', '[测试](#ch10) · [部署](#ch11) · [流水线](#ch12) · [监控](#ch13)', '核对 examples/ 中的模板、运行平台权限和环境变量，按对应章节放入目标路径并在预发布环境演练'],
           ['稳定性与性能', '[容量估算](#ch14) · [锁等待演练](#s16-7)', '在同一独立实验库保留 API 进程，按第 16 章运行 scripts/lock-drill.cjs，核实阻塞双方、释放后的耗时与三笔交易结果']
         ]),
@@ -231,7 +231,8 @@ ORDER BY p.sku;`),
           ['已包含', '`POST /orders`', '首次与同参重放均为 201 且订单 ID 相同。覆盖非法数量 400、无效令牌 401、未知商品 404、库存不足或幂等键冲突 409'],
           ['账号扩展', '`POST /auth/register`、`POST /auth/login`、`POST /auth/refresh`、`POST /auth/logout`', '重复注册、刷新令牌重用、退出后刷新失败'],
           ['商品扩展', '`GET /products/:sku`、`PATCH /products/:sku`、`POST /inventory/adjustments`', '普通用户无法改价或调库存，管理员操作留痕'],
-          ['购物扩展', '`PUT /cart/items/:sku`、`GET /orders/:id`', '购物车重复设置结果一致，普通用户不能读取他人订单'],
+          ['已包含', '`GET /orders/:id`', '仅本人可查，未认证 401，格式错误 400，不存在和不可见统一 404。订单成功与拒绝响应均禁止缓存。'],
+          ['购物扩展', '`PUT /cart/items/:sku`', '购物车重复设置结果一致，并且按用户隔离'],
           ['支付扩展', '`POST /orders/:id/payment-intents`、`POST /webhooks/stripe`', '验证订单归属、状态与应付金额。无效签名被拒绝，重复通知与迟到通知有明确处理结果'],
           ['管理扩展', '`POST /uploads`、`GET /admin/audit?sku=TEA-01`', '上传者具备管理权限，文件类型与大小受限，审计记录按 SKU 查询且脱敏'],
           ['开发扩展', '`GET /docs`、`GET /docs-json`、`GET /docs-yaml`', '按第 3 章的 [Swagger 默认路径](https://docs.nestjs.com/openapi/introduction)检查文档和两种接口描述，生产入口不暴露这三条路由'],

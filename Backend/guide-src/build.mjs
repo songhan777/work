@@ -1,4 +1,5 @@
 import core from './core.mjs'
+import security from './security.mjs'
 import plan from './plan.mjs'
 import business from './business.mjs'
 import ops from './ops.mjs'
@@ -14,9 +15,9 @@ import assert from 'node:assert/strict'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const req=createRequire(import.meta.url)
 const JSZip=req(req.resolve('jszip',{paths:[path.resolve(process.execPath,'../..'),process.cwd()]}))
-const chapters=[...core,...plan,...business,...ops,...reliability,...faults].sort((a,b)=>a.id-b.id)
+const chapters=[...core,...plan,...business,...ops,...reliability,...faults,...security].sort((a,b)=>a.id-b.id)
 const blocks=chapters.flatMap(ch=>ch.sections.flatMap(s=>s.blocks))
-assert.deepEqual(chapters.map(c=>c.id),Array.from({length:17},(_,i)=>i+1))
+assert.deepEqual(chapters.map(c=>c.id),Array.from({length:18},(_,i)=>i+1))
 for(const {sections} of chapters)for(const section of sections){
  assert(section.title && section.blocks.length)
  for(const block of section.blocks)if(block.type==='table')assert(block.rows.every(r=>r.length===block.heads.length),section.title)
@@ -27,10 +28,10 @@ const add=(k,v)=>zip.file('shop-api/'+k,v,{date:new Date('2026-12-01T00:00:00Z')
 for(const file of [
  '.env.example','.gitignore','compose.yaml','package.json','package-lock.json','tsconfig.json','README.md',
  'prisma/schema.prisma','prisma/migrations/migration_lock.toml','prisma/migrations/20261001000000_init/migration.sql','prisma/migrations/20261222000000_event_instants/migration.sql',
- 'scripts/init.cjs','scripts/local.cjs','scripts/seed.cjs','scripts/token.cjs','scripts/smoke.test.cjs','scripts/race.mjs',
+ 'scripts/init.cjs','scripts/local.cjs','scripts/seed.cjs','scripts/token.cjs','scripts/smoke.test.cjs','scripts/security.test.cjs','scripts/race.mjs',
  'src/db.ts','src/main.ts','src/orders.service.ts'
 ]) add(file,fs.readFileSync('shop-api/'+file))
-const templates=['Dockerfile','.dockerignore','compose.deploy.yaml','ops/release.sh','ops/shop.yaml','.github/workflows/release.yml','/etc/nginx/conf.d/shop.conf',
+const templates=['ops/security-check.sh','ops/auth-alert.yml','ops/auth-alert.test.yml','Dockerfile','.dockerignore','compose.deploy.yaml','ops/release.sh','ops/shop.yaml','.github/workflows/release.yml','/etc/nginx/conf.d/shop.conf',
  'eslint.config.mjs','test/amount.spec.ts','test/orders.spec.ts','jest.config.cjs','src/amount.ts','test/replay.k6.js','ops/prometheus.yml','ops/shop-alerts.yml','src/telemetry.ts',
  'ops/shop-alerts.test.yml','ops/alertmanager.local.yml','ops/receiver.cjs','ops/order-health.sql','scripts/replay.cjs','ops/grant-api.sql','db/order-history.sql','db/order-history-index.sql','ops/lock-waits.sql']
 add('scripts/lock-drill.cjs',blocks.find(b=>b.file==='scripts/lock-drill.cjs').text.trimEnd()+'\n')
@@ -72,6 +73,11 @@ function highlight(text,lang){
 function render(b){
  if(typeof b==='string')return '<p>'+inline(b)+'</p>'
  const {type,items,heads,rows,title,tone,file}=b
+ if(type==='authDemo')return `<div class="budget authlab" id="authlab">
+ <div class="row"><strong>查单权限实验</strong><small>本地模拟 · 不发请求</small></div>
+ <div class="budgetInputs"><label>当前身份<select id="secUser"><option value="a">买家甲</option><option value="b">买家乙</option><option value="guest">未登录</option><option value="expired">令牌已过期</option></select></label>
+ <label>要读取的订单<select id="secOrder"><option value="a">甲的订单</option><option value="b">乙的订单</option><option value="missing">不存在的订单</option><option value="invalid">编号格式错误</option></select></label></div>
+ <output aria-live="polite" aria-atomic="true" for="secUser secOrder"><strong>200</strong><span>返回本人订单的六个字段。</span></output></div>`
  if(type==='budget')return `<div class="budget" id="budget">
  <div class="row"><strong>错误预算计算器</strong><small>滚动 30 天 · 按请求计</small></div>
  <div class="budgetInputs"><label>合格请求总数<input id="volume" type="number" min="0" max="1000000000000" step="1" value="1000000" inputmode="numeric"></label>
@@ -130,7 +136,7 @@ const html=`<!DOCTYPE html><html lang="zh-CN"><head>
 <h1>Node.js 后端生产指南</h1>
 <p>从一笔订单出发，读懂架构设计、开发、部署与运维。</p>
 <div class="stats"><span>${ico('book',16)} ${chapters.length} 章</span><span>${ico('chart',16)} ${figures.length} 张图解</span><span>${ico('code',17)} ${nc} 段示例</span></div></div></div>
-<div class="sre-entry"><a href="#ch16">${ico('monitor',18)} 稳定性实战</a><a href="#s13-3">监控告警</a><a href="#s16-4">故障处置</a><a href="#s16-6">优化验证</a><a href="#s16-7">本地演练</a><a href="#ch17">故障案例 ${ico('arrow',15)}</a></div>
+<div class="sre-entry"><a href="#ch16">${ico('monitor',18)} 稳定性实战</a><a href="#s13-3">监控告警</a><a href="#s16-4">故障处置</a><a href="#s16-6">优化验证</a><a href="#s16-7">本地演练</a><a href="#ch17">故障案例</a><a href="#ch18">${ico('lock',16)} 后端安全</a></div>
 ${article}<footer id="refs"><h2>官方参考资料</h2><p>文档和示例压缩包已内嵌。以下链接需要网络，查阅时请切换到项目对应的版本。</p>${refs}<a href="#top">返回手册首页 ↑</a></footer></main>
 <aside class="rail"><div class="railTitle">${ico('list',16)} 本章目录</div><div id="outline"></div>
 <div class="quick"><b>快捷入口</b><button data-op="figlist">${ico('chart',16)} 图表索引</button><a href="#s3-1">${ico('code',16)} 运行示例项目</a><a href="#simulator">${ico('layers',16)} 下单实验</a><a href="#s15-4">${ico('check',16)} 发布检查清单</a><a href="#ch16">${ico('monitor',16)} 稳定性实战</a><a href="#ch17">${ico('warn',16)} 故障案例</a></div>

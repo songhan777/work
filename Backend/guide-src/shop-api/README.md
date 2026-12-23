@@ -23,17 +23,34 @@ npm start
 ```sh
 npm test
 npm run race
+npm run test:security
 ```
 
 重复请求应返回同一订单。并发抢最后一件应得到一个 201 和一个 409，最终库存为 0。
-每次测试会留下随机测试数据。用 Ctrl+C 停止服务，docker compose stop db 停库。
+前两组测试保留随机测试数据。安全回归创建两名独立用户，逐项核对 4 种身份与 4 类订单的 16 个组合，并检查拒绝请求、幂等键、返回字段、缓存头及库存和事件数量，结束时清理本轮记录。请使用独立实验库的建数账号，避免在生产运行或为生产 API 增加清理权限。
+
+`GET /orders/:id` 与下单共用 Bearer 认证。只能查本人的订单，不存在和不属于本人均返回 404。订单成功和失败响应均设置 `Cache-Control: no-store`，两者都不会返回 `userId`。两条健康检查仅用于内部探测。第 18 章配套的 `examples/ops/auth-alert.yml` 及 `auth-alert.test.yml` 依赖第 13 章的指标接入。`examples/ops/security-check.sh` 仅供受控 CI 环境按需接入。
+
+用 Ctrl+C 停止服务，docker compose stop db 停库。
 复用本地卷时保留原 .env。下一次用 docker compose up -d --wait db 和 npm start 恢复。
 
-## 手动下单（Bash）
+## 手动下单并查询本人订单（Bash）
 
 ```sh
-TOKEN="$(npm run token --silent)"
-curl -i http://127.0.0.1:3000/orders -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -H 'Idempotency-Key: demo-order-001' --data '{"sku":"TEA-01","qty":2}'
+# Bash · 终端 B 中执行，先打印回执，再用回执里的订单号查详情
+(
+  set -euo pipefail
+  token="$(npm run token --silent)"
+  api=http://127.0.0.1:3000
+  receipt="$(curl -fsS --max-time 8 "$api/orders" \
+    -H "Authorization: Bearer $token" \
+    -H 'Content-Type: application/json' \
+    -H 'Idempotency-Key: demo-order-001' \
+    --data '{"sku":"TEA-01","qty":2}')"
+  printf '%s\n' "$receipt"
+  id="$(node -p 'JSON.parse(require("node:fs").readFileSync(0,"utf8")).id' <<< "$receipt")"
+  curl -fiSs --max-time 8 "$api/orders/$id" -H "Authorization: Bearer $token"
+)
 ```
 
 测试令牌仅供本地使用，有效期 10 分钟。相同用户与键的购买参数必须一致。

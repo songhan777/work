@@ -222,7 +222,15 @@ mark{background:#fbe696;color:#243042;border-radius:3px}
  .casechart{padding:14px}
  .casebar{gap:8px;grid-template-columns:auto minmax(0,1fr) 74px;font-size:13px}
 }
+.authlab .budgetInputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.authlab select{font-family:inherit}
+.authlab output{margin:16px 0 0;display:flex;align-items:center;gap:15px;padding:12px 15px;background:var(--tint);border-radius:9px;color:var(--ink);font-size:15px;line-height:1.65}
+.authlab output strong{white-space:nowrap;flex:none;font:700 22px var(--mono);color:var(--accent)}
+.authlab output[data-result="deny"]{background:var(--warm)}
+.authlab output[data-result="deny"] strong{color:var(--warn)}
+@media(max-width:600px){.authlab .budgetInputs{grid-template-columns:minmax(0,1fr)}.authlab label:first-child{grid-column:auto}}
 @media print{
+ .authlab{display:none}
  .caselinks,.casenext{display:none}
  .casegrid a{padding:8px}
  .casegrid strong,.casechart strong{font-size:11pt}

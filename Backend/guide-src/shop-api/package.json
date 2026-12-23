@@ -11,6 +11,7 @@
     "check:local": "node scripts/local.cjs",
     "race": "node scripts/race.mjs",
     "token": "node scripts/token.cjs",
+    "test:security": "node --test scripts/security.test.cjs",
     "test": "node --test scripts/smoke.test.cjs"
   },
   "dependencies": {

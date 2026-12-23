@@ -64,8 +64,9 @@ npm run build
 npm start`),
  '初始化脚本仅在首次运行时生成 `.env`，已有文件会拒绝覆盖。看到 Nest 应用启动成功后，保留该终端。打开 [本地就绪检查](http://127.0.0.1:3000/health/ready)，正常应返回 `{"ok":true}`。再开一个终端，进入同一目录。',
  code('终端 B · 测试与竞争实验','bash',`npm test
-npm run race`),
- '第一组测试验证未登录、非法数量、重复请求和库存不足。第二组应出现一笔成交、一次冲突、库存 0 和一条创建事件。测试使用随机 SKU 并保留结果，可以反复执行。结束时在终端 A 用 Ctrl+C 停止应用，通过 `docker compose stop db` 停库。下次用 `docker compose up -d --wait db` 和 `npm start` 恢复。',
+npm run race
+npm run test:security`),
+ '第一组测试验证未登录、非法数量、重复请求和库存不足。第二组应出现一笔成交、一次冲突、库存 0 和一条创建事件。前两组使用随机 SKU 并保留结果。第三组执行[双账号安全回归](#s18-3)，结束时只清理本轮创建的账号、商品、订单和事件。结束时在终端 A 用 Ctrl+C 停止应用，通过 `docker compose stop db` 停库。下次用 `docker compose up -d --wait db` 和 `npm start` 恢复。',
  note('排查启动失败','连接被拒绝时，先看 `docker compose ps` 和 `docker compose logs db`，检查本机端口 55432。若修改密码后连接失败，核实数据卷初始化时使用的账号。不要删除有用数据来解决连接问题。','warn')),
  part('读懂项目目录',
  code('shop-api/','text',`shop-api/
@@ -91,6 +92,7 @@ npm run race`),
    ├─ seed.cjs              写入用户与测试商品
    ├─ token.cjs             签发短时实验令牌
    ├─ smoke.test.cjs        请求和数据库断言
+   ├─ security.test.cjs     身份、归属与响应字段回归
    ├─ race.mjs              并发抢最后一件
    └─ lock-drill.cjs        第 16 章的行锁等待演练`),
  '如果从空目录重新搭建，可用下列命令创建依赖骨架，再按目录补齐配置与实现。下载包已完成这些步骤。正式拆分时为 users、products、orders 建各自的 Module、Controller 和 Service，模块只导出公共服务。共享 Db 放在数据库模块，确保每个应用进程复用连接池。',
@@ -101,7 +103,8 @@ npm install @nestjs/common@11 @nestjs/core@11 @nestjs/platform-express@11 @nestj
 npm install -D prisma@6.19.3 typescript@5.9 @types/node@24 @types/express@5
 npm pkg set "scripts.build=tsc -p tsconfig.json" "scripts.typecheck=tsc --noEmit" "scripts.start=node dist/main.js"
 npm pkg set "scripts.seed=node scripts/seed.cjs" "scripts.token=node scripts/token.cjs" "scripts.check:local=node scripts/local.cjs"
-npm pkg set "scripts.test=node --test scripts/smoke.test.cjs" "scripts.race=node scripts/race.mjs"`),
+npm pkg set "scripts.test=node --test scripts/smoke.test.cjs" "scripts.race=node scripts/race.mjs"
+npm pkg set "scripts.test:security=node --test scripts/security.test.cjs"`),
  '这些命令只构建依赖树并写入运行脚本。完整复现需从示例包复制 `src/`、`prisma/`、`scripts/`、`tsconfig.json`、`.env.example`、`.gitignore` 和 `compose.yaml`，再执行本章第一节。要精确使用已验证的依赖组合，请直接沿用压缩包内的 package.json 与锁文件。',
  lab('tsconfig.json'),
  '编译时开启严格类型检查，装饰器及元数据支持 NestJS 的依赖注入。系统根据构造函数中的 `Db` 类型提供实例。测试可用同一个令牌替换 provider，模拟数据库错误。TypeScript 类型在运行时会被擦除，外部输入仍需校验。',
@@ -145,7 +148,7 @@ if (process.env.NODE_ENV === 'development') {
     .setVersion('1').addBearerAuth().build();
   SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, spec));
 }`),
- '在 DTO 属性上补 `@ApiProperty`，给下单方法标注 `@ApiBearerAuth()`、`@ApiHeader({ name: "Idempotency-Key", required: true })`、请求示例和各响应状态。开发环境下检查 `/docs`、`/docs-json` 和 `/docs-yaml`。界面与两份原始文档都需控制访问，不能只依靠订单路由的 Guard 保护它们。确认生成的契约包含数量上下限、必填字段和 409 的语义。CI 比较两版契约，删除必填返回字段等破坏性变更应先协调调用方。')
+ '在 DTO 属性上补 `@ApiProperty`，给本人查单方法加 `@ApiBearerAuth()`，给下单方法标注 `@ApiBearerAuth()`、`@ApiHeader({ name: "Idempotency-Key", required: true })`、请求示例和各响应状态。开发环境下检查 `/docs`、`/docs-json` 和 `/docs-yaml`。界面与两份原始文档都需控制访问，不能只依靠订单路由的 Guard 保护它们。确认生成的契约包含数量上下限、必填字段和 409 的语义。CI 比较两版契约，删除必填返回字段等破坏性变更应先协调调用方。')
  ]}
 
 const http={
@@ -162,27 +165,39 @@ const http={
  '网关终止 TLS 后通过受保护的内网转发。代理超时或客户端断开并不会自动取消数据库事务。每一跳都要有截止时间，内层依赖先超时，外层预留返回错误和释放连接的时间。',
  '进入 [NestJS 请求生命周期](https://docs.nestjs.com/faq/request-lifecycle)后，中间件先生成请求 ID。Guard 在管道之前执行，先认证再按路由授权。拦截器包住参数管道和控制器，响应按相反方向经过拦截器。未捕获的异常交给异常过滤器。最小案例直接使用框架内建过滤器。'),
  part('把请求接入下单服务',
- '下面是下载包的启动入口。Guard 核验令牌后还会确认用户仍然存在，已删除的用户返回 401。这个查询会占用一次数据库往返。[ValidationPipe](https://docs.nestjs.com/techniques/validation) 根据 DTO（数据传输对象）的校验装饰器检查输入。伪造 userId 或 totalCents 等多余字段会得到 400。DTO 和事务见[第 6 章](#ch6)。',
+ '下面是下载包的启动入口。全局 Guard 保护 Nest 控制器，只有显式标记的两条健康检查免登录。Guard 核验令牌后还会确认用户仍然存在，已删除的用户返回 401。这个查询会占用一次数据库往返。[ValidationPipe](https://docs.nestjs.com/techniques/validation) 根据 DTO（数据传输对象）的校验装饰器检查输入。伪造 userId 或 totalCents 等多余字段会得到 400。DTO 和事务见[第 6 章](#ch6)。',
  lab('src/main.ts'),
- '实验用 finish 事件记录完成的请求。要统计提前断开，另监听 close 并判断 `res.writableFinished`，防止重复计数。日志只带路由模板、耗时、状态和请求 ID，不要把令牌、Cookie 或整个请求体写进日志。',
- code('终端 B · Bash 手动复现','bash',`TOKEN="$(npm run token --silent)"
-curl -i http://127.0.0.1:3000/orders \\
-  -H "Authorization: Bearer $TOKEN" \\
-  -H 'Content-Type: application/json' \\
-  -H 'Idempotency-Key: demo-order-001' \\
-  --data '{"sku":"TEA-01","qty":2}'`),
+ '实验用 finish 事件记录完成的请求。要统计提前断开，另监听 close 并判断 `res.writableFinished`，防止重复计数。日志只带 HTTP 方法、路由模板、耗时、状态和请求 ID，不要把令牌、Cookie 或整个请求体写进日志。',
+ code('终端 B · Bash 手动复现','bash',`# Bash · 终端 B 中执行，先打印回执，再用回执里的订单号查详情
+(
+  set -euo pipefail
+  token="$(npm run token --silent)"
+  api=http://127.0.0.1:3000
+  receipt="$(curl -fsS --max-time 8 "$api/orders" \\
+    -H "Authorization: Bearer $token" \\
+    -H 'Content-Type: application/json' \\
+    -H 'Idempotency-Key: demo-order-001' \\
+    --data '{"sku":"TEA-01","qty":2}')"
+  printf '%s\\n' "$receipt"
+  id="$(node -p 'JSON.parse(require("node:fs").readFileSync(0,"utf8")).id' <<< "$receipt")"
+  curl -fiSs --max-time 8 "$api/orders/$id" -H "Authorization: Bearer $token"
+)`),
  code('终端 B · PowerShell 手动复现','powershell',`$token = npm run token --silent
 $headers = @{ Authorization = "Bearer $token"; 'Idempotency-Key' = 'demo-order-001' }
-Invoke-RestMethod -Uri http://127.0.0.1:3000/orders -Method Post -Headers $headers -ContentType application/json -Body '{"sku":"TEA-01","qty":2}'`),
- '两段命令用了相同的键，运行任一段两次即可看到相同的订单 ID、PENDING 和 5000 分。若令牌过期，重新获取令牌后用原键继续。'),
+$receipt = Invoke-RestMethod -Uri http://127.0.0.1:3000/orders -Method Post -Headers $headers -TimeoutSec 8 -ContentType application/json -Body '{"sku":"TEA-01","qty":2}' -ErrorAction Stop
+$receipt
+Invoke-RestMethod -Uri "http://127.0.0.1:3000/orders/$($receipt.id)" -Method Get -Headers @{Authorization="Bearer $token"} -TimeoutSec 8 -ErrorAction Stop`),
+ '两个示例都先下单再读取本人详情。详情响应不包含幂等键或用户 ID。两段命令用了相同的键，运行任一段两次即可看到相同的订单 ID、PENDING 和 5000 分。若令牌过期，重新获取令牌后用原键继续。'),
  part('按错误类型决定下一步',
  table(['响应或现象','服务端行为','客户端动作'],
+ ['200 OK · 本人查单','核验订单归属，只返回允许的详情字段','核对订单状态。查单无需传入幂等键'],
  ['201 Created','已提交或重放同一购买，返回原订单','保存订单 ID，停止自动重试'],
  ['400 / 401 / 403','输入错误、未认证或无权操作','分别修正输入、刷新身份或停止请求。403 为权限扩展。'],
- ['404 / 409','商品不存在、库存不足、价格变化或键冲突','展示冲突原因，重新核实购买意图，避免自动换键'],
+ ['404','下单时商品不存在。查单时订单不存在或当前身份不可见','先核对当前账号和编号，禁止据此判定其他人的订单是否存在'],
+ ['409','库存不足、价格变化或键冲突','展示冲突原因，重新核实购买意图，避免自动换键'],
  ['429 / 503','过载、维护或暂时不可用','尊重 Retry-After，在预算内退避并加随机抖动'],
  ['网络超时 / 502 / 504','客户端无法从响应判断是否提交','保留原键和参数，查单或有限重放，仍未知则转人工核实']),
- note('重试的边界','唯一键防止同一意图重复成交。若客户端每次断线都换键，服务端会把它们视为多次独立购买。生产版本还要规定键的保留时间、响应字段和过期行为。'))
+ note('重试的边界','有订单号时用本人身份发起 GET 查询。没有订单号时，授权人员应在权威数据源按用户 ID 与幂等键一起只读核对。按原参数重放 POST 可能在首次请求未提交时创建订单，仅在用户仍希望购买时使用。唯一键防止同一意图重复成交。若客户端每次断线都换键，服务端会把它们视为多次独立购买。生产版本还要规定键的保留时间、响应字段和过期行为。'))
  ]}
 const runtime={
  id:5,title:'Node.js 核心运行机制',lead:'下单时等待数据库 30 毫秒，与在 JavaScript 里连续计算 30 毫秒，对其他顾客的影响完全不同。先找到谁占着执行线程，再决定是否扩容。',

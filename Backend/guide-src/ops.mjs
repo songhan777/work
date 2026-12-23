@@ -232,7 +232,8 @@ RUN npm run build && npm prune --omit=dev --ignore-scripts
 
 # 运行镜像不复制测试脚本和迁移文件，只启动 API
 FROM base AS runtime
-ENV NODE_ENV=production PORT=3000 HOST=0.0.0.0
+ARG APP_REVISION=local
+ENV NODE_ENV=production PORT=3000 HOST=0.0.0.0 APP_REVISION=$APP_REVISION
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=deps /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=build /app/dist ./dist
@@ -322,25 +323,31 @@ curl --fail --retry 8 --retry-delay 2 --retry-connrefused --max-time 5 http://12
   ]},
   {title:'Nginx 反向代理与 TLS 验收',blocks:[
     '将 api.example.com 替换为自己的已解析域名。先用证书管理工具完成域名验证，准备包含中间证书的 fullchain.pem 和仅服务账户可读取的私钥。示例文件由主配置的 http 块加载。直连用户时覆盖来访者自带的转发头，前置 CDN 时只信任明确允许的代理网段。',
-    code('nginx','/etc/nginx/conf.d/shop.conf',`upstream shop_api {
+    code('nginx','/etc/nginx/conf.d/shop.conf',`log_format shop_min 'time=$time_iso8601 method=$request_method status=$status '
+                    'gateway_id=$request_id app_id=$upstream_http_x_request_id '
+                    'duration_s=$request_time upstream_s="$upstream_response_time"';
+upstream shop_api {
     server 127.0.0.1:3000;
     keepalive 16;
 }
 server {
     listen 80;
     server_name api.example.com;
+    access_log /var/log/nginx/shop-access.log shop_min;
     return 308 https://api.example.com$request_uri;
 }
 server {
     listen 443 ssl;
     server_name api.example.com;
+    access_log /var/log/nginx/shop-access.log shop_min;
     ssl_certificate     /etc/letsencrypt/live/api.example.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/api.example.com/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
     client_max_body_size 1m;
 
-    location ~* ^/metrics(?:/|$) { return 404; }
-    location / {
+    # 公网只转发下单与订单详情。健康检查与监控从受限内网访问。
+    location / { return 404; }
+    location ~ ^/orders(?:/[a-zA-Z0-9_-]+)?/?$ {
         proxy_pass http://shop_api;
         proxy_http_version 1.1;
         proxy_set_header Connection "";
@@ -354,9 +361,13 @@ server {
     }
 }`),
     code('bash','终端 · 检查后平滑重载',`sudo nginx -t && sudo systemctl reload nginx
-curl -sS -I http://api.example.com/health/live
-curl -fsS https://api.example.com/health/ready`),
-    'HTTP 应跳转至 HTTPS，HTTPS 请求应通过证书校验并返回就绪结果。请求 ID 由 API 生成，若需要关联入口日志，在 Nginx 的 http 级日志格式中记录 `$upstream_http_x_request_id`。设置证书续期后的配置检查和重载钩子，监控证书到期时间。[proxy_read_timeout](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_read_timeout) 限制两次读取之间的等待。若要控制总耗时，还需设置应用截止时间和更短的数据库、外部服务超时。'
+curl -sS -I http://api.example.com/orders
+curl -fsS http://127.0.0.1:3000/health/ready
+curl -sS -o /dev/null -w '%{http_code}\\n' -X POST https://api.example.com/orders
+for endpoint in health/live health/ready metrics docs docs-json docs-yaml; do
+  curl -sS -o /dev/null -w "$endpoint %{http_code}\\n" "https://api.example.com/$endpoint"
+done`),
+    '在代理主机使用 Bash 验收。HTTP 应返回 308，本机就绪检查返回 ok。公网 HTTPS 证书校验应通过，未登录下单返回 401，内部路径均应返回 404。该 [location](https://nginx.org/en/docs/http/ngx_http_core_module.html#location) 仅覆盖示例订单路径，新增业务路由要单独评审。客户端从首次请求起使用 HTTPS，避免向重定向入口提交敏感信息。访问日志用 gateway_id 标识一次入口请求，app_id 取自上游 X-Request-Id。未收到上游响应时仍保留入口记录，app_id 可能为短横线。duration_s 为秒，换算成[慢接口案例](#s17-3)的 edgeMs 时需乘 1000。`upstream_s` 是[上游耗时](https://nginx.org/en/docs/http/ngx_http_upstream_module.html#var_upstream_response_time)，多次尝试时可包含多个值。当前模板只记录最终上游的响应 ID，逐跳关联需补追踪。另检查错误日志与上游采集的脱敏。设置证书续期后的配置检查和重载钩子，监控证书到期时间。[proxy_read_timeout](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_read_timeout) 限制两次读取之间的等待。若要控制总耗时，还需设置应用截止时间和更短的数据库、外部服务超时。'
   ]},
   {title:'Kubernetes 就绪、滚动替换与退出',blocks:[
     '需要跨主机调度和滚动替换时，可沿用镜像并改用 Kubernetes。示例假定已有私有镜像拉取权限、独立数据库和 Redis。分别在 staging 与 production 命名空间创建 shop-api-env Secret，提供 DATABASE_URL、JWT_SECRET 和 REDIS_URL，另建 shop-migrate-env 只放迁移账户的 DATABASE_URL。用集群密钥管理流程创建，避免将凭据提交到清单。',
@@ -409,7 +420,7 @@ metadata: { name: shop-api, labels: { app: shop-api } }
 spec:
   selector: { app: shop-api }
   ports: [{ port: 80, targetPort: http }]`),
-    '首次部署先用迁移镜像执行一次迁移，再把清单的 bootstrap 地址换成已推送的应用镜像摘要。[首次部署步骤](#s12-2)给出命令。通过 Ingress 或网关添加域名和 TLS，业务入口禁用监控端点。资源值只是演练起点。副本上线时要为临时增加的 Pod 预留 CPU、内存与数据库连接。',
+    '首次部署先用迁移镜像执行一次迁移，再把清单的 bootstrap 地址换成已推送的应用镜像摘要。[首次部署步骤](#s12-2)给出命令。通过 Ingress 或网关添加域名和 TLS，公网业务入口禁止探针、文档和监控端点。注入方式为 envFrom，更新 [Secret](https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/) 后要受控替换容器并逐个确认新版本生效。资源值只是演练起点。副本上线时要为临时增加的 Pod 预留 CPU、内存与数据库连接。',
     '启动探针给冷启动留时间。就绪探针判断实例能否接收订单，数据库不可用时可返回 503。存活探针只检查进程，避免依赖故障造成所有 Pod 重启。Nest 应启用 `app.enableShutdownHooks()`，收到 SIGTERM 后停止取新任务、等待在途请求，再关闭队列和数据库连接。用持续请求验证整个退出过程。参考 [Kubernetes 探针](https://kubernetes.io/docs/concepts/workloads/pods/probes/) 与 [Nest 生命周期](https://docs.nestjs.com/fundamentals/lifecycle-events)。',
     table(['发布方案','如何切流','出错时如何恢复'],
       ['滚动','按批次增加新副本、减少旧副本，期间两版并存。','恢复上一镜像，检查新旧代码是否都能使用当前表结构。'],
@@ -430,13 +441,13 @@ const delivery = {
       ['制品入库','记录 Git 提交、应用镜像摘要和迁移镜像摘要。','构建或扫描失败时禁止晋级，禁止用 latest 猜测版本。'],
       ['预发布','迁移记录、健康状态、匿名访问订单接口返回 401、代表性订单验收记录。','停在预发布。核对环境、权限和数据，不绕过失败步骤。'],
       ['生产','确认镜像摘要、看板基线、值守人和回退窗口。','验证失败恢复旧镜像。数据库变更单独评估。']),
-    '下面的配置分成工作流和发布脚本两个文件。最小项目提供类型检查、编译与 Node 冒烟测试。测试章的 Jest 文件齐备时也运行 Jest。持续性能测试、镜像漏洞扫描和带身份的预发布交易还需接入团队自己的测试环境。'
+    '下面的配置分成工作流和发布脚本两个文件。最小项目提供类型检查、编译、Node 冒烟测试与[双账号权限回归](#s18-3)。测试章的 Jest 文件齐备时也运行 Jest。持续性能测试、镜像漏洞扫描和带身份的预发布交易还需接入团队自己的测试环境。'
   ]},
   {title:'先配置环境、权限与首次部署',blocks:[
     list(
       '在独立的示例仓库准备 Dockerfile、.dockerignore、ops/shop.yaml 和 ops/release.sh，文件内容可从 `examples/` 按相对路径复制。Shell 文件使用 LF 换行。首次部署完成前，工作流保留在 examples 下。允许 Actions 发布至 GitHub Container Registry（GHCR），确保集群可拉取两个镜像。',
       '在 GitHub 创建 staging 和 production 两个 Environment，限制部署分支为 main。为 production 配置必需审核者并禁止自审。仅声明 environment 字段不能自动建立审批流程，先确认仓库套餐支持该保护规则。',
-      '每个环境设置变量 API_URL，值为对应的 HTTPS 根地址且不带末尾斜杠。优先使用 OpenID Connect（OIDC）换取短期部署凭据。下方示例为兼容已有集群，使用环境级 Secret KUBE_CONFIG_B64 保存经 Base64 编码的专用 kubeconfig。Base64 不提供保密性。只授予目标命名空间所需操作，包括读取和观察 Deployment、更新指定 Deployment、创建和读取迁移 Job。创建工作负载可能间接获得同一命名空间的 Secret，按[集群授权建议](https://kubernetes.io/docs/concepts/security/rbac-good-practices/)隔离环境并限制允许的镜像与凭据挂载。',
+      '每个环境设置变量 API_URL，值为发布执行器可达的受限 HTTPS 验收入口，不带末尾斜杠。该入口只允许受信执行器检查 `/health/ready` 和 `/orders`，须先配置专用网络连接与访问控制。下方 ubuntu-24.04 执行器需预先具备私网连接，否则将发布作业改在具备相应网络及工具的受控执行器上运行。第 11 章的公网入口会拒绝探针路径，不能直接用作这里的 API_URL。优先使用 OpenID Connect（OIDC）换取短期部署凭据。下方示例为兼容已有集群，使用环境级 Secret KUBE_CONFIG_B64 保存经 Base64 编码的专用 kubeconfig。Base64 不提供保密性。只授予目标命名空间所需操作，包括读取和观察 Deployment、更新指定 Deployment、创建和读取迁移 Job。创建工作负载可能间接获得同一命名空间的 Secret，按[集群授权建议](https://kubernetes.io/docs/concepts/security/rbac-good-practices/)隔离环境并限制允许的镜像与凭据挂载。',
       '本例要求 Linux 执行器拥有 docker buildx、jq、curl、kubectl 和访问对应集群的网络。私有集群应采用隔离的专用部署执行器。不要在有生产权限的执行器上运行外部 PR。',
       '先在独立测试库通过第 10 章回归检查。首次发布由具备相应权限的维护者准备目标命名空间、Secret、拉取权限和入口。以下示例使用 Linux Bash、已登录 GHCR 的 Docker 和已核对目标的 kubectl。'),
     code('bash','终端 · 首次构建，在干净的 Git 工作区执行',`# 将 OWNER_REPO 设置为真实的小写 owner/repository，先校验登录账户
@@ -449,7 +460,7 @@ const delivery = {
   for target in runtime migrate; do
     repo="ghcr.io/\${OWNER_REPO:?set OWNER_REPO}-$target"
     docker buildx build --platform linux/amd64 --target "$target" \\
-      --tag "$repo:$rev" --push --metadata-file "$out" .
+      --build-arg APP_REVISION="$rev" --tag "$repo:$rev" --push --metadata-file "$out" .
     digest="$(jq -er '."containerimage.digest"' "$out")"
     echo "$target  $repo@$digest"
   done
@@ -538,6 +549,7 @@ jobs:
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           curl -fsS --retry 8 --retry-delay 1 --retry-connrefused http://127.0.0.1:3000/health/ready
           npm test
+          npm run test:security
           node scripts/race.mjs
           if test -f jest.config.cjs; then
             TEST_TOKEN="$(npm run token --silent)"
@@ -567,7 +579,7 @@ jobs:
           for target in runtime migrate; do
             repo="ghcr.io/\${GITHUB_REPOSITORY,,}-$target"
             docker buildx build --target "$target" --platform linux/amd64 \\
-              --push --tag "$repo:$GITHUB_SHA" --metadata-file "$out" .
+              --build-arg APP_REVISION="$GITHUB_SHA" --push --tag "$repo:$GITHUB_SHA" --metadata-file "$out" .
             digest=$(jq -er '."containerimage.digest"' "$out")
             echo "$target=$repo@$digest" >> "$GITHUB_OUTPUT"
             echo "$target $repo@$digest" >> "$GITHUB_STEP_SUMMARY"
@@ -626,6 +638,8 @@ else
   KUBECONFIG="$(mktemp)"
   export KUBECONFIG
   trap 'rm -f "$KUBECONFIG"' EXIT
+  probe_body="$(mktemp)"
+  trap 'rm -f "$KUBECONFIG" "$probe_body"' EXIT
   printf %s "$KUBE_CONFIG_B64" | base64 --decode > "$KUBECONFIG"
   unset KUBE_CONFIG_B64
   kubectl -n "$ns" rollout status deployment/shop-api --timeout=90s
@@ -680,11 +694,15 @@ replace_image() {
   k patch deployment shop-api --type=json -p "$patch"
 }
 verify() {
+  local code actual
   kubectl -n "$ns" rollout status deployment/shop-api --timeout=180s &&
-    [[ "$(current_image)" == "$1" ]] &&
-    curl -fsS --max-time 6 "$API_URL/health/ready" | jq -e '.ok == true' &&
-    [[ "$(curl -sS --max-time 6 -X POST -o /dev/null -w '%{http_code}' "$API_URL/orders")" == 401 ]] &&
-    [[ "$(current_image)" == "$1" ]]
+    actual=$(current_image) && [[ "$actual" == "$1" ]] &&
+    code=$(curl -sS --max-time 6 -o "$probe_body" -w '%{http_code}' "$API_URL/health/ready") &&
+    [[ "$code" == 200 ]] &&
+    jq -e -s 'length == 1 and .[0].ok == true' "$probe_body" >/dev/null &&
+    code=$(curl -sS --max-time 6 -X POST -o /dev/null -w '%{http_code}' "$API_URL/orders") &&
+    [[ "$code" == 401 ]] &&
+    actual=$(current_image) && [[ "$actual" == "$1" ]]
 }
 replace_image "$old" "$IMAGE"
 if ! verify "$IMAGE"; then
@@ -695,10 +713,10 @@ if ! verify "$IMAGE"; then
   fi
   exit 1
 fi`),
-    '脚本按示例清单约定 api 为第一个容器。若目标已变更，[带条件的 JSON Patch](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_patch/) 会失败，先人工核实集群现状。网络断开时命令失败也可能已经生效。回退应用镜像无法撤销已提交的业务数据或删列。采用“扩展 → 迁移数据 → 收缩”的方式，先加可空列，发布读写兼容版本，分批回填并核对，等旧版退出和回退窗口结束后再删除旧列。迁移失败应先检查 Job 日志与数据库状态，不能盲目重跑。'
+    '先检查 [curl](https://curl.se/docs/manpage.html) 的退出状态，再判断 HTTP 状态。就绪必须返回 200 且正文为一个 ok 为 true 的 JSON 对象。匿名下单必须完整返回 401。两次读取部署镜像都要成功并匹配目标摘要。连接中断、重定向或返回空正文均不能代替就绪成功。脚本按示例清单约定 api 为第一个容器。若目标已变更，[带条件的 JSON Patch](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_patch/) 会失败，先人工核实集群现状。网络断开时命令失败也可能已经生效。回退应用镜像无法撤销已提交的业务数据或删列。采用“扩展 → 迁移数据 → 收缩”的方式，先加可空列，发布读写兼容版本，分批回填并核对，等旧版退出和回退窗口结束后再删除旧列。迁移失败应先检查 Job 日志与数据库状态，不能盲目重跑。'
   ]},
   {title:'发布后的复验与人工回退',blocks:[
-    'HTTP 就绪与匿名拒绝只覆盖两个入口条件。预发布还需用专用用户创建和重放一笔测试订单，核实库存只扣一次、事件可消费，再放行生产。生产观察窗口内，把 5xx 比例、下单成功率、P95 和队列年龄与上一版本和同期基线比较。按事先约定的阈值暂停放量。',
+    'HTTP 就绪与匿名拒绝只覆盖两个入口条件。预发布还需由测试人员使用专用账号创建和重放一笔测试订单，核实库存只扣一次、仅有一条 OrderCreated。另经已审批的查单入口确认本人 200、其他账号和不存在均为 404。部署投递器和 Worker 后还要确认队列消费及回执。全部适用项通过后再放行生产。生产观察窗口内，把 5xx 比例、下单成功率、P95 和队列年龄与上一版本和同期基线比较。按事先约定的阈值暂停放量。',
     code('bash','终端 · 先确认集群、命名空间与目标版本',`kubectl config current-context
 kubectl -n production rollout history deployment/shop-api
 kubectl -n production get pods -l app=shop-api
@@ -726,14 +744,14 @@ const observe = {
     note('从入口开始最小化采集','使用字段白名单，避免记录 Authorization、Cookie、支付凭证、原始请求体与含查询串的 URL。限制检索权限和保留周期，对导出操作做审计。')
   ]},
   {title:'把 Pino 与 Prometheus 接到 NestJS',blocks:[
-    '运行 `npm install pino @prometheus-io/client @opentelemetry/api`。将 `examples/src/telemetry.ts` 复制到 `src/`。用以下中间件替换示例项目现有请求日志。用固定路由模板统计耗时，并单独记录客户端提前断开。监控端点应仅对内部采集器开放，公网入口只放行业务路由。先在本机回环环境演练。',
+    '运行 `npm install pino @prometheus-io/client @opentelemetry/api`。将 `examples/src/telemetry.ts` 复制到 `src/`。用以下中间件替换示例项目现有请求日志。第 12 章两条镜像构建路径均通过 `APP_REVISION` 写入提交版本。本机未设置时显示 local，生产日志应另由采集器补上环境、实例与镜像摘要。构建参数仅用于非敏感版本标识。用固定路由模板统计耗时，并单独记录客户端提前断开。这里的 `/metrics` 直接注册在 HTTP 适配器上，不经过 Nest 控制器的全局认证守卫。只对受信采集器开放，参见[隔离边界](#s18-1)。先在本机回环环境演练。',
     code('ts','src/telemetry.ts',`import { randomUUID } from 'node:crypto'
 import type { Request, Response, NextFunction } from 'express'
 import { trace } from '@opentelemetry/api'
 import { Histogram, collectDefaultMetrics, register } from '@prometheus-io/client'
 import pino from 'pino'
 
-const log = pino({ base: { service: 'shop-api', version: process.env.REVISION } })
+const log = pino({ base: { service: 'shop-api', version: process.env.APP_REVISION || 'local' } })
 collectDefaultMetrics()
 const latency = new Histogram({
   name: 'shop_http_duration_seconds',
@@ -773,7 +791,7 @@ export async function metrics(_req: Request, res: Response) {
 // 创建 app 后，在注册其他业务路由前调用
 app.use(observe)
 app.getHttpAdapter().get('/metrics', metrics)`),
-    '保留 main.ts 的 Request 类型，删除不再使用的 randomUUID、Response 和 NextFunction 导入。先停旧 API，执行 `npm run build` 和 `npm start`。在另一窗口用 `curl -fsS http://127.0.0.1:3000/metrics` 查找 POST /orders、status="201" 的 `shop_http_duration_seconds_count` 和 `le="0.3"` 桶，未下单时两者都应为 0。启动下节的 Prometheus，等首次抓取成功后用不同幂等键完成两次下单，确认同一实例的 201 计数增加 2，达标桶增量不超过 2。',
+    '保留订单路径上设置 no-store 的中间件以及 Request、Response、NextFunction 类型，只替换原请求日志中间件，删除 main.ts 中不再使用的 randomUUID 导入。先停旧 API，执行 `npm run build` 和 `npm start`。在另一窗口用 `curl -fsS http://127.0.0.1:3000/metrics` 查找 POST /orders、status="201" 的 `shop_http_duration_seconds_count` 和 `le="0.3"` 桶，未下单时两者都应为 0。启动下节的 Prometheus，等首次抓取成功后用不同幂等键完成两次下单，确认同一实例的 201 计数增加 2，达标桶增量不超过 2。',
     '为什么先抓零值？[预先导出已知序列](https://prometheus.io/docs/practices/instrumentation/#avoid-missing-metrics)能给首次错误提供比较基线。rate 和 increase 至少需要两个采样点。首次抓取之前、进程重启的采集间隙或新状态码首次出现时仍可能漏计。新增返回码时同步更新初始化清单。路由匹配前就失败或中断的请求会归入 unknown 等非业务路由，入口流量需从网关独立核对。',
     '若要追踪，在应用启动前初始化 SDK，才能自动拦截模块加载和入站 HTTP。安装 `npm install @opentelemetry/auto-instrumentations-node`。以下 [自动插桩](https://opentelemetry.io/docs/zero-code/js/) 方式要求本机已有兼容 OTLP/HTTP 的 Collector，远端采集时使用受保护的连接。不要与已运行的 API 共用同一个监听端口。',
     code('bash','终端 · 扩展项目的追踪启动方式',`npm run build

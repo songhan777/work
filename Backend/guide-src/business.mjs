@@ -175,7 +175,7 @@ const modules = {
   lead: '顾客把两盒茶放进购物车，在付款前断了网。重新提交后，系统应该保留一张订单，预留两件库存，并且能说明每一步发生了什么。',
   sections: [
     part('注册与登录 · 只向本人签发会话',
-      '一路跟踪商品 `TEA-01`。单价为 2,500 分，初始库存 10 件。[第 3 章](#ch3)的最小实验提供测试身份和下单主链路。[第 15 章](#ch15)用并发请求验证它。本章其余模块与后续 Redis、队列、安全代码均为**扩展片段**。按文件名放入对应的服务或控制器，补齐导入、装饰器、模块注册、数据迁移和渠道适配器后才能联调。',
+      '一路跟踪商品 `TEA-01`。单价为 2,500 分，初始库存 10 件。本章与第 4 章使用同一笔示例购买。库存从 10 变为 8 只描述全新实验库中的首次成交。再次运行 seed 不会重置库存，同键同参重放不会再扣库存，改用新键会创建新购买。[第 3 章](#ch3)的最小实验提供测试身份和下单主链路。[第 15 章](#ch15)用并发请求验证它。本章其余模块与后续 Redis、队列、安全代码均为**扩展片段**。按文件名放入对应的服务或控制器，补齐导入、装饰器、模块注册、数据迁移和渠道适配器后才能联调。',
       code('终端 · 在解压后的 shop-api 中选装', `# 按需安装并提交更新后的 package.json 和 package-lock.json
 npm install argon2 @nestjs/schedule@6 bullmq@5 ioredis@5
 npm install stripe helmet @nestjs/throttler@6
@@ -188,7 +188,8 @@ npm install -D @types/multer`, 'bash'),
       '`POST /auth/register` 接收邮箱与口令。按既定规则规范化邮箱，入库前生成带独立盐值的密码散列，依靠 `User.email` 的唯一约束拦截并发重复注册。角色由服务端分配。对访客统一返回受理结果，新注册账户只有在邮箱验证完成并写入 verifiedAt 后才可登录。',
       flow('检查输入与频率', '散列口令', '保存未验证用户', '验证邮箱', '允许登录'),
       fig('login'),
-      '`POST /auth/login` 先检查请求频率，再用同一套参数校验口令。查询不到用户时也运行一次校验，减少耗时差异。成功后创建服务端会话，给浏览器一枚短期访问令牌和一个受保护的刷新 Cookie。第 9 章讲解刷新与撤销。',
+      '`POST /auth/login` 先检查请求频率，再用同一套参数校验口令。查询不到用户时也运行一次校验，减少耗时差异。成功后创建服务端会话，给浏览器一枚短期访问令牌和一个受保护的刷新 Cookie。会话响应设置 `Cache-Control: no-store`，见[刷新与撤销](#s9-3)。',
+      note('先接好入口认证','[随包的全局 Guard](#s4-3) 默认要求 Bearer 凭据。接入扩展时，在全局守卫内用路由元数据选择认证策略，未标记的业务路由继续验证访问令牌。注册校验来源、输入和注册频率，登录验证口令，刷新和注销验证会话、来源与 CSRF，支付回调验证渠道签名。每个策略都要明确拒绝失败请求。不要将这些路由标成健康检查。仅添加方法守卫无法改变全局守卫先执行的顺序，参见 [NestJS 请求生命周期](https://docs.nestjs.com/faq/request-lifecycle)。','warn'),
       code('src/auth/passwords.ts', `import * as argon2 from 'argon2'
 import { UnauthorizedException } from '@nestjs/common'
 
@@ -212,7 +213,7 @@ export async function checkPassword(
       '参数取自 [OWASP 密码存储指南](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) 的 Argon2id 基线。按容器内存压测并发登录，限制同时执行的散列数量。响应和日志均排除口令、散列及令牌。'
     ),
     part('用户权限 · 谁可以查看订单',
-      '`GET /orders/:id` 允许买家查看自己的订单。示例假定单商城，ADMIN 可以查看全店订单。基于角色的访问控制（RBAC）筛选操作，资源条件进一步限制能读到的行。用守卫核验后的 `req.userId` 查询当前用户，构造下方的 actor。多商户平台还要在两个分支都按商户筛选。',
+      '随包的 `GET /orders/:id` 只允许买家查看自己的订单，代码与下单共用 OrdersService。先在[查单权限实验](#s18-2)切换身份。下方单商城扩展示例另设受审计的管理查询入口，假设当前 ADMIN 经复核可以查看全店订单。基于角色的访问控制（RBAC）筛选操作，资源条件进一步限制能读到的行。用守卫核验后的 `req.userId` 查询当前用户，构造下方的 actor。多商户平台还要在两个分支都按商户筛选。',
       flow('验证身份', '读当前角色', '限制查询范围', '选择可见字段'),
       code('src/orders/read.service.ts · 类内片段', `async detail(id: string, actor: { id: string; role: string }) {
   const order = await this.db.order.findFirst({
@@ -289,7 +290,7 @@ await this.db.$transaction(async tx => {
     ),
     part('支付回调 · 以服务端确认为准',
       '买家调用 `POST /orders/:id/payment-intents`。服务端核对订单归属、待付状态和支付期限，在短事务中登记 `Payment`，金额取订单总额。按订单串行化创建与取消，限制一个未完成的支付尝试。事务外用稳定的尝试 ID 作为渠道幂等键创建支付意图，再保存渠道、商户、意图 ID、币种与金额。网络超时时先核对原尝试，不能直接再收一次钱。',
-      'Stripe 通过 `POST /webhooks/stripe` 通知结果。下面使用含完整对象的事件。将第 4 章的启动行改为 `NestFactory.create(AppModule, { rawBody: true })` 并保留内置解析器。回调用渠道签名鉴别来源，必须使用未经改写的原始字节。浏览器支付成功页只能用于引导用户查单。',
+      'Stripe 通过 `POST /webhooks/stripe` 通知结果。下面使用含完整对象的事件。将第 4 章的启动行改为 `NestFactory.create(AppModule, { rawBody: true })` 并保留内置解析器。回调用渠道签名鉴别来源，必须使用未经改写的原始字节。浏览器支付成功页只能用于引导用户查单。下方控制器片段展示验签和入库。接入[入口认证策略](#s6-1)时，把验签放进该回调的专用策略，将已验签事件传给控制器，避免重复验签。网关单独放行这个已评审的 POST 路径，保留原始请求体和签名头。验收时核对有效的渠道测试通知无需买家令牌即可入库，无效签名绝不写入。',
       flow('原始请求验签', '持久化事件', '核对商户与金额', '条件更新订单', '写付款事件'),
       code('src/payments/webhook.controller.ts · 类内片段', `// 创建 Nest 应用时启用 { rawBody: true }，并限制请求体大小
 @Post('webhooks/stripe')
@@ -555,7 +556,7 @@ async beforeApplicationShutdown() {
 
 const security = {
   id: 9, title: '生产环境安全设计',
-  lead: '让一次登录只授予需要的权限。即使客户端能修改请求内容，也不能指定成交价、替别人下单，或用已经撤销的刷新凭据长期续期。',
+  lead: '授权原则和配置见本章。要运行双账号实验或处理告警，可直接看[后端安全实战](#ch18)。让一次登录只授予需要的权限。即使客户端能修改请求内容，也不能指定成交价、替别人下单，或用已经撤销的刷新凭据长期续期。',
   sections: [
     part('HTTPS、浏览器与网关边界',
       '公网只允许 HTTPS 提交凭据，反向代理负责证书与自动续期。跨越不可信网络的内部调用继续使用 TLS，校验对端身份。限制应用端口只接受指定代理，代理统一改写转发头，应用只信任已知代理地址。第 11 章给出入口配置。',
@@ -576,23 +577,28 @@ app.enableCors({
         ['跨站请求伪造（CSRF）', '使用 Cookie 的写接口检查 Origin 与绑定会话的 CSRF 令牌，SameSite 补充防护', '缺令牌、来源不符时 403，GET 不改变状态'],
         ['跨站脚本（XSS）', '展示商品名用 textContent，富文本经白名单净化，前端页面部署内容安全策略 CSP', '含 HTML 的商品名按文本显示，策略阻止未经批准的脚本'],
         ['敏感响应被缓存', '会话、个人订单和支付响应设置 Cache-Control: no-store，CDN 跳过相应路径', '切换账户时不会读到另一用户的私有响应']),
-      'CORS 限制浏览器脚本读取跨源响应，无法代替服务端的身份校验和写入保护。登录前可通过预会话发放一次性 CSRF 令牌，登录成功后重新建立会话。参见 [NestJS 跨域配置](https://docs.nestjs.com/security/cors) 与 [OWASP CSRF 防护](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)。'
+      '方法列表包含调价所需的 PATCH。实际调价还要核验当前管理员身份和资源范围。CORS 限制浏览器脚本读取跨源响应，无法代替服务端的身份校验和写入保护。登录前可通过预会话发放一次性 CSRF 令牌，登录成功后重新建立会话。参见 [NestJS 跨域配置](https://docs.nestjs.com/security/cors) 与 [OWASP CSRF 防护](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)。'
     ),
     part('短期访问令牌与授权',
       'JWT（JSON Web Token）把身份声明与签名放在同一串令牌中。签名能验证来源和完整性，载荷仍可读取。只放必要标识，不放密码、手机号和收货地址。实验用 HS256 和 `JWT_SECRET`，签发与验证方共享密钥。需跨多个服务分发验证能力时，考虑由独立身份服务持有签名私钥。',
       code('src/auth/token.service.ts · 方法体片段', `// JwtModule 已装配从密钥管理服务取得的随机密钥
+// 此处 session 是已复核未撤销的服务端会话，expiresAt 为绝对截止时间
+const now = Math.floor(Date.now() / 1000)
+const end = Math.floor(session.expiresAt.getTime() / 1000)
+const expiresIn = Math.min(600, end - now)
+if (!Number.isFinite(expiresIn) || expiresIn < 1) throw new UnauthorizedException()
 const accessToken = await this.jwt.signAsync(
-  { sub: user.id, role: user.role, sid: session.id },
+  { sub: user.id, role: user.role, sid: session.id, iat: now },
   { algorithm: 'HS256', issuer: 'shop-api', audience: 'shop-web',
-    expiresIn: '10m' }
+    expiresIn }
 )
 // 仅通过 HTTPS 响应返回，浏览器保留在内存
-return { accessToken, expiresIn: 600 }`),
-      '10 分钟是示例有效期。实验 Guard 验证签名、允许算法、签发方 `iss`、受众 `aud`、过期时间 `exp`，并核对主体 `sub` 的格式和用户是否存在。若有 `nbf` 还要验证生效时间。上面新增的会话标识 `sid` 用于高权限接口查询当前会话和角色。不能把实验的测试令牌当成带有效会话的管理员凭据。仅撤销刷新凭据时，已发访问令牌可能一直可用到过期。',
+return { accessToken, expiresIn }`),
+      '10 分钟是有效期上限，按 JWT 秒级时间戳计算，不得晚于会话绝对到期时间。此方法需从 @nestjs/common 引入 UnauthorizedException。实验 Guard 验证签名、允许算法、签发方 `iss`、受众 `aud`、过期时间 `exp`，并核对主体 `sub` 的格式和用户是否存在。若有 `nbf` 还要验证生效时间。上面新增的会话标识 `sid` 用于高权限接口查询当前会话和角色。不能把实验的测试令牌当成带有效会话的管理员凭据。仅撤销刷新凭据时，已发访问令牌可能一直可用到过期。',
       '第 6 章用角色决定是否可调价，用所有权决定能读哪张订单。对外委托访问可采用 OAuth 2.0 授权码流程与 PKCE（授权码交换证明），登录身份使用 OpenID Connect 并验证身份令牌。回调地址严格匹配，关联并核验本次请求的 state 与 nonce。细节见 [OAuth 安全最佳实践](https://www.rfc-editor.org/rfc/rfc9700.html) 和 [OWASP REST 安全指南](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html)。'
     ),
     part('刷新令牌轮换与注销',
-      '访问令牌过期后，浏览器向 `POST /auth/refresh` 发送受保护的 Cookie 和 CSRF 请求头。刷新令牌用高熵随机值生成，数据库只保存摘要、到期时间、已使用时间及所属会话。一次登录产生的多代刷新令牌属于同一个会话族。',
+      '访问令牌过期后，浏览器向 `POST /auth/refresh` 发送受保护的 Cookie 和 CSRF 请求头。为此路由采用[会话认证策略](#s6-1)，有效刷新会话应能在访问令牌过期后独立续期。缺少有效会话应返回 401，来源或 CSRF 校验失败返回 403，二者都不能签发新令牌。刷新令牌用高熵随机值生成，数据库只保存摘要、到期时间、已使用时间及所属会话。一次登录产生的多代刷新令牌属于同一个会话族。',
       fig('refresh'),
       '在控制器或守卫中限制请求来源，拒绝缺少 CSRF 令牌的请求。用刷新令牌摘要定位会话，确认 CSRF 令牌与该会话绑定后才能轮换。在事务中锁定会话行，重新读取令牌状态，核对账号可用性、会话撤销标记、绝对到期时间及令牌有效期。单次消费成功后替换 Cookie。若已使用过的令牌再次出现，提交会话撤销记录，随后返回 401。若在事务里抛出业务异常，撤销操作也会被回滚。',
       code('src/auth/refresh.service.ts', `import { createHash, randomBytes } from 'node:crypto'
@@ -616,8 +622,8 @@ export async function refresh(current: string | undefined, res: Response,
   res.setHeader('Cache-Control', 'no-store')
   return tokens.issue(result.user, result.session)
 }`),
-      '示例首次签发和后续轮换都使用 32 个随机字节，经无填充 base64url 编码得到 43 个字符。NestJS 控制器需启用 `@Res({ passthrough: true })`，将解析后的 Cookie 与 Express 响应传给此函数，返回其结果。新令牌的有效期不得越过会话的绝对截止时间。',
-      '该方案假设前后端同站且全程 HTTPS，若同站跨源，浏览器请求登录和刷新接口时还需配置 `credentials: "include"`。`__Host-` 要求不指定 Domain、路径为根且启用 Secure。前端跨标签页协调只允许一个刷新请求在途。若响应丢失导致旧凭据再次发送，严格的重放检测会要求重新登录。注销时 `POST /auth/logout` 先撤销服务端会话，再以相同路径与安全属性清除 Cookie。参见 [MDN Cookie 属性](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie) 与 [RFC 9700 第 4.14 节](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14)。'
+      '示例首次签发和后续轮换都使用 32 个随机字节，经无填充 base64url 编码得到 43 个字符。NestJS 控制器需启用 `@Res({ passthrough: true })`，将解析后的 Cookie 与 Express 响应传给此函数，返回其结果。刷新凭据不得越过会话的绝对截止时间。[短期访问令牌](#s9-2)的 600 秒是上限，实际签发时取它与会话截止秒减去当前秒的较小值。剩余秒数小于 1 时停止签发，并再次确认服务端会话仍然有效。',
+      '示例项目默认在 Nest 控制器上要求访问令牌。接入登录、刷新与渠道回调时，为每个入口明确配置独立的认证策略，分别验证登录凭证、会话及 CSRF、渠道签名。刷新不应依赖已过期的访问令牌。不要复用健康检查的免登录标记。该方案假设前后端同站且全程 HTTPS，若同站跨源，浏览器请求登录和刷新接口时还需配置 `credentials: "include"`。`__Host-` 要求不指定 Domain、路径为根且启用 Secure。前端跨标签页协调只允许一个刷新请求在途。若响应丢失导致旧凭据再次发送，严格的重放检测会要求重新登录。注销时 `POST /auth/logout` 先撤销服务端会话，再以相同路径与安全属性清除 Cookie。参见 [MDN Cookie 属性](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie) 与 [RFC 9700 第 4.14 节](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14)。'
     ),
     part('输入校验、参数化查询与限流',
       '实验通过全局 ValidationPipe 配合 DTO（数据传输对象）校验 `sku` 和 `qty`。开启 `whitelist` 与 `forbidNonWhitelisted` 后，多传 `userId` 或 `totalCents` 将得到 400。查询条件仍需包含服务端身份和业务范围，避免将完整请求对象直接交给 ORM。',
@@ -652,7 +658,7 @@ npm audit --audit-level=high || failed=1
 # 单独观察随应用部署的运行依赖
 npm audit --omit=dev --audit-level=high || failed=1
 exit "$failed"`, 'bash'),
-      '[npm audit](https://docs.npmjs.com/cli/v11/commands/npm-audit/) 的级别控制命令失败阈值。结合依赖用途、可达性与修复版本排优先级，升级后做回归测试。CI 还应扫描镜像和意外提交的凭据，限制发布令牌权限。发现密钥外泄时优先吊销并更换，再核查使用记录。',
+      '[npm audit](https://docs.npmjs.com/cli/v11/commands/npm-audit/) 的级别控制命令失败阈值。依赖审计会向配置的 registry 提交包名及版本等元数据。在获准的仓库和隔离的 CI 作业中，从项目根目录运行 `bash examples/ops/security-check.sh`。第 12 章工作流已执行订单权限回归，审计脚本需按团队的 registry 与出网策略另行接入。结合依赖用途、可达性与修复版本排优先级，升级后做回归测试。CI 还应扫描镜像和意外提交的凭据，限制发布令牌权限。发现密钥外泄时优先吊销并更换，再核查使用记录。',
       check('已检查过期、错误受众和撤销会话。管理员降权后，旧访问令牌不能继续修改价格。',
         '已验证同一刷新凭据只能使用一次，再次使用后会话撤销结果仍然存在。',
         '已核对代理、应用、追踪与错误平台的采集字段，排除 Authorization、Cookie、敏感请求体和支付签名。',

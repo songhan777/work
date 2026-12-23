@@ -46,7 +46,7 @@ model Outbox {
   order     Order     @relation(fields: [orderId], references: [id])
   kind      String
   payload   Json
-  createdAt DateTime  @default(now())
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
   sentAt    DateTime? @db.Timestamptz(3)
 
   @@index([sentAt, createdAt])

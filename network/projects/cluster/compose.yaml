@@ -1,0 +1,35 @@
+name: network-practice
+services:
+  gateway:
+    image: nginx:stable-alpine
+    ports: ["127.0.0.1:9082:80"]
+    volumes:
+      - ./gateway.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [front]
+    depends_on: [web1, web2]
+  web1: &web
+    image: python:3.13-slim
+    command: python -B /lab/web.py
+    environment:
+      INSTANCE: web1
+    volumes:
+      - ./web.py:/lab/web.py:ro
+    networks: [front, back]
+    depends_on: [store]
+  web2:
+    <<: *web
+    environment:
+      INSTANCE: web2
+  store:
+    image: python:3.13-slim
+    command: python -B /lab/store.py
+    volumes:
+      - ./store.py:/lab/store.py:ro
+      - counters:/state
+    networks: [back]
+networks:
+  front: {}
+  back:
+    internal: true
+volumes:
+  counters: {}

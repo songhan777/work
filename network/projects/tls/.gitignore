@@ -1,0 +1,5 @@
+local-cert.pem
+local-key.pem
+logs/
+temp/
+*_temp/

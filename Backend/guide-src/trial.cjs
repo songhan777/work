@@ -21,6 +21,7 @@ run(bin+'pg_ctl.exe','-D',dir,'-l',dir+'.log','-o','-h 127.0.0.1 -p 55448','-w',
  process.env.GUIDE_ROLE_PW=apiPw;
  const inDb=(text)=>node('-e',`
    const fs=require('node:fs'), db=new (require('@prisma/client').PrismaClient)();
+   const assert=require('node:assert/strict');
    (async()=>{try{ ${text} }finally{await db.$disconnect()}})()`);
  const grant=`for(const q of fs.readFileSync('examples/ops/grant-api.sql','utf8').split(';'))
     if(q.trim())await db.$executeRawUnsafe(q)`;
@@ -75,6 +76,15 @@ run(bin+'pg_ctl.exe','-D',dir,'-l',dir+'.log','-o','-h 127.0.0.1 -p 55448','-w',
    await global.pending;
  `);
  node('--test','scripts/smoke.test.cjs');
+ node('--test','scripts/security.test.cjs');
+ inDb(`
+   // 新建库中此时应只剩种子账号、种子商品及冒烟测试的商品、订单和事件。
+   assert.deepEqual(await db.user.findMany({select:{id:true}}),[{id:'00000000-0000-4000-8000-000000000001'}]);
+   assert.equal(await db.product.count({where:{sku:{startsWith:'SEC-'}}}),0);
+   assert.equal(await db.order.count(),1);
+   assert.equal(await db.outbox.count(),1);
+   console.log('Isolated security fixtures removed');
+ `);
  if(existsSync('scripts/race.mjs'))node('scripts/race.mjs');
  const [business,plan]=await Promise.all([import('./business.mjs'),import('./plan.mjs')]);
  const sqls=[...business.default,...plan.default].flatMap(c=>c.sections.flatMap(s=>s.blocks)).filter(x=>x.lang==='sql');
@@ -132,26 +142,51 @@ run(bin+'pg_ctl.exe','-D',dir,'-l',dir+'.log','-o','-h 127.0.0.1 -p 55448','-w',
  }
  if(process.env.GUIDE_EXTRAS){
    const m=(await (await get('metrics')).text()).split('\n');
-   function count(code){return Number(m.find(l=>l.startsWith('shop_http_duration_seconds_count{')&&l.includes('route="/orders"')&&l.includes('status="'+code+'"'))?.split(' ').at(-1))}
+   function count(code,method='POST',route='/orders'){
+     return Number(m.find(l=>l.startsWith('shop_http_duration_seconds_count{') &&
+       l.includes('route="'+route+'"') && l.includes('method="'+method+'"') &&
+       l.includes('status="'+code+'"'))?.split(' ').at(-1));
+   }
    assert.ok(count(201)>=21 && count(409)>=4 && count(401)>=2);
+   // 安全回归的 16 个查单组合必须聚合到同一个路由模板。
+   for(const [code,min] of [[200,2],[400,2],[401,8],[404,4]])
+     assert.ok(count(code,'GET','/orders/:id')>=min,'GET /orders/:id status '+code);
+   assert.ok(!m.some(l=>l.includes('route="/orders/') && !l.includes('route="/orders/:id"')),
+     'Unexpected order detail route label');
    assert.ok(m.some(l=>l.startsWith('shop_http_duration_seconds_bucket{') && l.includes('le="0.3"') && l.includes('status="201"')));
    console.log('Histogram sample check',{ok:count(201),conflict:count(409),unauthorized:count(401)});
  }
  if(process.env.GUIDE_K6)execFileSync(process.execPath,['scripts/replay.cjs'],{stdio:'inherit',windowsHide:true,timeout:100000});
  inDb(`
    const q=fs.readFileSync('examples/db/order-history.sql','utf8');
-   const page=q.replace('EXPLAIN (ANALYZE, BUFFERS)','');
-   const rows=await db.$queryRawUnsafe(page);
-   const last=rows.at(-1);
-   const next=page.replaceAll('--  ','  ').replace('2026-10-01 12:00:00.123',last.createdAt.toISOString().replace('T',' ').slice(0,23)).replace('00000000-0000-4000-8000-000000000002',last.id);
-   const keys=async()=>[...rows,...await db.$queryRawUnsafe(next)].map(r=>r.id);
-   const before=await keys();
-   if(before.length!==await db.order.count()||new Set(before).size!==before.length)throw Error('paging');
+   const expected=(await db.order.findMany({
+     where:{userId:'00000000-0000-4000-8000-000000000001'},
+     orderBy:[{createdAt:'desc'},{id:'desc'}],select:{id:true}
+   })).map(row=>row.id);
+   // 仅缩小回归查询的页长，保证有非空的下一页。EXPLAIN 仍执行原例。
+   assert.ok(expected.length>=2,'Need at least two orders for paging');
+   const size=Math.min(10,Math.floor(expected.length/2));
+   const page=q.replace('EXPLAIN (ANALYZE, BUFFERS)','').replace('LIMIT 20','LIMIT '+size);
+   const next=page.replaceAll('--  ','  ')
+     .replace("TIMESTAMPTZ '2026-10-01 12:00:00.123+00'",'$1::timestamptz')
+     .replace("'00000000-0000-4000-8000-000000000002'",'$2::uuid');
+   async function keys(){
+     const ids=[];
+     let rows=await db.$queryRawUnsafe(page);
+     for(;;){
+       assert.equal(rows.length,Math.min(size,expected.length-ids.length),'Unexpected page size');
+       if(!rows.length)return ids;
+       ids.push(...rows.map(row=>row.id));
+       const last=rows.at(-1);
+       rows=await db.$queryRawUnsafe(next,last.createdAt.toISOString(),last.id);
+     }
+   }
+   assert.deepEqual(await keys(),expected,'Paging before index');
    await db.$queryRawUnsafe(q);
    await db.$executeRawUnsafe(fs.readFileSync('examples/db/order-history-index.sql','utf8'));
    await db.$queryRawUnsafe(q);
-   if((await keys()).join()!==before.join())throw Error('index broke sort');
-   console.log('EXPLAIN, CONCURRENTLY and cursor checks OK',before.length);
+   assert.deepEqual(await keys(),expected,'Paging after index');
+   console.log('EXPLAIN, CONCURRENTLY and cursor checks OK',expected.length,'orders, page size',size);
  `);
  }finally{
  if(app)app.kill();

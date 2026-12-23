@@ -117,12 +117,28 @@ budget.addEventListener('click',e=>{
  $('#volume').value='1000000';$('#failures').value=b.dataset.budget;$('#target').value='1000';calculate()
 })
 calculate()
+function showOrderAccess(){
+ const user=$('#secUser').value,order=$('#secOrder').value
+ const [status,why]=user==='guest'||user==='expired'?[401,'身份无效。先校验访问令牌，尚未查询订单。']:
+   order==='invalid'?[400,'编号无法解析为 UUID。订单查询尚未执行。']:
+   user!==order?[404,'订单不存在。当前身份范围内没有匹配记录，不透露它是否属于其他人。']:
+   [200,'订单号和当前账号同时匹配。只返回六个详情字段，并设置 no-store。']
+ const panel=$('#authlab output')
+ panel.dataset.result=status===200?'ok':'deny'
+ $('strong',panel).textContent=status
+ $('span',panel).textContent=why
+}
+$('#authlab').addEventListener('change',showOrderAccess)
+showOrderAccess()
 const clean=s=>s.replace(/\s+/g,' ').trim()
 const records=sections.map(s=>{
  const a=s.closest('article')
  const heading=clean($('h2',a).firstChild.textContent+'  '+$('h2',a).lastChild.textContent+'  /  '+title(s))
  const text=clean((s===$('section',a)?$('.lead',a).textContent+' ':'')+s.textContent)
- const samples=$$('.sample',s).map(n=>({id:n.id,text:clean(n.textContent).toLowerCase()}))
+ const samples=$$('.sample',s).map(n=>{
+   const text=clean(n.textContent)
+   return {id:n.id,text,lower:text.toLowerCase()}
+ })
  return {id:s.id,heading,text,all:(heading+' '+text).toLowerCase(),samples}
 })
 records.push({id:'refs',heading:'官方参考资料',text:$('#refs').textContent,all:$('#refs').textContent.toLowerCase()})
@@ -135,19 +151,19 @@ function mark(str,key){
 }
 function search(){
  const keys=clean(q.value.toLowerCase()).split(' ').filter(Boolean),key=keys[0]||''
- const found=key?records.filter(r=>keys.every(k=>r.all.includes(k))).sort((a,b)=>Number(b.heading.toLowerCase().includes(key))-Number(a.heading.toLowerCase().includes(key))):records.filter(r=>['s3-1','s4-1','s8-2','s11-3','s13-3','s15-4','s16-4','s16-7','s17-1','s17-2','s17-3','s17-4','s17-5','s17-6'].includes(r.id))
+ const found=key?records.filter(r=>keys.every(k=>r.all.includes(k))).sort((a,b)=>Number(b.heading.toLowerCase().includes(key))-Number(a.heading.toLowerCase().includes(key))):records.filter(r=>['s3-1','s4-1','s8-2','s11-3','s13-3','s15-4','s16-4','s16-7','s17-1','s17-2','s17-3','s17-4','s17-5','s17-6','s18-2','s18-4','s18-5'].includes(r.id))
  const meta=document.createElement('small')
  meta.textContent=key?(found.length?'找到 '+found.length+' 个相关小节':'没有匹配的小节，请尝试更短的词。'):'常用章节'
  matches.replaceChildren(meta)
  for(const {heading,text,id,samples=[]} of found){
-   const p=Math.max(0,text.toLowerCase().indexOf(key)-32)
+   const headingLower=heading.toLowerCase()
+   const terms=keys.filter(k=>!headingLower.includes(k))
+   const codeMatch=terms.length?samples.find(s=>terms.every(k=>s.lower.includes(k))):null
+   const snippet=codeMatch?.text??text,term=terms[0]||key
+   const p=Math.max(0,snippet.toLowerCase().indexOf(term)-32)
    const a=document.createElement('a'),sub=document.createElement('small')
-   a.href='#'+id;sub.append(mark((p?'…':'')+text.slice(p,p+105)+(text.length>p+105?'…':''),key))
-   const codeMatch=key&&!heading.toLowerCase().includes(key)&&samples.find(s=>keys.every(k=>s.text.includes(k)))
-   if(codeMatch){
-     a.href='#'+codeMatch.id
-     a.addEventListener('click',()=>fold(document.getElementById(codeMatch.id),false))
-   }
+   a.href='#'+(codeMatch?.id??id)
+   sub.append(mark((p?'…':'')+snippet.slice(p,p+105)+(snippet.length>p+105?'…':''),term))
    a.append(mark(heading,key),sub);matches.append(a)
  }
  matches.scrollTop=0
@@ -209,7 +225,8 @@ function simulate(op){
 document.addEventListener('click',e=>{
  const t=e.target,b=t.closest('[data-op]'),op=b?.dataset.op
  if(t.matches('dialog')){const r=t.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)t.close()}
- if(t.closest('a[href^="#"]')){menu(false);t.closest('dialog')?.close()}
+ const link=t.closest('a[href^="#"]')
+ if(link){menu(false);t.closest('dialog')?.close();reveal(link.hash)}
  if(t.closest('.graph')||op==='zoom')enlarge(t.closest('figure'))
  if(t.id==='shade')menu(false)
  if(op==='menu')menu(!document.body.classList.contains('open'))
@@ -240,12 +257,12 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&document.body.classList.contains('open')){menu(false);$('.mob').focus({preventScroll:true})}
  if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')||(e.key==='/'&&!e.target.matches('input'))){e.preventDefault();find()}
 })
-function reveal(){
- const el=document.getElementById(location.hash.slice(1))
+function reveal(hash){
+ const el=document.getElementById(hash.slice(1))
  if(el?.matches('.sample.folded'))fold(el,false)
 }
-addEventListener('hashchange',reveal)
-reveal()
+addEventListener('hashchange',()=>reveal(location.hash))
+reveal(location.hash)
 update()
 addEventListener('load',()=>{
  const type=performance.getEntriesByType('navigation')[0]?.type

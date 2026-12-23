@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本机聊天室</title>
+<style>
+body { max-width: 34rem; margin: 8vh auto; padding: 1rem; font: 1.1rem/1.7 sans-serif; }
+button, input { font: inherit; padding: .3rem; }
+li { overflow-wrap: anywhere; }
+</style>
+<h1>本机聊天室</h1>
+<p id="status" role="status">正在连接…</p>
+<form>
+  <input aria-label="消息" maxlength="200" required placeholder="输入练习消息">
+  <button disabled>发送</button>
+</form>
+<ol aria-live="polite"></ol>
+<script src="chat.js"></script>
+</html>
