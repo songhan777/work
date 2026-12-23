@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String  @id @default(uuid()) @db.Uuid
+  email        String  @unique
+  passwordHash String
+  role         String  @default("USER")
+  orders       Order[]
+}
+
+model Product {
+  sku        String  @id
+  title      String
+  priceCents Int
+  stock      Int
+  orders     Order[]
+}
+
+model Order {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @db.Uuid
+  user           User     @relation(fields: [userId], references: [id])
+  sku            String
+  product        Product  @relation(fields: [sku], references: [sku])
+  qty            Int
+  totalCents     Int
+  status         String   @default("PENDING")
+  idempotencyKey String
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  events         Outbox[]
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt])
+  @@index([sku])
+}
+
+model Outbox {
+  id        String    @id @default(uuid()) @db.Uuid
+  orderId   String    @db.Uuid
+  order     Order     @relation(fields: [orderId], references: [id])
+  kind      String
+  payload   Json
+  createdAt DateTime  @default(now())
+  sentAt    DateTime? @db.Timestamptz(3)
+
+  @@index([sentAt, createdAt])
+  @@index([orderId])
+}

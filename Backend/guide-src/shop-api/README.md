@@ -1,0 +1,82 @@
+# shop-api · 单 SKU 下单实验
+
+Node.js 24、npm、带 Compose v2 的 Docker。请仅在独立开发环境运行。
+使用全新实验库。第二次迁移把旧版实验的时间列按 UTC 转为 timestamptz(3)。已有数据应先备份，在副本核对写入时区和转换结果。有其他时区的历史数据需单独处理，不能直接套用。
+
+在本目录执行以下命令。首次生成 .env 后请勿提交，脚本不会覆盖已有文件。
+
+```sh
+node scripts/init.cjs
+node scripts/local.cjs
+docker compose up -d --wait db
+npm ci
+npx prisma generate
+npx prisma migrate deploy
+npm run seed
+npm run typecheck
+npm run build
+npm start
+```
+
+另开终端进入本目录，确认 http://127.0.0.1:3000/health/ready 返回 200，然后执行
+
+```sh
+npm test
+npm run race
+```
+
+重复请求应返回同一订单。并发抢最后一件应得到一个 201 和一个 409，最终库存为 0。
+每次测试会留下随机测试数据。用 Ctrl+C 停止服务，docker compose stop db 停库。
+复用本地卷时保留原 .env。下一次用 docker compose up -d --wait db 和 npm start 恢复。
+
+## 手动下单（Bash）
+
+```sh
+TOKEN="$(npm run token --silent)"
+curl -i http://127.0.0.1:3000/orders -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -H 'Idempotency-Key: demo-order-001' --data '{"sku":"TEA-01","qty":2}'
+```
+
+测试令牌仅供本地使用，有效期 10 分钟。相同用户与键的购买参数必须一致。
+真实业务需补齐身份管理、支付、消费者和运维配置。此项目只持久化待发送事件。
+scripts/local.cjs 要求 NODE_ENV 为 development 或 test，数据库为本机 PostgreSQL。
+启动前确认当前终端未设置其他服务的同名变量，Shell 变量优先于 .env。
+使用其他本机端口时，手动命令中的 URL 也要同步调整。
+
+## 其他实验和扩展
+
+- experiments/ 中三个脚本对应第 5 章，可直接执行 node experiments/order.cjs、node experiments/worker.cjs 和 node experiments/lag.cjs。延迟采样每十秒输出一次，使用 Ctrl+C 结束。
+- examples/ 内含 ESLint 配置、Jest、Supertest 和 k6 示例，先按第 3、10 章安装可选依赖，再将要使用的文件按相对路径放到项目中。不要直接把同名配置覆盖到已有工程。
+- 本地重放实验需安装 k6。将 examples/scripts/replay.cjs 和 examples/test/replay.k6.js 分别放到 scripts/ 和 test/，运行 node scripts/replay.cjs。每轮创建独立商品，约 30 秒后核对库存、订单和事件。仅在已完成初始化的独立实验库中运行。
+- examples/ops/grant-api.sql 供第 12 章的双账户部署参考。先按目标库调整角色和模式。首次部署在迁移之后、启动业务副本之前授权。本机单账户实验无需执行。
+- examples/ 内的 Dockerfile、.dockerignore、compose.deploy.yaml、ops/ 与 .github/ 对应第 11、12 章。工作流默认未启用。Nginx 模板在 examples/etc/nginx/conf.d/ 下。
+- 第 13 章的监控扩展示例在 examples/src/telemetry.ts、examples/ops/prometheus.yml 和 examples/ops/shop-alerts.yml 中。按章节说明安装可选依赖并替换日志中间件，不要将整个 examples/ 一次性写入项目。
+
+## 稳定性演练（第 16 章）
+
+仅在本机独立实验库、完成种子数据初始化且 API 已运行时，另开终端执行下列命令。每次只锁新建商品的一行，保留 3 张订单和 3 条创建事件。不要使用指向其他环境的隧道。
+
+```sh
+node scripts/lock-drill.cjs
+node scripts/lock-drill.cjs 400
+```
+
+默认锁定约 800 ms，第二个命令改为约 400 ms。核对阻塞关系、持锁时和恢复后的耗时差。退出码 2 表示未取得阻塞证据，1 表示执行失败。在不同连接执行 examples/ops/lock-waits.sql 查看阻塞会话，examples/ops/order-health.sql 核查积压与事件异常。第 7 章分页及并发索引示例放在 examples/db/。先记录查询计划，建索引只在独立实验库单独执行一次。最小项目未启用投递器，待投递事件会保留。
+
+Prometheus 规则测试、Alertmanager 回环配置和本地通知接收器放在 examples/ops/。按第 13 章在隔离环境验证，生产通知需单独配置。
+
+## 生产故障实战（第 17 章）
+
+examples/runbooks/ 提供 6 份独立的 Markdown 排查单，包含证据分支、排查命令、止损、修复和复测条件。文中的业务指标与前后对照为模拟数据。按实际环境替换配置，涉及数据库的实验只在隔离副本执行。
+
+以下合成数据实验使用 Node.js 24 内置模块，无需启动服务或安装依赖。在根目录分别运行，观察相同输入的查找结果与两种对象保留策略的差异。显式 GC 只用于本地试验，不用于线上进程。
+
+```sh
+node experiments/sku-lookup.cjs
+node --expose-gc experiments/cache-growth.cjs keep
+node --expose-gc experiments/cache-growth.cjs drop
+```
+
+experiments/cpu-sample.cjs 与 experiments/gc-watch.cjs 是诊断辅助脚本，按案例说明使用。不要在服务入口永久启用采样。
+
+- 在独立本机实验库使用 examples/runbooks/history-lab.sql 重现深分页并验证返回顺序。它在新连接内用临时表生成 100,050 行合成数据，不向业务表写入。需 PostgreSQL 17、psql 和建临时表权限。执行命令见第 17.3 节。
+- examples/ops/queue-snapshot.cjs 是第 17.6 节的队列检查脚本。仅用于已接入 BullMQ 5 和 ioredis 5、确认队列地址及权限的扩展项目。最小项目无需运行。

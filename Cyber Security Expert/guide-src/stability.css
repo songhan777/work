@@ -1,0 +1,108 @@
+/* 稳定性专章 */
+.actions{flex-wrap:wrap}
+.ops-jump,.moments,.sim-top,.sim-stats,.budget-line,.scrub{display:flex;align-items:center}
+.ops-jump{gap:10px;flex-wrap:wrap}
+.ops-jump a{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--hair);border-radius:8px;background:var(--tint);padding:9px 8px;flex:1 1 115px;font-size:14px;font-weight:600}
+.ops-jump a:hover{border-color:var(--blue);text-decoration:none}
+#stability .sub{margin-top:32px}
+.sim,.budget-lab{border:1px solid var(--hair);border-radius:12px;padding:20px;margin:22px 0;background:var(--surface);box-shadow:var(--shadow);font-variant-numeric:tabular-nums}
+.sim-top,.budget-line{justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.sim-top>span{font-weight:600;color:var(--ink);font-size:14px}
+#ops-alert{display:inline-block;background:var(--mint);color:var(--teal);border-radius:6px;padding:3px 12px}
+#ops-alert[data-state=warning],.budget-feedback[data-state=warning]{color:var(--amber);background:var(--sand)}
+.sim-stats{margin-top:17px;align-items:stretch}
+.sim-stats>div{flex:1;color:var(--muted);font-size:13px}
+.sim-stats>div:nth-child(2){flex:1.32}
+.sim-stats>div+div{border-left:1px solid var(--border);padding-left:5%}
+.sim-stats strong{display:block;font-size:clamp(21px,1.82vw,29px);line-height:1.4;margin-top:4px}
+.sim-stats #ops-rate{color:var(--blue)}
+.replay-figure{margin:15px 0;border:0}
+.replay-figure figcaption{padding:4px 11px;min-height:38px;border-radius:8px}
+.replay-figure p{padding:2px 4px 5px}
+.replay-figure .plot{padding:0}
+.replay-figure .plot svg{min-width:0}
+.scrub{gap:16px;font-size:14px}
+.scrub label,.scrub output{flex:none}.scrub output{color:var(--blue);font-weight:650}
+#stability input[type=range]{width:100%;accent-color:var(--blue);margin:5px 0;min-width:0;cursor:pointer;height:28px}
+.moments{margin:12px 0;flex-wrap:wrap;gap:6px}
+.moments button{border:1px solid var(--border);border-radius:7px;background:var(--pale);font-size:12px;flex:1 1 auto;padding:5px 7px}
+.moments button[aria-pressed=true],.moments button:hover{color:var(--deep);border-color:var(--blue);background:var(--tint)}
+#ops-action,.budget-feedback{background:var(--pale);border-radius:8px;padding:12px 15px;font-size:14px;margin:10px 0 0}
+.budget-feedback{background:var(--mint);color:var(--teal);margin-top:15px}.budget-feedback strong{display:block;color:inherit;margin-bottom:3px}.budget-feedback span{color:var(--body)}
+.budget-line small{font-size:12px}.budget-line b{font-size:18px}
+.budget-line:has(small){position:relative}.budget-line small:nth-child(2){position:absolute;left:66.6667%;transform:translateX(-50%);white-space:nowrap}
+.budget-lab p{font-size:14px}
+#stability .related{margin:14px 0}
+.opsrefs{font-size:13px}
+#stability .source b{letter-spacing:0}
+#stability code{overflow-wrap:anywhere}
+@media screen and (min-width:741px) and (max-width:1200px){.hero .actions{gap:9px}.hero .btn{padding:0 14px}.hero .art{width:44%}}
+@media screen and (max-width:740px){
+ .hero .actions{gap:9px}.hero .btn{padding:0 12px}
+ .ops-jump a{flex-basis:40%;font-size:13px;min-height:43px}
+ .sim,.budget-lab{padding:14px;margin:16px 0}
+ .sim-stats>div+div{padding-left:4%}
+ .moments button{flex-basis:30%;min-height:40px}
+}
+@media screen and (max-width:540px){
+ .hero .actions{gap:6px}.hero .btn{font-size:12px;padding:0 8px;gap:5px;flex:auto}
+ .hero .btn .icon{width:14px}
+ .replay-figure .plot svg{min-width:0}
+ .sim-stats>div{font-size:11px}.sim-stats strong{font-size:18px}
+ .sim-stats>div:nth-child(2){flex:1.55}
+ .sim-stats>div+div{padding-left:3%}
+ .sim-top>span{font-size:13px}
+ .sim,.budget-lab{padding:12px}
+ .scrub{gap:8px}.moments button{font-size:12px;padding:6px 4px}
+ #ops-action,.budget-feedback{padding:10px;font-size:13px}
+ #stability .source button{padding:4px}
+}
+@media screen and (max-width:395px){
+ .hero .btn:first-child .icon,.hero .btn:nth-child(2) .icon{display:none}
+ .hero .btn{padding:0 5px}
+ .sim-stats>div{font-size:10.5px}.sim-stats strong{font-size:16px}
+ .budget-line small{font-size:11px}.moments button{flex-basis:45%}
+ .replay-figure figcaption{font-size:12px}.sim-stats>div+div{padding-left:2%}
+}
+@media screen and (max-width:360px){
+ .hero .btn .icon{display:none}
+ .sim-stats strong{font-size:14px}.sim-top>span,.scrub,.budget-line{font-size:12px}
+ .sim-stats>div:nth-child(2){flex:1.8}.sim,.budget-lab{padding:9px}
+ #ops-alert{padding:3px 6px}
+}
+@media screen and (max-width:740px){
+ .replay-figure .plot svg text{font-size:23px}
+ .replay-figure .plot .detail-tick{display:none}
+}
+@media screen and (max-width:435px){
+ .replay-figure .plot svg text{font-size:26px}
+
+}
+@media print{
+ .ops-jump,.scrub,.moments,.budget-lab input,.budget-line:has(small){display:none!important}
+ .sim,.budget-lab{break-inside:avoid;padding:11px;margin:10px 0}
+ .replay-figure{margin:10px 0}.sim-stats{margin-top:8px}
+ .sim-stats strong{font-size:17px}
+ #stability .sub{margin-top:16px}
+ #stability .entry summary{padding:8px}
+ #stability .table{margin:10px 0}
+ #stability dl>div{padding:5px 0}
+ #stability li{margin-top:4px}
+ #stability .opsrefs{font-size:9pt}
+ #stability .source>div{break-after:avoid}
+ #stability .entry .source pre{font-size:8pt}
+ #stability .related{margin:8px 0}
+ #stability .note{font-size:9.5pt;padding:10px}
+ #orders-tests,#orders-hist{break-before:page}
+ #orders-tests .source pre,#audit-tests .source pre{line-height:1.32;padding:10px 12px}
+ #replay>p,#ops-rules li{break-inside:avoid}
+ #ops-improve .table{break-inside:avoid}
+ #ops-improve table td{padding:4px}
+ #ops-improve dl>div{padding:3px 0}
+ #ops-improve .note{margin:7px 0}
+ #ops-improve .sub{margin:8px 0}
+ #ops-improve h3,#ops-timeline h3{font-size:14pt}
+ #stability .pills{display:none}
+ #stability .tasks{margin:6px 0}
+ #stability .tasks p{margin:5px 0}
+}

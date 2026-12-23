@@ -1,0 +1,107 @@
+{
+  "3": {
+    "sha256": "8e75611717f743eae58c014c167ae188b7ebd023e3d60a9a0476c97fca43fb93",
+    "observations": [
+      "PASS /etc/passwd mode=644",
+      "PASS /etc/group mode=644",
+      "MODE PASS unprivileged baseline=0 unsafe-copy=1 symlink-copy=2"
+    ]
+  },
+  "5": {
+    "sha256": "688196ce74193a5cdcdd63e8a7d944c0715498a4ec4043108603cb5c0525f1e2",
+    "observations": [
+      "AUDIT OK op=write pid=209",
+      "AUDIT OK op=mode pid=210",
+      "AUDIT OK op=replace pid=211",
+      "AUDIT OK op=after pid=212",
+      "AUDIT rollback confirmed",
+      "lost 0",
+      "backlog 0"
+    ]
+  },
+  "6": {
+    "sha256": "7945c59efdd8cfa9c2d32070c11838b42f798cc9494b6554c0ad506593ace9eb",
+    "observations": [
+      "DROP 192.0.2.1 19443",
+      "DROP fd00:1234::1 19443",
+      "NFT counter before=0 IPv4=2 IPv6=4",
+      "NFT dry-run unchanged, dual stack controls and rollback verified"
+    ]
+  },
+  "7": {
+    "sha256": "47de76a83081bbd2bc92a09a1884483f9c80ee9200aa74cbada289975e29a3fc",
+    "observations": [
+      "UID=65532",
+      "CapEff: 0000000000000000",
+      "NoNewPrivs: 1",
+      "root mount: ro",
+      "GID=65532 network=lo pids.max=32",
+      "DOCKER PASS wrong-uid rejected, containers removed"
+    ]
+  },
+  "8": {
+    "sha256": "487a37951dcf70b2a5195a2549e1fd929a995bfe1385929448054f44d7df8f8c",
+    "observations": [
+      "KUBE +91s: baseline PASS, 4 source pods connect to both ports",
+      "KUBE +103s: policy PASS: only gateway within same namespace -> TCP 8080; 8081, buyer, remote gateway and monitor blocked; orders readiness passed",
+      "KUBE +111s: PASS #08 4 sources x 2 TCP ports; baseline, policy, rollback; each outcome repeated twice",
+      "lost 0",
+      "backlog 0"
+    ]
+  },
+  "9": {
+    "sha256": "64b20a4ebc179743e888f32d2ed34ceefc60bd9e1f42138417141d86b89cd81e",
+    "observations": [
+      "KUBE +72s: SA GET /api/v1/namespaces/shop-lab/configmaps -> 403 Forbidden",
+      "KUBE +72s: SA GET /api/v1/namespaces/shop-lab/configmaps/other -> 403 Forbidden",
+      "KUBE +72s: SA GET /api/v1/namespaces/shop-lab/secrets/sample -> 403 Forbidden",
+      "KUBE +72s: SA GET /api/v1/namespaces/shop-external/configmaps/orders-public -> 403 Forbidden",
+      "KUBE +72s: PASS #09 server dry-runs not persisted; ServiceAccount automount=false; can-i yes/no/no/no; token GET 403 -> 200 -> 403; list, other, secret, foreign config HTTP 403; removed RBAC"
+    ]
+  },
+  "10": {
+    "sha256": "fbfbc15e6d67a35e6b938cd8cbf8afcb90c53012bc7f9c86d4b293fc80c735c6",
+    "observations": [
+      "PASS #10 Bash scripts: Python 3.11.2 passed 1 rejected 18 package called 1",
+      "PASS #10 Bash scripts: Python 3.12.16 passed 1 rejected 18 package called 1"
+    ]
+  },
+  "12": {
+    "sha256": "a5660e24566c1f572bdde473f7fe66fae4c8fc10bb9ee9e2a0c6af59eb21d4db",
+    "observations": [
+      "ES version 8.19.2",
+      "PASS #12 2/1/2/2, anonymous 401, write 403, other index 403"
+    ]
+  },
+  "13": {
+    "sha256": "cb84f0f6595bb104bf955655a57e8400d8dc034400d6063355648279642d9cf4",
+    "observations": [
+      "pySigma 2.0.0 backend 1.1.3 SQLite 3.40.1",
+      "raw SELECT * FROM events WHERE EventID=1102 => [1, 3, 4]",
+      "scoped SELECT * FROM win_security WHERE EventID=1102 => [1]",
+      "PASS #13 only Windows Security 1102 hits scoped query"
+    ]
+  },
+  "14": {
+    "sha256": "f5747e9b374163ce127df61304a047bd930e89e12f081b7d9b38109c846665b6",
+    "observations": [
+      "Success! The configuration is valid.",
+      "Success! 1 passed, 0 failed.",
+      "PASS #14 plan only, mocked AWS provider, negative caught"
+    ]
+  },
+  "15": {
+    "sha256": "89dfa4278092c0ba91b61b03ab16a91596e42f924452456cd61d398673826f75",
+    "observations": [
+      "ANSIBLE dry rc=0 localhost : ok=4 changed=1",
+      "ANSIBLE first rc=0 localhost : ok=4 changed=1",
+      "ANSIBLE repeat rc=0 localhost : ok=4 changed=0",
+      "ANSIBLE owner=65534 mode=700 child=644",
+      "ANSIBLE root rc=2 localhost : ok=2 changed=0",
+      "ANSIBLE symlink rc=2 localhost : ok=2 changed=0",
+      "ANSIBLE file rc=2 localhost : ok=2 changed=0",
+      "ANSIBLE foreign-owner rc=2 localhost : ok=2 changed=0",
+      "ANSIBLE PASS preview/apply/idempotence/narrow, root/link/file/foreign-owner rejected"
+    ]
+  }
+}
