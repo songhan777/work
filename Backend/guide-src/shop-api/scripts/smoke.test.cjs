@@ -15,8 +15,10 @@ test('重复提交只产生一份订单和一份事件', async () => {
   try {
     await db.product.create({data:{sku,priceCents:2500,title:'测试',stock:3}});
     assert.equal((await send(1,key,'invalid')).status,401);
-    for (const value of [0, -1, 51, 1.5, '1', null])
+    // JSON.stringify 忽略值为 undefined 的属性，分别验证缺少 qty 和 sku。
+    for (const value of [0, -1, 51, 1.5, '1', null, undefined])
       assert.equal((await send(value)).status,400);
+    assert.equal((await send(1,key,token,sku,{sku:undefined})).status,400);
     assert.equal((await send(1,'short')).status,400);
     assert.equal((await send(1,key,token,sku,{totalCents:1})).status,400);
     const jwt = new (require('@nestjs/jwt').JwtService)({secret:process.env.JWT_SECRET});
@@ -37,6 +39,13 @@ test('重复提交只产生一份订单和一份事件', async () => {
     assert.equal((await send(2,randomUUID())).status,409);
     assert.equal((await db.product.findUniqueOrThrow({where:{sku}})).stock,1);
     assert.equal(await db.order.count({where:{sku}}),1);
-    assert.equal(await db.outbox.count({where:{orderId:a.id}}),1);
+    const events = await db.outbox.findMany({
+      where: { orderId: a.id },
+      select: { kind: true, payload: true }
+    });
+    assert.deepEqual(events, [{
+      kind: 'OrderCreated',
+      payload: { orderId: a.id, sku, qty: 2 }
+    }]);
   } finally { await db.$disconnect(); }
 });

@@ -1,0 +1,37 @@
+{
+  function checkNet(ok: boolean, detail: string) {
+    if (!ok) throw new Error('03 自检失败 · ' + detail)
+  }
+
+  const cache = makeLru(2)
+  cache.put('A', '')
+  cache.put('B', '乙')
+  checkNet(cache.get('A') === '', '空字符串也是有效命中')
+  cache.put('C', '丙')
+  checkNet(cache.get('B') === undefined, '访问 A 后应淘汰 B')
+  checkNet(cache.get('A') === '', 'A 应继续保留')
+  cache.put('C', '更新')
+  cache.put('D', '丁')
+  checkNet(cache.get('A') === undefined, '更新 C 后应淘汰 A')
+  checkNet(cache.get('C') === '更新', '同键更新应保留新值')
+
+  const once = singleFlight<number>()
+  let starts = 0
+  const start = async () => ++starts
+  const a = once('甲', start)
+  const b = once('甲', start)
+  const c = once('乙', start)
+  checkNet(a === b && a !== c, '仅同键共享在途任务')
+  const values = await Promise.all([a, b, c])
+  checkNet(starts === 2 && values.join() === '1,1,2', '去重执行次数')
+  checkNet((await once('甲', start)) === 3, '完成后应释放键')
+
+  const fault = new Error('模拟启动异常')
+  const bad = once('甲', () => { throw fault })
+  const follower = once('甲', start)
+  const results = await Promise.allSettled([bad, follower])
+  checkNet(results.every(r => r.status === 'rejected' &&
+    r.reason === fault), '所有等待者应收到同一次失败')
+  checkNet((await once('甲', start)) === 4, '失败后可以重试')
+  console.log('03 通过 · LRU 淘汰、同键去重、成功与失败后的清理')
+}

@@ -1,0 +1,3021 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>前端算法技术手册</title>
+<style>[data-lab] {
+  --fa-ink: #122f42;
+  --fa-green: #007367;
+  --fa-orange: #ba4c27;
+  --fa-muted: #4e6874;
+  --fa-border: #c8dcd9;
+  box-sizing: border-box;
+  color: var(--fa-ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  margin: 1.4em 0 1.8em;
+  padding: clamp(12px, 3vw, 24px);
+  border: 1px solid var(--fa-border);
+  border-radius: 14px;
+  background: white;
+  text-align: left;
+  container: fa-lab / inline-size;
+}
+[data-lab]:empty { display: none }
+[data-lab] * { box-sizing: border-box }
+[data-lab] .fa-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 15px;
+}
+[data-lab] .fa-head > span {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--fa-green);
+}
+[data-lab] .fa-head > b { font-size: 18px; line-height: 1.45 }
+[data-lab] .fa-settings, [data-lab] .fa-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+[data-lab] .fa-settings { gap: 8px 24px }
+[data-lab] .fa-settings .fa-slider { flex: 1 1 195px }
+[data-lab] .fa-slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 8px;
+  min-width: 0;
+}
+[data-lab] output {
+  font: inherit;
+  color: var(--fa-green);
+  font-weight: bold;
+  white-space: nowrap;
+}
+[data-lab] .fa-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  min-height: 36px;
+}
+[data-lab] input { accent-color: var(--fa-green); cursor: pointer; margin: 0 }
+[data-lab] input[type="checkbox"] {
+  appearance: auto;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+[data-lab] input[type="range"] {
+  grid-column: 1 / -1;
+  appearance: auto;
+  min-width: 0;
+  width: 100%;
+  height: 26px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+[data-lab] .fa-buttons { margin-top: 16px }
+[data-lab] button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid #9fbbbb;
+  border-radius: 7px;
+  color: var(--fa-ink);
+  background: white;
+  min-height: 39px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+[data-lab] button:hover:enabled { background: #e9f7f4; border-color: var(--fa-green) }
+[data-lab] button[data-act="next"]:enabled {
+  background: var(--fa-green);
+  color: white;
+  border-color: var(--fa-green);
+}
+[data-lab] button[data-act="next"]:hover:enabled { background: #00594f }
+[data-lab] button:disabled {
+  cursor: default;
+  color: #789097;
+  border-color: #dce6e7;
+  background: #f5f9f9;
+}
+[data-lab] :is(button,input):focus-visible {
+  outline: 3px solid var(--fa-orange);
+  outline-offset: 3px;
+}
+[data-lab] .fa-progress { margin-right: auto; color: var(--fa-muted); font-size: 14px }
+[data-lab] .fa-message {
+  padding: 10px 14px;
+  border-left: 3px solid var(--fa-green);
+  background: #f0f8f7;
+  color: var(--fa-ink);
+  font-size: 15px;
+  line-height: 1.75;
+  margin-top: 15px;
+  overflow-wrap: anywhere;
+}
+[data-lab] .fa-caption { color: var(--fa-muted); margin-top: 8px; font-size: 13px }
+[data-lab] .fa-cells {
+  display: flex;
+  gap: clamp(4px, 1.6cqw, 12px);
+  margin-top: 14px;
+}
+[data-lab] .fa-cell {
+  flex: 1;
+  max-width: 145px;
+  display: grid;
+  justify-items: center;
+  padding: 9px 1px;
+  gap: 3px;
+  border: 1px solid var(--fa-border);
+  border-radius: 9px;
+  color: var(--fa-ink);
+  font-size: 14px;
+  background: #fff;
+}
+[data-lab] .fa-cell strong { font-size: 23px; line-height: 1.25; color: inherit }
+[data-lab] .fa-cell.fa-mid {
+  border-color: var(--fa-orange);
+  background: #fff1e9;
+  color: #a23b18;
+}
+[data-lab] .fa-cell.fa-open { background: #e1f4ef; color: #00564e }
+[data-lab] .fa-cell.fa-muted { background: #f3f6f7; color: #566d76 }
+[data-lab] .fa-cell.fa-answer { background: var(--fa-green); color: #fff }
+[data-lab] .fa-window {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 24px;
+  align-items: center;
+}
+[data-lab] .fa-sheets {
+  display: grid;
+  grid-template-columns: 8px 1fr;
+  grid-template-rows: auto;
+  gap: 7px;
+}
+[data-lab] .fa-strip {
+  position: relative;
+  background: #edf3f3;
+  border-radius: 3px;
+}
+[data-lab] .fa-sight {
+  position: absolute;
+  width: 100%;
+  background: var(--fa-orange);
+  border-radius: 3px;
+}
+[data-lab] .fa-row {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 0 10px;
+  font-size: 13px;
+  color: var(--fa-muted);
+  background: #f3f6f7;
+  border-bottom: 1px solid white;
+}
+[data-lab] .fa-row.fa-visible { color: white; background: var(--fa-green) }
+[data-lab] .fa-row.fa-buffer { color: #00584f; background: #d2f0e9 }
+[data-lab] .fa-fields { display: grid; gap: 12px }
+[data-lab] .fa-fields button { justify-self: start }
+[data-lab] .fa-map svg {
+  display: block;
+  width: 100%;
+  max-width: 490px;
+  height: auto;
+  margin: 6px auto;
+  background: transparent;
+}
+[data-lab] .fa-node rect { stroke: #b0c6c9; stroke-width: 1.4; fill: #f4f8f9 }
+[data-lab] .fa-node text { fill: var(--fa-ink); text-anchor: middle; font-family: inherit }
+[data-lab] .fa-node.fa-done rect { fill: #dff1ee; stroke: #8ebfb5 }
+[data-lab] .fa-node.fa-ready rect { fill: var(--fa-green); stroke: var(--fa-green) }
+[data-lab] .fa-node.fa-ready text { fill: white }
+[data-lab] .fa-node.fa-cycle rect { fill: var(--fa-orange); stroke: var(--fa-orange) }
+[data-lab] .fa-node.fa-cycle text { fill: white }
+[data-lab] .fa-node.fa-blocked rect { fill: #fff2e9; stroke: var(--fa-orange); stroke-dasharray: 4 3 }
+@container fa-lab (max-width: 475px) {
+  [data-lab] .fa-window { grid-template-columns: 1fr; gap: 10px }
+  [data-lab] .fa-fields { grid-row: 1; grid-template-columns: 1fr 1fr; gap: 6px 14px }
+  [data-lab] .fa-fields label { font-size: 13px }
+  [data-lab] .fa-fields button { grid-column: 1 / -1 }
+  [data-lab] .fa-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px }
+  [data-lab] .fa-progress { grid-column: 1 / 3; grid-row: 1 }
+  [data-lab] .fa-buttons [data-act="reset"] { grid-column: 3; grid-row: 1 }
+  [data-lab] button { padding-inline: 7px }
+  [data-lab] .fa-cell { font-size: 12px }
+  [data-lab] .fa-cell strong { font-size: 20px }
+  [data-lab] .fa-row { min-height: 24px }
+  [data-lab] .fa-head > b { flex-basis: 100% }
+}
+@container fa-lab (max-width: 312px) {
+  [data-lab] .fa-fields .fa-slider { grid-template-columns: 1fr; gap: 0 }
+  [data-lab] .fa-message { font-size: 14px; padding: 9px }
+  [data-lab] .fa-cell { font-size: 11px }
+  [data-lab] .fa-node text { font-size: 18px }
+}
+@media print {
+  [data-lab] { display: none !important }
+}
+*{box-sizing:border-box}
+:root{--ink:#122f42;--green:#007367;--dim:#526875;--line:#d5e4e4;--paper:#f3f8f7;--orange:#b54d2c;scroll-padding-top:80px}
+body{margin:0;background:#fff;color:#223e4e;font:16px/1.88 'Microsoft YaHei','Noto Sans SC',system-ui,sans-serif;overflow-wrap:anywhere}
+a{color:var(--green);text-underline-offset:.19em;text-decoration-color:#87bfba}
+a:hover{color:var(--orange)}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:white;height:58px;display:flex;gap:22px;align-items:center;padding:0 max(20px,calc(50% - 573px))}
+header a{color:white;text-decoration:none;font-weight:bold;letter-spacing:.04em}
+header span{margin-left:auto;color:#b7dfd9;font:14px Consolas,monospace}
+header i{position:absolute;left:0;bottom:0;background:#2db9a3;height:3px}
+header button,.copy{cursor:pointer;font:inherit;font-size:13px;border:1px solid #78909c;color:inherit;background:transparent;border-radius:6px;padding:2px 12px}
+header button:hover{background:#255266}
+#menu,.ptoc{display:none}
+.shell{max-width:1190px;margin:auto;display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,5vw,72px);padding:0 22px}
+aside{position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto;font-size:14px;padding:20px 14px 90px 0;border-right:1px solid var(--line);scrollbar-width:thin}
+aside label{font-size:13px;color:var(--dim);display:block;margin-bottom:5px}
+#search{width:100%;font:inherit;background:var(--paper);border:1px solid #c8d7d6;border-radius:6px;padding:7px 10px;color:var(--ink)}
+#result p{color:var(--dim);font-size:13px}
+aside a{display:block;color:var(--ink);padding:5px 8px;text-decoration:none;line-height:1.6}
+aside a.active,aside a:hover{background:#e4f4f0;color:var(--green);border-radius:5px}
+#result a div{font-size:12px;color:var(--dim)}
+#result a{border-bottom:1px solid var(--line);padding:10px 6px}
+.navch{font-weight:700;margin-top:16px}
+.navch span{color:var(--green);font:700 14px Consolas,monospace;margin-right:9px}
+.sub{padding-left:32px;font-size:13px;color:var(--dim)}
+main{max-width:804px;min-width:0;padding-bottom:90px}
+.opening{padding:50px 0 22px}
+.kicker{font:700 14px Consolas,monospace;letter-spacing:.1em;color:var(--green);display:flex;justify-content:space-between;border-top:3px solid var(--green);padding-top:12px}
+h1,h2,h3,h4{color:var(--ink);line-height:1.45;text-wrap:pretty}
+h1{font-size:clamp(36px,4.6vw,56px);margin:29px 0 0;letter-spacing:.018em}
+.subtitle{color:var(--dim);font-size:20px;margin-top:8px}
+.art{margin:30px 0 32px}.art svg{display:block;width:100%}
+.counts{border-block:1px solid #a9c4c5;padding:14px 0;display:grid;grid-template-columns:repeat(4,1fr);color:var(--dim);font-size:14px}
+.counts div+div{text-align:center;border-left:1px solid var(--line)}
+.counts b{color:var(--green);font:700 29px Consolas,monospace;margin-right:9px;vertical-align:middle}
+.jumps{padding:20px 0;color:var(--ink);display:flex;flex-wrap:wrap;gap:8px 23px;font-size:15px}
+section{margin-bottom:55px}
+h2{margin:20px 0 21px;font-size:30px;padding:20px 0 0;border-top:2px solid var(--ink)}
+h2 span,h3 small{display:inline-block;font:700 1em Consolas,monospace;color:var(--green);margin-right:.6em}
+h3{font-size:22px;margin:2.1em 0 .65em}
+h3 small{font-size:.85em}
+h4{font-size:18px;margin:1.6em 0 .45em}
+p{margin:0 0 1.05em}
+strong{color:var(--ink)}
+blockquote{margin:1em 0 1.3em;padding:14px 18px;border-left:3px solid var(--green);background:var(--paper)}
+blockquote p:last-child{margin-bottom:0}
+li{margin:.6em 0}ol,ul{padding-left:1.45em}
+li::marker{font-weight:bold;color:var(--green)}
+.wide{overflow-x:auto;margin:1.2em 0 1.55em}
+table{font-size:14.3px;border-collapse:collapse;table-layout:fixed;width:100%;text-align:left;line-height:1.68}
+td,th{padding:.63em .72em;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600;color:var(--ink)}
+th{background:#184357;color:#fff;font-weight:600}
+tbody tr:nth-child(even){background:#f0f6f5}
+code,pre{font: .95em/1.6 Consolas,'Microsoft YaHei',monospace}
+:not(pre)>code{background:#edf4f4;color:#164f56;border-radius:4px;padding:1px 4px}
+.codeblock{margin:1.25em 0 1.55em;background:#f2f6f8;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.codebar{color:#466674;background:#e7eff2;font:13px/1.8 Consolas,'Microsoft YaHei',monospace;display:flex;align-items:center;justify-content:space-between;padding:6px 15px}
+.copy{border-color:#94b4bb;line-height:1.5}
+pre{margin:0;overflow:auto;padding:16px 18px;color:#183e56;font-size:14.7px;tab-size:2}
+pre code{font-size:inherit}
+.ending{border-top:1px solid var(--line);padding:20px 0;color:var(--dim);font-size:14px}
+.ending a{float:right}
+@media screen and (max-width:940px){
+  header{height:54px;gap:12px}#menu{display:block}
+  .shell{display:block;padding:0 clamp(16px,4vw,28px)}
+  main{margin:auto}aside{display:none;position:fixed;top:54px;left:0;padding:18px;background:#fff;box-shadow:6px 15px 40px #183e5630;z-index:4;width:min(350px,92vw);height:calc(100dvh - 54px)}
+  aside.open{display:block}
+}
+@media screen and (max-width:620px){
+  body{font-size:15.5px}header{padding:0 14px}header a{font-size:14px}header span{display:none}#print{margin-left:auto}
+  .opening{padding:30px 0 5px}.art{margin:22px 0}.subtitle{font-size:15px}.kicker{font-size:11px}
+  h1{font-size:clamp(27px,8.8vw,38px)}h2{font-size:24px}h3{font-size:20px}
+  .jumps{gap:8px 14px;font-size:14px}.counts{font-size:12px}.counts div{text-align:center}.counts b{font-size:22px;display:block;margin:0}
+  table{min-width:590px;font-size:14px}pre{font-size:13.5px}
+}
+@media print{
+  :root{scroll-padding-top:0}
+  body{font-size:10.5pt;line-height:1.65;color:#1b3343;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  header,aside,.jumps,.ending,.copy{display:none!important}
+  .shell,main{display:block;padding:0;margin:0;max-width:none}
+  .opening{padding:1mm 0 0;break-after:page}
+  .kicker{font-size:10.5pt}h1{font-size:34pt;margin-top:8mm}.subtitle{font-size:15pt;margin-top:1mm}
+  .art{margin:6mm auto;width:94%}.counts{font-size:10pt;padding:3mm 0}.counts b{font-size:18pt}
+  .ptoc{display:block;margin-top:7mm}.ptoc h3{font-size:14pt;margin:0 0 2mm}
+  .ptoc a{display:flex;align-items:baseline;text-decoration:none;color:var(--ink);padding:1mm 0;border-bottom:1px solid var(--line)}
+  .ptoc b{font-weight:500}.ptoc span,.ptoc em{font:700 10.5pt Consolas;color:var(--green);width:10mm}
+  .ptoc em{margin-left:auto;text-align:right}
+  section{margin-bottom:7mm;break-before:auto}
+  section:nth-of-type(2),section:nth-of-type(9),section:nth-of-type(11){break-before:page}
+  [data-lab] .fa-buttons{display:none}
+  [data-lab] .fa-row{font-size:12px;min-height:18px;line-height:1.35}
+  [data-lab] .fa-message{margin-top:6px;padding:5px 9px;font-size:13.5px;line-height:1.45}
+  [data-lab] .fa-head{margin-bottom:6px}
+  [data-lab] .fa-head>b{font-size:15px}
+  section:first-of-type .wide td{padding:1mm 1.6mm}
+  section:first-of-type table{font-size:9.3pt}
+  section:first-of-type p{margin-bottom:2mm}
+  section:first-of-type p:has(+ blockquote){break-before:page;break-after:avoid}
+  section:first-of-type .wide{margin:2mm 0 2.5mm}
+  section:first-of-type .wide:nth-of-type(-n+2) td{padding:.8mm 1.5mm;line-height:1.39}
+  #s-00-1,#s-00-2{margin-top:3.2mm;margin-bottom:1.4mm}
+  section:first-of-type .wide:nth-of-type(4) td{padding:1.7mm 2mm}
+  section:first-of-type .wide:nth-of-type(4) th:nth-child(2),section:first-of-type .wide:nth-of-type(4) th:nth-child(3){width:14%}
+  section:first-of-type .wide:nth-of-type(4) th:first-child{width:29%}
+  section:first-of-type h3#s-00-4{break-before:page}
+  section:first-of-type .wide:nth-of-type(3) th:nth-child(2){width:17%}
+  section:first-of-type .wide:nth-of-type(3) th:first-child{width:24%}
+  section:first-of-type .wide:nth-of-type(3) th:nth-child(3){width:26%}
+  h2+h3{margin-top:3mm}
+  h2{font-size:20pt;margin:0 0 4.2mm;padding-top:3.5mm}
+  h3{font-size:14pt;margin:5.5mm 0 2.4mm}h4{font-size:12pt;margin:4.2mm 0 1.8mm}
+  h2,h3,h4{break-after:avoid;break-inside:avoid}
+  p{margin-bottom:2.7mm;orphans:2;widows:2}
+  ol,ul{margin:2mm 0}li{margin:1.8mm 0;orphans:2;widows:2}
+  blockquote{padding:2.6mm 3.5mm;break-inside:avoid}
+  .wide{overflow:visible;margin:3mm 0 4mm}
+  table{font-size:9.45pt;line-height:1.48}
+  td,th{padding:1.7mm 2mm}thead{display:table-header-group;break-after:avoid}
+  tr{break-inside:avoid}td:first-child{font-weight:500}
+  .codeblock{margin:3mm 0 4mm;border-radius:0;overflow:visible;break-inside:avoid}
+  .codebar{font-size:8.8pt;padding:0 3mm}
+  pre{font-size:9.4pt;line-height:1.33;padding:2.6mm 3mm;white-space:pre-wrap;overflow:visible;overflow-wrap:anywhere}
+  pre code{font:inherit} :not(pre)>code{padding:0 1pt}
+  [data-lab]{display:block!important;font-size:9.6pt;line-height:1.4;border-radius:0;margin:3mm 0;padding:3mm;break-inside:avoid}
+  [data-lab] button,[data-lab] input{display:none}
+  [data-lab] .fa-map svg{max-height:48mm}
+  a{text-decoration:none}
+}</style></head><body>
+<header><button id="menu" aria-controls="side" aria-expanded="false">目录</button><a href="#top">前端算法技术手册</a><span>2026.12</span><button id="print">打印</button><i></i></header>
+<div class="shell" id="top"><aside id="side"><label for="search">全文检索</label><input type="search" id="search" placeholder="搜索关键词或章节…" autocomplete="off"><div id="result" aria-live="polite"></div><nav><div class="group"><a href="#ch-00" class="navch"><span>00</span>从一次卡顿开始</a><a class="sub" href="#s-00-1">从现象定位到可验证的假设</a><a class="sub" href="#s-00-2">知识地图</a><a class="sub" href="#s-00-3">按十九个领域查找</a><a class="sub" href="#s-00-4">证据、版本与代码约定</a><a class="sub" href="#s-00-5">十二个业务案例的阅读顺序</a></div><div class="group"><a href="#ch-01" class="navch"><span>01</span>数据结构与算法基本功</a><a class="sub" href="#s-01-1">先写出成本模型</a><a class="sub" href="#s-01-2">二分查找与稳定排序</a><a class="sub" href="#s-01-3">只保留最大的 k 项</a><a class="sub" href="#s-01-4">双指针与单调队列</a><a class="sub" href="#s-01-5">精确匹配与动态规划</a><a class="sub" href="#s-01-6">路径与依赖图</a></div><div class="group"><a href="#ch-02" class="navch"><span>02</span>渲染、更新与调度</a><a class="sub" href="#s-02-1">从输入到绘制，先辨认工作发生在哪一层</a><a class="sub" href="#s-02-2">同一组列表，两种重排算法</a><a class="sub" href="#s-02-3">React 如何让输入先得到响应</a><a class="sub" href="#s-02-4">Vue 如何移除失效依赖</a><a class="sub" href="#s-02-5">让步、切片与取消</a><a class="sub" href="#s-02-6">复杂订单页输入卡顿</a></div><div class="group"><a href="#ch-03" class="navch"><span>03</span>缓存、传输与实时数据</a><a class="sub" href="#s-03-1">资源加载与缓存的四个决定</a><a class="sub" href="#s-03-2">最近最少使用淘汰与容量预算</a><a class="sub" href="#s-03-3">多面板的请求去重、缓存与并发控制</a><a class="sub" href="#s-03-4">大文件分片与断点续传</a><a class="sub" href="#s-03-5">海量实时数据如何稳定更新</a></div><div class="group"><a href="#ch-04" class="navch"><span>04</span>大列表、搜索与树形数据</a><a class="sub" href="#s-04-1">从十万到百万行的虚拟滚动</a><a class="sub" href="#s-04-2">高度会变化时，怎样保持阅读位置</a><a class="sub" href="#s-04-3">中文搜索、过滤与模糊匹配</a><a class="sub" href="#s-04-4">复杂树形目录</a></div><div class="group"><a href="#ch-05" class="navch"><span>05</span>几何、动画与可视化</a><a class="sub" href="#s-05-1">布局与排版，何时需要自己求解</a><a class="sub" href="#s-05-2">低代码拖拽、吸附与碰撞检测</a><a class="sub" href="#s-05-3">无限画布与大型流程图</a><a class="sub" href="#s-05-4">图像处理，怎样把二维卷积拆成两遍</a><a class="sub" href="#s-05-5">动画与物理，何时看时间，何时保留速度</a><a class="sub" href="#s-05-6">监控大屏如何保住尖峰</a></div><div class="group"><a href="#ch-06" class="navch"><span>06</span>富文本协作与电子表格</a><a class="sub" href="#s-06-1">两人同时编辑同一段文字</a><a class="sub" href="#s-06-2">收敛之后还要保留编辑意图</a><a class="sub" href="#s-06-3">电子表格只重算受影响的公式</a><a class="sub" href="#s-06-4">长区间与二维视口</a></div><div class="group"><a href="#ch-07" class="navch"><span>07</span>构建、并行计算与端侧 AI</a><a class="sub" href="#s-07-1">模块图、摇树优化与代码分割</a><a class="sub" href="#s-07-2">Worker 能省下多少时间</a><a class="sub" href="#s-07-3">WebAssembly 与 WebGPU 的选择</a><a class="sub" href="#s-07-4">本地语义搜索从精确基线开始</a><a class="sub" href="#s-07-5">推理上线前要测的四件事</a></div><div class="group"><a href="#ch-08" class="navch"><span>08</span>成熟方案选型与版本核对</a><a class="sub" href="#s-08-1">怎样看推荐度与维护状态</a><a class="sub" href="#s-08-2">框架、请求、搜索和大列表</a><a class="sub" href="#s-08-3">图形、动画与可视化</a><a class="sub" href="#s-08-4">编辑器、工具链与计算</a><a class="sub" href="#s-08-5">原生能力、自研和引入依赖的分界</a></div><div class="group"><a href="#ch-09" class="navch"><span>09</span>评测方法与学习路线</a><a class="sub" href="#s-09-1">先验证正确性，再比较速度</a><a class="sub" href="#s-09-2">可直接采用的测试矩阵</a><a class="sub" href="#s-09-3">从 P0 到 P3 的练习顺序</a><a class="sub" href="#s-09-4">配套文件与复现</a></div><div class="group"><a href="#ch-10" class="navch"><span>10</span>本机实验　十万条订单值得先建索引吗</a><a class="sub" href="#s-10-1">两条路径是否在回答同一问题</a><a class="sub" href="#s-10-2">分开计时，保留慢样本</a><a class="sub" href="#s-10-3">把实测代回成本模型</a><a class="sub" href="#s-10-4">原始批次记录</a></div></nav></aside>
+<main><div class="opening">
+<div class="kicker">FRONTEND ALGORITHMS <span>2026 / 12 / 24</span></div>
+<h1>前端算法技术手册</h1><div class="subtitle">核心原理、工程选型与十二个业务案例</div>
+<div class="art"><svg viewBox="0 0 660 155" role="img" aria-label="依赖图由多个输入经过分支和合并形成一个输出" xmlns="http://www.w3.org/2000/svg">
+<g fill="none" stroke="#92b5ba" stroke-width="2.2">
+<path stroke="#a6c6c7" stroke-width="1.8" d="M10 18C79 18,79 48,148 48"/><path stroke="#007367" stroke-width="3.8" d="M10 78C79 78,79 48,148 48"/><path stroke="#a6c6c7" stroke-width="1.8" d="M10 138C79 138,79 108,148 108"/><path stroke="#a6c6c7" stroke-width="1.8" d="M10 78C79 78,79 108,148 108"/><path stroke="#007367" stroke-width="3.8" d="M148 48C228.5 48,228.5 18,309 18"/><path stroke="#a6c6c7" stroke-width="1.8" d="M148 48C228.5 48,228.5 78,309 78"/><path stroke="#a6c6c7" stroke-width="1.8" d="M148 108C228.5 108,228.5 78,309 78"/><path stroke="#a6c6c7" stroke-width="1.8" d="M148 108C228.5 108,228.5 138,309 138"/><path stroke="#007367" stroke-width="3.8" d="M309 18C390.5 18,390.5 48,472 48"/><path stroke="#a6c6c7" stroke-width="1.8" d="M309 78C390.5 78,390.5 48,472 48"/><path stroke="#a6c6c7" stroke-width="1.8" d="M309 78C390.5 78,390.5 108,472 108"/><path stroke="#a6c6c7" stroke-width="1.8" d="M309 138C390.5 138,390.5 108,472 108"/><path stroke="#007367" stroke-width="3.8" d="M472 48C561 48,561 78,650 78"/><path stroke="#a6c6c7" stroke-width="1.8" d="M472 108C561 108,561 78,650 78"/></g>
+<circle cx="10" cy="18" r="7" fill="#f8fcfb" stroke="#007367" stroke-width="2.2"/><circle cx="10" cy="78" r="7" fill="#007367" stroke="#007367" stroke-width="2.2"/><circle cx="10" cy="138" r="7" fill="#f8fcfb" stroke="#007367" stroke-width="2.2"/><circle cx="148" cy="48" r="7" fill="#007367" stroke="#007367" stroke-width="2.2"/><circle cx="148" cy="108" r="7" fill="#f8fcfb" stroke="#007367" stroke-width="2.2"/><circle cx="309" cy="18" r="7" fill="#007367" stroke="#007367" stroke-width="2.2"/><circle cx="309" cy="78" r="7" fill="#f8fcfb" stroke="#007367" stroke-width="2.2"/><circle cx="309" cy="138" r="7" fill="#f8fcfb" stroke="#007367" stroke-width="2.2"/><circle cx="472" cy="48" r="7" fill="#007367" stroke="#007367" stroke-width="2.2"/><circle cx="472" cy="108" r="7" fill="#f8fcfb" stroke="#007367" stroke-width="2.2"/><circle cx="650" cy="78" r="9" fill="#ba4c27" stroke="#ba4c27" stroke-width="2.2"/></svg></div>
+<div class="counts"><div><b>19</b>研究领域</div><div><b>12</b>业务案例</div><div><b>38</b>TS 示例</div><div><b>192</b>参考链接</div></div>
+<div class="jumps"><b>交互演示</b><a href="#demo-binary">二分查找</a><a href="#demo-window">虚拟列表</a><a href="#demo-graph">拓扑排序</a></div>
+<div class="ptoc"><h3>目录</h3><a href="#ch-00"><span>00</span><b>从一次卡顿开始</b><em class="pg" data-page="0"></em></a><a href="#ch-01"><span>01</span><b>数据结构与算法基本功</b><em class="pg" data-page="1"></em></a><a href="#ch-02"><span>02</span><b>渲染、更新与调度</b><em class="pg" data-page="2"></em></a><a href="#ch-03"><span>03</span><b>缓存、传输与实时数据</b><em class="pg" data-page="3"></em></a><a href="#ch-04"><span>04</span><b>大列表、搜索与树形数据</b><em class="pg" data-page="4"></em></a><a href="#ch-05"><span>05</span><b>几何、动画与可视化</b><em class="pg" data-page="5"></em></a><a href="#ch-06"><span>06</span><b>富文本协作与电子表格</b><em class="pg" data-page="6"></em></a><a href="#ch-07"><span>07</span><b>构建、并行计算与端侧 AI</b><em class="pg" data-page="7"></em></a><a href="#ch-08"><span>08</span><b>成熟方案选型与版本核对</b><em class="pg" data-page="8"></em></a><a href="#ch-09"><span>09</span><b>评测方法与学习路线</b><em class="pg" data-page="9"></em></a><a href="#ch-10"><span>10</span><b>本机实验　十万条订单值得先建索引吗</b><em class="pg" data-page="10"></em></a></div>
+</div><section><h2 id="ch-00"><span>00</span>从一次卡顿开始</h2>
+<p>你在做一个订单工作台。运营人员输入“广州”，结果表格筛选十万条记录，图表同步刷新，后台还在推送新订单。一次按键触发了四份工作。把表格改成虚拟列表以后，输入框依然会卡。该继续改什么？</p>
+<p><strong>先把一次交互拆开，分别数清楚扫描了多少条数据、改动了多少项状态、创建了多少个节点、等了几次网络往返。</strong> 如果虚拟化把挂载行数从十万降到了三十，搜索代码依然可能逐条切词十万次。若火焰图显示时间花在同步布局上，换搜索库也很难奏效。</p>
+<p>本书把前端算法定义为在浏览器和构建环境中组织数据、安排计算、传输变化、生成可交互画面的具体方法。读者应熟悉数组、函数、Promise 和组件。案例共享一些业务背景，除第 10 章标明的本机实测外，案例规模和算例数值均为教学设定。书中标明的复杂度是推导，算例是手算，功能自检只验证给定条件。性能结论需要在自己的设备上复现。</p>
+<h3 id="s-00-1"><small>00.1</small>从现象定位到可验证的假设</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>先取哪份证据</th>
+<th>第一次实验</th>
+<th>读哪节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>滚动流畅，打字卡</td>
+<td>主线程调用栈和输入队列</td>
+<td>让筛选暂时返回空数组</td>
+<td>04 搜索、07 Worker</td>
+</tr>
+<tr>
+<td>打字流畅，翻页跳动</td>
+<td>首个可见 ID 与相对偏移</td>
+<td>锁定图片占位和行高</td>
+<td>04 可变行高</td>
+</tr>
+<tr>
+<td>结果偶尔倒退</td>
+<td>查询键、请求序号、返回顺序</td>
+<td>人为反转两次响应</td>
+<td>03 请求生命周期</td>
+</tr>
+<tr>
+<td>拖一下，整页重新布局</td>
+<td>Layout 事件及读写顺序</td>
+<td>缓存同一帧的边界框</td>
+<td>02 渲染、05 几何</td>
+</tr>
+<tr>
+<td>大屏越开越慢</td>
+<td>队列深度、快照数、堆保留路径</td>
+<td>固定窗口并暂停绘制做对照</td>
+<td>03 实时流、05 图表</td>
+</tr>
+<tr>
+<td>合作时批注漂移</td>
+<td>文档版本与位置映射</td>
+<td>同时在批注前插入、删除</td>
+<td>06 协作</td>
+</tr>
+<tr>
+<td>新增小功能，首屏包暴涨</td>
+<td>模块引用链和瀑布图</td>
+<td>临时移除一条入口导入</td>
+<td>07 构建</td>
+</tr>
+</tbody></table></div>
+<p><strong>贯穿全书的算例。</strong> 行高 40 CSS 像素，视口高 800，恰好对齐时可见 20 行，前后各留 5 行，内部区间需挂载 30 行。若每行 12 个单元格，约为 360 个单元格，尚未计算子节点、表头和冻结列。十万条记录的本地全量匹配仍要检查十万条。只有把查询、传输与显示分开计数，才能解释这次优化。</p>
+<h3 id="s-00-2"><small>00.2</small>知识地图</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>这一层能保证什么</th>
+<th>典型对象</th>
+<th>章节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基础算法</td>
+<td>在明确输入下求解并给出成本</td>
+<td>二分、堆、图、动态规划、字符串匹配</td>
+<td>01、04、06</td>
+</tr>
+<tr>
+<td>工程策略</td>
+<td>用一定代价满足体验与一致性要求</td>
+<td>缓存、限流、分片、采样、虚拟化</td>
+<td>03、04、05</td>
+</tr>
+<tr>
+<td>框架机制</td>
+<td>在框架约束内组织状态与更新</td>
+<td>Fiber、响应式依赖、编辑器事务</td>
+<td>02、06</td>
+</tr>
+<tr>
+<td>浏览器与运行时</td>
+<td>提供事件、布局、线程、存储和设备接口</td>
+<td>布局、合成、Worker、Wasm、GPU</td>
+<td>02、05、07</td>
+</tr>
+<tr>
+<td>交付与验证</td>
+<td>控制加载路径并验证收益</td>
+<td>模块图、分包、监测、回归实验</td>
+<td>07、08、09、10</td>
+</tr>
+</tbody></table></div>
+<p><strong>图 1　一次输入的计算路径</strong></p>
+<blockquote>
+<p>输入事件 → 更新查询状态 → 查本地索引或复用在途请求 → 校验结果版本 → 定位可见区 → 提交 DOM 或绘制 → 测量下一帧</p>
+<p>旁路 A　数据变更 → 增量更新索引 → 失效旧缓存。旁路 B　布局测量 → 修正行高 → 恢复滚动锚点。</p>
+</blockquote>
+<p>查阅时可以直接从第 08 章按库选入口。从头学习时，先读 01、02 和 04，动手做一个可搜索的列表，再加入 03 的异步数据。做画布、表格或编辑器时补 05、06。最后用 07 和 09 把计算放在合适的位置，并设计能推翻自己判断的实验。</p>
+<h3 id="s-00-3"><small>00.3</small>按十九个领域查找</h3>
+<p>表内编号指向具体小节。每一行都给出可在代码评审时追问的一项约束。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>领域</th>
+<th>先读</th>
+<th>核心方法</th>
+<th>评审时问什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数据结构与基础算法</td>
+<td><a href="#s-01-1">01.1</a>、<a href="#s-01-3">01.3</a></td>
+<td>哈希、堆、队列</td>
+<td>是否值得付建库成本</td>
+</tr>
+<tr>
+<td>DOM 与渲染</td>
+<td><a href="#s-02-1">02.1</a>、<a href="#s-02-6">02.6</a></td>
+<td>分批读写、缩小更新范围</td>
+<td>哪次读取强制了布局</td>
+</tr>
+<tr>
+<td>虚拟 DOM</td>
+<td><a href="#s-02-2">02.2</a></td>
+<td>键匹配与最长递增子序列</td>
+<td>状态是否跟对记录</td>
+</tr>
+<tr>
+<td>响应式系统</td>
+<td><a href="#s-02-4">02.4</a></td>
+<td>跟踪、失效、清理</td>
+<td>分支切换后旧依赖还有用吗</td>
+</tr>
+<tr>
+<td>调度与优先级</td>
+<td><a href="#s-02-3">02.3</a>、<a href="#s-02-5">02.5</a></td>
+<td>堆、让步、过期任务</td>
+<td>单步最长执行多久</td>
+</tr>
+<tr>
+<td>缓存与加载</td>
+<td><a href="#s-03-1">03.1</a>、<a href="#s-03-2">03.2</a></td>
+<td>验证器、LRU、资源提示</td>
+<td>会展示多旧的数据</td>
+</tr>
+<tr>
+<td>网络与并发</td>
+<td><a href="#s-03-3">03.3</a>、<a href="#s-03-4">03.4</a></td>
+<td>共享请求、任务池、偏移</td>
+<td>失败后从哪里恢复</td>
+</tr>
+<tr>
+<td>搜索与排序</td>
+<td><a href="#s-01-2">01.2</a>、<a href="#s-04-3">04.3</a></td>
+<td>二分、倒排、编辑距离</td>
+<td>错字是否已在召回时漏掉</td>
+</tr>
+<tr>
+<td>大数据与虚拟滚动</td>
+<td><a href="#s-04-1">04.1</a>、<a href="#s-04-2">04.2</a></td>
+<td>窗口、前缀和、锚定</td>
+<td>高度变了读者在哪一行</td>
+</tr>
+<tr>
+<td>布局与碰撞</td>
+<td><a href="#s-05-1">05.1</a>、<a href="#s-05-2">05.2</a></td>
+<td>网格、换行、空间过滤</td>
+<td>缩放后阈值单位是否一致</td>
+</tr>
+<tr>
+<td>图像与计算几何</td>
+<td><a href="#s-05-3">05.3</a>、<a href="#s-05-4">05.4</a></td>
+<td>坐标变换、可分离卷积</td>
+<td>是否遗漏跨屏图元</td>
+</tr>
+<tr>
+<td>动画与物理</td>
+<td><a href="#s-05-5">05.5</a></td>
+<td>插值、弹簧与积分</td>
+<td>帧率变化会改变运动吗</td>
+</tr>
+<tr>
+<td>可视化与图布局</td>
+<td><a href="#s-05-3">05.3</a>、<a href="#s-05-6">05.6</a></td>
+<td>分层、力导向、采样</td>
+<td>尖峰是否按时间顺序保留</td>
+</tr>
+<tr>
+<td>富文本协作</td>
+<td><a href="#s-06-1">06.1</a>、<a href="#s-06-2">06.2</a></td>
+<td>步骤映射与 CRDT</td>
+<td>删除锚点后如何显示批注</td>
+</tr>
+<tr>
+<td>状态与数据同步</td>
+<td><a href="#s-02-4">02.4</a>、<a href="#s-03-5">03.5</a></td>
+<td>订阅、快照、增量重放</td>
+<td>重连时能否发现缺号</td>
+</tr>
+<tr>
+<td>构建优化</td>
+<td><a href="#s-07-1">07.1</a></td>
+<td>可达性、分块、增量失效</td>
+<td>删除代码会丢副作用吗</td>
+</tr>
+<tr>
+<td>性能监测</td>
+<td><a href="#s-02-6">02.6</a>、<a href="#s-09-1">09.1</a></td>
+<td>交互分段与分位数</td>
+<td>指标是否覆盖正确结果</td>
+</tr>
+<tr>
+<td>Worker 与并行</td>
+<td><a href="#s-07-2">07.2</a>、<a href="#s-07-3">07.3</a></td>
+<td>所有权转移与批处理</td>
+<td>启动和回读要多久</td>
+</tr>
+<tr>
+<td>智能化前端</td>
+<td><a href="#s-07-4">07.4</a>、<a href="#s-07-5">07.5</a></td>
+<td>向量检索与混合排序</td>
+<td>有精确检索对照组吗</td>
+</tr>
+</tbody></table></div>
+<h3 id="s-00-4"><small>00.4</small>证据、版本与代码约定</h3>
+<p>调研日期为 <strong>2026 年 12 月 24 日</strong>。公开资料以本次能读取的发布记录、规范、项目文档、源码和论文为准。第 08 章记录可复核的版本样本。带版本的源码描述只针对对应快照，滚动更新的文档可能先于已安装的包。实际集成前按锁文件核对适配器、运行时和导入路径。</p>
+<p>代码以 TypeScript 表达。区间统一优先使用左闭右开 <code>[start, end)</code>，长度等于 <code>end - start</code>。标明“片段”的代码依赖所在项目的上下文。配套练习文件收录可独立运行的纯函数和对照测试，其他框架和浏览器片段供集成时参考。用桌面浏览器打开离线版可检索章节、操作演示、复制代码，外部参考链接需要联网。</p>
+<h3 id="s-00-5"><small>00.5</small>十二个业务案例的阅读顺序</h3>
+<p>选最接近当前故障的一行，先读实现，再检查后一节中的隐含成本。第 09 章给出同一批案例的回归用例，适合直接改写成测试计划。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>实现</th>
+<th>配合阅读</th>
+<th>必要的对照实验</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>百万行数据</td>
+<td><a href="#s-04-1">04.1</a></td>
+<td><a href="#s-04-2">04.2</a></td>
+<td>高度固定与动态测量</td>
+</tr>
+<tr>
+<td>高性能模糊搜索</td>
+<td><a href="#s-04-3">04.3</a></td>
+<td><a href="#s-07-4">07.4</a></td>
+<td>词法、向量与融合排序</td>
+</tr>
+<tr>
+<td>复杂树操作</td>
+<td><a href="#s-04-4">04.4</a></td>
+<td><a href="#s-01-6">01.6</a></td>
+<td>展开可见分支与全树遍历</td>
+</tr>
+<tr>
+<td>大文件断点续传</td>
+<td><a href="#s-03-4">03.4</a></td>
+<td><a href="#s-03-3">03.3</a></td>
+<td>请求失败与确认包丢失</td>
+</tr>
+<tr>
+<td>请求去重与并发</td>
+<td><a href="#s-03-3">03.3</a></td>
+<td><a href="#s-03-1">03.1</a></td>
+<td>只清应用缓存后重新打开</td>
+</tr>
+<tr>
+<td>低代码拖拽</td>
+<td><a href="#s-05-2">05.2</a></td>
+<td><a href="#s-05-1">05.1</a></td>
+<td>不同缩放下使用相同屏幕容差</td>
+</tr>
+<tr>
+<td>无限画布与流程图</td>
+<td><a href="#s-05-3">05.3</a></td>
+<td><a href="#s-07-2">07.2</a></td>
+<td>布局耗时与逐帧绘制分开测</td>
+</tr>
+<tr>
+<td>多人实时编辑</td>
+<td><a href="#s-06-1">06.1</a></td>
+<td><a href="#s-06-2">06.2</a></td>
+<td>比较内容收敛和批注位置</td>
+</tr>
+<tr>
+<td>在线电子表格</td>
+<td><a href="#s-06-3">06.3</a></td>
+<td><a href="#s-06-4">06.4</a></td>
+<td>单次增量与全量重算</td>
+</tr>
+<tr>
+<td>高性能可视化大屏</td>
+<td><a href="#s-05-6">05.6</a></td>
+<td><a href="#s-05-4">05.4</a></td>
+<td>保留极值与只画平均值</td>
+</tr>
+<tr>
+<td>复杂页面卡顿</td>
+<td><a href="#s-02-6">02.6</a></td>
+<td><a href="#s-09-1">09.1</a></td>
+<td>先去掉视图，再去掉计算</td>
+</tr>
+<tr>
+<td>海量实时数据</td>
+<td><a href="#s-03-5">03.5</a></td>
+<td><a href="#s-05-6">05.6</a></td>
+<td>每条处理与按帧合并</td>
+</tr>
+</tbody></table></div>
+<p><strong>回到订单工作台。</strong> 如果移除表格后输入依然卡，先检查筛选和分词。如果只保留空行壳就恢复流畅，单元格渲染更值得调查。如果所有计算都很快但结果倒退，先查版本。一次只改变一个条件，并在每次实验中保留同一组查询和业务结果。</p>
+</section>
+<section><h2 id="ch-01"><span>01</span>数据结构与算法基本功</h2>
+<h3 id="s-01-1"><small>01.1</small>先写出成本模型</h3>
+<p>假设目录有 n 条商品、q 次查询、u 次变更。直接遍历一次的成本是 S，建索引成本是 B，索引查询是 Q，一次维护是 U。只有当 <strong>q × (S − Q) &gt; B + u × U</strong> 时，按这个简化模型建索引才能节约总计算时间。内存必须另算，启动期的一次长阻塞也可能让总耗时更小的方案无法接受。</p>
+<p>用虚构的工作量单位试算。若 B=600，S=10，Q=2，u=20，U=2，临界点是 80 次。第 81 次查询后才有净收益。如果用户只查询一次，先做线性扫描。若缓存可跨会话复用，需把索引加载、版本迁移和失效成本计入 B。</p>
+<p><strong>复杂度的读法。</strong> 本书默认 n 为记录数，V、E 为图的顶点数与边数，k 常表示输出规模，变量在各节就近说明。O 表示渐近上界。均摊指整串操作的平均代价，期望值依赖概率模型。哈希索引采用常见均匀散列假设。输出 k 条记录至少要花 Ω(k) 的写入成本。空间通常指额外工作区，持久索引与输出另列。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>结构</th>
+<th>典型操作成本</th>
+<th>前端落点</th>
+<th>代价与替代</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数组 Array</td>
+<td>随机读 O(1)，中间移动 O(n)</td>
+<td>顺序渲染、二分</td>
+<td>多处插入可分块</td>
+</tr>
+<tr>
+<td>字典 Map / 集合 Set</td>
+<td>常见实现平均查找接近 O(1)，存储 O(n)</td>
+<td>实体归一化、选中项</td>
+<td>需稳定 ID，清理失效键</td>
+</tr>
+<tr>
+<td>栈 Stack / 队列 Queue</td>
+<td>尾部压弹或环形缓冲均摊 O(1)</td>
+<td>撤销、迭代 DFS、BFS</td>
+<td>队列用头指针，定期回收已读槽</td>
+</tr>
+<tr>
+<td>双端队列 Deque</td>
+<td>两端均摊 O(1)</td>
+<td>滑窗极值、消息缓冲</td>
+<td>容量和溢出策略必须明确</td>
+</tr>
+<tr>
+<td>二叉堆 Binary heap</td>
+<td>读顶 O(1)，增删顶 O(log n)</td>
+<td>调度、Top K</td>
+<td>随机删除需反向索引</td>
+</tr>
+<tr>
+<td>前缀树 Trie</td>
+<td>每次按 m 个字符走 O(m) 步，另计输出</td>
+<td>命令提示、前缀匹配</td>
+<td>稀疏节点与对象开销高</td>
+</tr>
+<tr>
+<td>邻接表 Adjacency list</td>
+<td>遍历 O(V+E)，存储 O(V+E)</td>
+<td>公式、路由、依赖</td>
+<td>高频查边可给热点节点加 Set</td>
+</tr>
+<tr>
+<td>位集 Bitset</td>
+<td>n 个开关约 n/8 字节，批交按字扫描</td>
+<td>多条件过滤</td>
+<td>需要致密编号，稀疏场景用有序 ID</td>
+</tr>
+</tbody></table></div>
+<p>ECMAScript 要求 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map">Map 的平均访问时间次线性</a>，没有规定内部实现。对象键以引用区分，重新反序列化同一条记录会产生新对象。用稳定的业务 ID 作为键，展示顺序单独存在数组中。把权限和租户不同的同名 ID 混进同一个表会产生错误。</p>
+<h3 id="s-01-2"><small>01.2</small>二分查找与稳定排序</h3>
+<p><strong>下界查找（lower bound）</strong> 在非降序数组中寻找首个不小于目标值的位置。循环保持 <code>[0, lo)</code> 全部较小，<code>[hi, n)</code> 全部满足条件。比较中点后至少排除一个位置。每轮把未知范围缩小约一半，时间 O(log n)，额外空间 O(1)。<a target="_blank" rel="noopener noreferrer" href="https://cp-algorithms.com/num_methods/binary_search.html">二分查找及单调谓词</a></p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>export function lowerBound(a: readonly number[], x: number) {
+  let lo = 0, hi = a.length
+  while (lo &lt; hi) {
+    const mid = lo + Math.floor((hi - lo) / 2)
+    if (a[mid] &lt; x) lo = mid + 1
+    else hi = mid
+  }
+  return lo
+}
+</code></pre></div>
+<p>对 <code>[10,20,20,40]</code> 查 20，中点依次为 2、1、0，返回 1。查 50 返回 4，空数组返回 0。若把条件改成 <code>a[mid] &lt;= x</code>，得到首个大于 x 的位置。时间序列选取 <code>[t0,t1)</code> 可直接做两次下界，再取切片，成本为 O(log n+k)。排除 NaN，保证查找和排序使用同一比较规则。</p>
+<div data-lab="binary" id="demo-binary"></div>
+
+<p><strong>稳定排序（stable sort）</strong> 使比较结果相等的记录保持原顺序。先按次要字段排序，再稳定地按主字段排，便可组合排序。实际代码通常用单个比较器减少遍历。跨页数据另加唯一的最终排序键，否则相同分数的记录仍可能在两次请求间换页。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>const byName = new Intl.Collator(&#39;zh-CN&#39;, { numeric: true })
+type Item = { id: number, score: number, name: string }
+const ranked = (rows: Item[]) =&gt; [...rows].sort((a, b) =&gt;
+  b.score - a.score ||
+  byName.compare(a.name, b.name) ||
+  a.id - b.id
+)
+</code></pre></div>
+<p>对有限数值和唯一数值 ID 使用上面的比较器。若需要不同运行时完全一致的顺序，统一在服务端生成排序键。归并排序把有序半段线性合并，分 log n 层，数组实现耗时 O(n log n)、工作区 O(n)。快速排序在划分均衡时同阶，极端划分会退化到 O(n²)。JavaScript 的 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort">Array.sort</a> 原地修改数组，标准规定稳定性，具体算法和复杂度由引擎决定。<a target="_blank" rel="noopener noreferrer" href="https://v8.dev/features/stable-sort">V8 的历史实现说明</a>可作为实现案例。对长字符串还需计算比较成本，尽量在排序前预计算昂贵的键。</p>
+<h3 id="s-01-3"><small>01.3</small>只保留最大的 k 项</h3>
+<p>排行榜可能只展示十条。若数据已按目标顺序到达，直接截取即可。无序且持续到达时，用容量为 k 的<strong>小顶堆（min-heap）</strong>。根是目前入选的最低分。新分数不高于根时可跳过，因为已有 k 个分数至少与它一样大。替换根后向下交换，每次选择较小的子节点，直到堆序恢复。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>export function largest(values: Iterable&lt;number&gt;, k: number) {
+  if (!Number.isInteger(k) || k &lt; 0) throw RangeError(&#39;k&#39;)
+  const h: number[] = []
+  if (!k) return h
+  for (const v of values) {
+    if (h.length &lt; k) {
+      let i = h.push(v) - 1
+      while (i &gt; 0) {
+        const p = Math.floor((i - 1) / 2)
+        if (h[p] &lt;= v) break
+        h[i] = h[p]
+        i = p
+      }
+      h[i] = v
+    } else if (v &gt; h[0]) {
+      let i = 0
+      while (2 * i + 1 &lt; k) {
+        let c = 2 * i + 1
+        if (c + 1 &lt; k &amp;&amp; h[c + 1] &lt; h[c]) c++
+        if (h[c] &gt;= v) break
+        h[i] = h[c]
+        i = c
+      }
+      h[i] = v
+    }
+  }
+  return h.sort((a, b) =&gt; b - a)
+}
+</code></pre></div>
+<p>输入有限数 <code>[5,2,7,1,6]</code>，k=3。填满后根为 2，跳过 1，6 替换 2，返回 <code>[7,6,5]</code>。维护时间 O(n log(k+1))，空间 O(min(n,k))，最终展示另算对选中项排序的开销。按用户更新分数可维护 ID 到堆位置的映射。若允许降分或删除，还需保留未入选候选，或从全量数据重建。例如 k=1 时，甲从 10 降到 3，原本落选的乙得 9 分应递补。只看入选堆无法找到乙。<a target="_blank" rel="noopener noreferrer" href="https://algs4.cs.princeton.edu/lectures/keynote/24PriorityQueues.pdf#page=8">优先队列与流式 Top K</a>可用于复查复杂度。只有一次静态查询时，随机化快速选择期望 O(n)，最坏 O(n²)，且选出的 k 项仍需排序。</p>
+<h3 id="s-01-4"><small>01.4</small>双指针与单调队列</h3>
+<p>用最近 w 个采样点的峰值画延迟曲线。逐窗重扫需要 O(nw)。维护索引递增、值严格下降的队列。新值到达时，先移除窗口左侧过期索引，再从尾部删除不大于新值的项。旧值更小且更早过期，今后永远不可能单独赢过新值。队首就是峰值。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>export function peaks(a: number[], w: number) {
+  if (!Number.isInteger(w) || w &lt; 1) throw RangeError(&#39;w&#39;)
+  if (w &gt; a.length) return []
+  const q = new Array&lt;number&gt;(w), out: number[] = []
+  let l = 0, r = 0
+  for (let i = 0; i &lt; a.length; i++) {
+    while (l &lt; r &amp;&amp; q[l % w] &lt;= i - w) l++
+    while (l &lt; r &amp;&amp; a[q[(r - 1) % w]] &lt;= a[i]) r--
+    q[r++ % w] = i
+    if (i &gt;= w - 1) out.push(a[q[l % w]])
+  }
+  return out
+}
+</code></pre></div>
+<p><code>[3,1,2,5,4]</code> 的三项窗口依次得到 <code>[3,5,5]</code>。每个索引入队一次、最多退出一次，总时间 O(n)，环形缓冲 O(w)，另有输出数组。若按事件时间而非点数开窗，左指针应按时间戳前进。乱序数据需先按允许迟到范围缓冲，否则单调过期的前提失效。</p>
+<h3 id="s-01-5"><small>01.5</small>精确匹配与动态规划</h3>
+<p>一次短串查找优先用 <code>includes</code> 或 <code>indexOf</code>。在大日志分块扫描中，标记可能横跨两块。Knuth–Morris–Pratt（KMP）算法保留“已匹配的最长前缀长度”。失配时跳到它的最长真前后缀，文本指针无须后退。<a target="_blank" rel="noopener noreferrer" href="https://cp-algorithms.com/string/prefix-function.html">前缀函数与 KMP 推导</a></p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>export function findChunks(chunks: Iterable&lt;string&gt;, p: string) {
+  if (!p.length) return 0
+  const pi = new Array&lt;number&gt;(p.length).fill(0)
+  for (let i = 1, j = 0; i &lt; p.length; i++) {
+    while (j &amp;&amp; p[i] !== p[j]) j = pi[j - 1]
+    if (p[i] === p[j]) j++
+    pi[i] = j
+  }
+  let seen = 0, j = 0
+  for (const s of chunks) {
+    for (let i = 0; i &lt; s.length; i++) {
+      while (j &amp;&amp; s[i] !== p[j]) j = pi[j - 1]
+      if (s[i] === p[j]) j++
+      seen++
+      if (j === p.length) return seen - j
+    }
+  }
+  return -1
+}
+</code></pre></div>
+<p>模式 <code>abab</code> 的前缀表为 <code>[0,0,1,2]</code>，输入 <code>[&quot;xxaba&quot;,&quot;b!&quot;]</code> 时第二块的第一个字符就能完成匹配，起始偏移 2。回退总次数受此前增长次数限制，共 O(n+m) 时间、O(m) 空间。这里按 UTF-16 码元计数，解码字节流时应保留跨块解码状态。查错别字需要不同模型，见 04.3 的编辑距离。</p>
+<p><strong>从递归到动态规划（dynamic programming）。</strong> 先定义子问题，再列初始值、转移和求解顺序。能只保留上一行的条件是未来所有计算都不会读取更老的行。若还要显示具体增删路径，滚动数组丢掉了回溯信息，需要额外保存前驱或分治重建。这个取舍同样适用于文本差异和换行优化。</p>
+<h3 id="s-01-6"><small>01.6</small>路径与依赖图</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>所求结果</th>
+<th>实施步骤</th>
+<th>时间与工作区</th>
+<th>常见误用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>最少边数</td>
+<td>BFS 按层入队，入队即标记</td>
+<td>O(V+E)，O(V)</td>
+<td>把有权耗时当作边数</td>
+</tr>
+<tr>
+<td>全部后代、嵌套区间</td>
+<td>DFS 显式栈保存下一条边</td>
+<td>O(V+E)，O(V)</td>
+<td>深树递归爆栈，图中遗漏判重</td>
+</tr>
+<tr>
+<td>非负权最短耗时</td>
+<td>Dijkstra 取最小暂定距离，尝试松弛出边</td>
+<td>索引二叉堆 O((V+E) log V)，O(V)</td>
+<td>负边、提前在入队时定案</td>
+</tr>
+<tr>
+<td>先决条件顺序</td>
+<td>Kahn 反复取入度为零的点</td>
+<td>O(V+E)，O(V)</td>
+<td>把所有剩余点都判成环</td>
+</tr>
+</tbody></table></div>
+<p>例如页面向导允许 A 直接到 C，成本 9，也可经 B，成本 2+3。BFS 会选一步，若用户在意总耗时，则先取 A，再以距离 2 取 B，将 C 从 9 改到 5。只有取出当前最小且有效的 C 时才能确定答案。若堆只支持重复插入而不支持改键，弹出旧距离要跳过，堆可膨胀到 O(E)。<a target="_blank" rel="noopener noreferrer" href="https://cp-algorithms.com/graph/dijkstra_sparse.html">稀疏图 Dijkstra</a> 与 <a target="_blank" rel="noopener noreferrer" href="https://cp-algorithms.com/graph/depth-first-search.html">DFS 的进入和退出时间</a>提供了两种实现视角。</p>
+</section>
+<section><h2 id="ch-02"><span>02</span>渲染、更新与调度</h2>
+<p>在搜索页输入一个字，输入框、命中数量、长列表和右侧图表都可能变化。用户先要看到输入回显，接着要看到匹配这次输入的结果。把两段等待分别计时，才能判断应该缩小更新范围、改变执行顺序，还是直接减少计算量。</p>
+<p>本章沿一次交互追踪到像素。框架公共语义参考 <a target="_blank" rel="noopener noreferrer" href="https://react.dev/versions">React 版本页</a>所列的 19.3 系列和 <a target="_blank" rel="noopener noreferrer" href="https://github.com/vuejs/core/releases">Vue 稳定发布页</a>上的 3.5.48。源码推演固定在 React 19.2.0 和 Vue 3.5.48，便于逐行复查。内部字段、队列结构和启发式规则都可能随版本变化。</p>
+<h3 id="s-02-1"><small>02.1</small>从输入到绘制，先辨认工作发生在哪一层</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>决策</th>
+<th>一次输入可能触发的工作</th>
+<th>最先检查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>应用算法</td>
+<td>哪些数据要变</td>
+<td>过滤、求和、排序</td>
+<td>每次按键扫描多少条</td>
+</tr>
+<tr>
+<td>框架机制</td>
+<td>哪些视图要更新</td>
+<td>通知订阅者、比较子节点、提交变更</td>
+<td>一条记录变化牵连了多少组件</td>
+</tr>
+<tr>
+<td>工程策略</td>
+<td>何时做、做多少</td>
+<td>合并高频更新、取消旧任务、限制可见项</td>
+<td>是否为过时结果继续工作</td>
+</tr>
+<tr>
+<td>浏览器实现</td>
+<td>如何产生新像素</td>
+<td>样式计算、布局、绘制、合成</td>
+<td>一次任务内是否多次强制布局</td>
+</tr>
+</tbody></table></div>
+<p>浏览器根据变更跳过不需要的阶段。文字换行可能改变后续段落的位置，改背景色通常只需重绘，在图层条件合适时改变变换矩阵可能只需合成。用 <a target="_blank" rel="noopener noreferrer" href="https://web.dev/articles/rendering-performance">渲染流水线说明</a>定位可省略的工作，再用时间线确认实际路径。60 Hz 下两次刷新间隔约 16.7 ms，120 Hz 下约 8.3 ms，这是整帧时间，脚本只能占用其中一部分。</p>
+<h4>读写交替为何昂贵</h4>
+<p>假设要把多个提示条的宽度设成独立基准列的宽度。循环里每写一次样式又读一次 <code>offsetWidth</code>，浏览器为返回最新尺寸，可能需要提前执行样式计算与布局，形成布局抖动（Layout Thrashing）。如果基准列不受提示条影响，可只读一次，再批量写入。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>function alignBars(anchor: HTMLElement, bars: HTMLElement[]) {
+  const width = anchor.offsetWidth + &quot;px&quot;
+  for (const bar of bars) {
+    if (bar.style.width !== width) bar.style.width = width
+  }
+}
+</code></pre></div>
+<p>前提是提示条使用 <code>box-sizing: border-box</code>，目标是匹配取整后的布局边框盒宽度。能用 Grid 共用列轨道时，直接交给 CSS。上述脚本写入仍为 O(n)，额外空间 O(1)，几何读取从 n 次降到 1 次。第一次读取也可能触发布局，不能据此断言浏览器耗时变为常数。若各项各有基准，先收集全部尺寸再写，换取 O(n) 临时空间。参考 <a target="_blank" rel="noopener noreferrer" href="https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing">强制同步布局案例</a>。</p>
+<p>尺寸会变化时，可用 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver">ResizeObserver</a>观察独立的外层容器。若回调持续改变被观察元素自身的尺寸，延后一帧也可能只把死循环变成逐帧抖动。应消除循环依赖并跳过相同尺寸，卸载时断开观察。长文章可让 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/content-visibility">content-visibility</a> 取 <code>auto</code>，再用 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/contain-intrinsic-size">contain-intrinsic-size</a> 预留尺寸。此举保留 DOM，无法解决组件实例和数据本身占用过多内存的问题。</p>
+<h3 id="s-02-2"><small>02.2</small>同一组列表，两种重排算法</h3>
+<p>虚拟 DOM（Virtual DOM）用内存对象描述目标界面。协调（Reconciliation）要确定哪些旧实例可以复用，差异比较（Diff）再决定插入、移除和移动。先定身份，再谈操作次数。一个表格行里的未提交草稿应跟着订单 ID 走。若用数组位置作键，首行删除后，下一行可能继承上一行的草稿。若每次生成随机键，则连续输入也会反复重建实例。参考 <a target="_blank" rel="noopener noreferrer" href="https://react.dev/learn/preserving-and-resetting-state">React 状态保留规则</a>。</p>
+<p>考虑同一父节点下、类型相同且键唯一的四行。旧序列为 A B C D，新序列为 D A B C。把新序列映射为旧下标，得到 <code>[3,0,1,2]</code>。暂不考虑嵌套组件、片段和过渡效果。</p>
+<h4>React 的单向扫描</h4>
+<p>阅读 <a target="_blank" rel="noopener noreferrer" href="https://github.com/facebook/react/blob/v19.2.0/packages/react-reconciler/src/ReactChildFiber.js#L458-L485">ReactChildFiber.js 的 placeChild</a> 和同文件的 <code>reconcileChildrenArray</code>。前段顺序匹配失效后，剩余旧节点可建立映射。依新顺序处理复用节点，用 <code>lastPlacedIndex</code> 保存已确定留在原相对顺序中的最大旧下标。若当前旧下标更小，就标记该节点需要放置。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>新行</th>
+<th>旧下标</th>
+<th>扫描后的最大值</th>
+<th>更新时的决定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>D</td>
+<td>3</td>
+<td>3</td>
+<td>保留</td>
+</tr>
+<tr>
+<td>A</td>
+<td>0</td>
+<td>3</td>
+<td>标记移动</td>
+</tr>
+<tr>
+<td>B</td>
+<td>1</td>
+<td>3</td>
+<td>标记移动</td>
+</tr>
+<tr>
+<td>C</td>
+<td>2</td>
+<td>3</td>
+<td>标记移动</td>
+</tr>
+</tbody></table></div>
+<p>在映射读写期望 O(1) 的模型下，单层 n 个子项的匹配期望 O(n)，额外空间至多 O(n)。这里有三个移动标记。标记数不能直接换算成布局次数，也不包括子树渲染、查找插入锚点和提交的成本。</p>
+<h4>Vue 的最长递增子序列</h4>
+<p>Vue 模板编译器可通过 <a target="_blank" rel="noopener noreferrer" href="https://vuejs.org/guide/extras/rendering-mechanism.html">更新标记和动态节点列表</a>跳过部分静态工作。进入带键列表的 <a target="_blank" rel="noopener noreferrer" href="https://github.com/vuejs/core/blob/v3.5.48/packages/runtime-core/src/renderer.ts#L1783-L2000">patchKeyedChildren</a> 后，先从两端消去相同项。若一边耗尽，只需处理另一边的新增或移除。两边均有剩余时，执行以下过程。</p>
+<ol>
+<li>将新键映射到新下标。遍历旧项，移除已消失项，更新可复用项，并按新顺序保存旧下标加一。零留给新增项。因此例子变为 <code>[4,1,2,3]</code>。</li>
+<li>若匹配到的新下标始终递增，就省去重排计算。发现逆序时，忽略零，求最长严格递增子序列（Longest Increasing Subsequence，LIS）。本例选中值 <code>[1,2,3]</code>，对应 A B C。</li>
+<li>从右向左走。右邻居已就位，可作插入锚点。遇到零就挂载，遇到选中的项就跳过，其他复用项移动到锚点前。本例只把 D 放到 A 前。</li>
+</ol>
+<p>为什么这给出了最少移动数？如果保留 k 个旧节点且不移动，它们在新序列中的旧下标必然严格递增。因此 k 不超过 LIS 长度 L。反过来，固定这 L 个节点，其他复用节点在逆向扫描中各移动一次即可。对 m 个复用的独立单节点，在单次移动可插入任意位置、成本相同的模型下，最少移动数就是 m − L。这个结论不衡量整棵组件树的耗时。</p>
+<p>以下教学实现返回要保留的<strong>新序列位置</strong>。为每种长度维护末尾值尽量小的候选，用二分寻找第一个不小于当前值的末尾。候选会被覆盖，须另外记录前驱来还原一条真实子序列。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>function stablePositions(a: readonly number[]): number[] {
+  const tail: number[] = []
+  const prev = new Int32Array(a.length).fill(-1)
+  for (let i = 0; i &lt; a.length; i++) {
+    if (a[i] === 0) continue
+    let lo = 0, hi = tail.length
+    while (lo &lt; hi) {
+      const mid = Math.floor((lo + hi) / 2)
+      if (a[tail[mid]] &lt; a[i]) lo = mid + 1
+      else hi = mid
+    }
+    if (lo &gt; 0) prev[i] = tail[lo - 1]
+    tail[lo] = i
+  }
+  const result: number[] = []
+  let i = tail[tail.length - 1] ?? -1
+  while (i &gt;= 0) {
+    result.push(i)
+    i = prev[i]
+  }
+  return result.reverse()
+}
+</code></pre></div>
+<p>手推 <code>[4,0,1,3,2]</code>。候选末尾值依次为 <code>[4]</code>、<code>[4]</code>、<code>[1]</code>、<code>[1,3]</code>、<code>[1,2]</code>，返回位置 <code>[2,4]</code>。全零返回空数组。对长度 n 的未知区间，这段算法时间 O(n log n)，空间 O(n)。含无键节点时，Vue 可能进入逐项找匹配的分支，不能把同样的时间界套到所有列表。选框架时也要同时测追加、局部替换和随机重排，单次旋转只说明两种策略的差异。</p>
+<h3 id="s-02-3"><small>02.3</small>React 如何让输入先得到响应</h3>
+<p><a target="_blank" rel="noopener noreferrer" href="https://react.dev/learn/render-and-commit">渲染与提交</a>分开理解。渲染阶段计算下一版视图，候选工作有可能被放弃，组件在这里应保持纯净。提交阶段把选中的更改应用到 DOM，随后浏览器才有机会显示结果。把这一过程拆开读源码，能看清哪些工作允许暂停。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>入口</th>
+<th>核心结构</th>
+<th>解决的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/facebook/react/blob/v19.2.0/packages/react-reconciler/src/ReactFiber.js">ReactFiber</a></td>
+<td>子、兄弟、父引用与 alternate</td>
+<td>保存工作位置，关联当前树和工作树</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/facebook/react/blob/v19.2.0/packages/react-reconciler/src/ReactFiberLane.js#L229-L335">ReactFiberLane</a></td>
+<td>位集合 Lanes</td>
+<td>从待处理、挂起、可重试的更新中选本轮工作</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/facebook/react/blob/v19.2.0/packages/react-reconciler/src/ReactFiberRootScheduler.js#L403-L483">ReactFiberRootScheduler</a></td>
+<td>根节点上已调度的回调及优先级</td>
+<td>决定复用、重排回调或走同步路径</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/facebook/react/blob/v19.2.0/packages/react-reconciler/src/ReactFiberWorkLoop.js#L2817-L2880">ReactFiberWorkLoop</a></td>
+<td>当前工作单元与让步检查</td>
+<td>在并发渲染单元之间检查是否交还控制权</td>
+</tr>
+</tbody></table></div>
+<p>例如用四位示意待处理集合 <code>1010</code>，挂起集合 <code>1000</code>，按位计算 <code>pending &amp; ~suspended</code> 得到 <code>0010</code>。固定字宽的并集和交集为 O(1)。正式选择还要考虑已在进行的工作、重试与关联更新，位运算的常数时间不代表渲染一棵树只需常数时间。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/facebook/react/blob/v19.2.0/packages/scheduler/src/forks/Scheduler.js">Scheduler 的队列</a>处理可以调度的回调。延迟任务按最早可执行时间排队，到时转入按过期时间排序的就绪队列。两者采用最小堆，堆内有 q 项时，窥视堆顶 O(1)，插入和弹出 O(log q)，存储 O(q)。同一轮有许多计时器到期时，需要逐个转移。这里的回调优先级和上层更新集合分属两层。</p>
+<p>在 React 中让受控输入值同步更新，将结果面板的查询条件放进 <a target="_blank" rel="noopener noreferrer" href="https://react.dev/reference/react/useTransition">startTransition</a>。若只能拿到外部传入的值，可在消费侧用 <a target="_blank" rel="noopener noreferrer" href="https://react.dev/reference/react/useDeferredValue">useDeferredValue</a> 并确保慢子树在输入未变时能跳过渲染。两种做法都允许旧视图暂留，宜显示更新状态。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>import { useState, useTransition } from &quot;react&quot;
+
+function useSearchInput() {
+  const [text, setText] = useState(&quot;&quot;)
+  const [query, setQuery] = useState(&quot;&quot;)
+  const [pending, start] = useTransition()
+  function edit(next: string) {
+    setText(next)
+    start(() =&gt; setQuery(next))
+  }
+  return { text, query, pending, edit }
+}
+</code></pre></div>
+<p>输入框绑定 <code>text</code>，慢子树只接收 <code>query</code> 等稳定参数。若把昂贵的同步过滤直接写进 <code>start</code> 的回调，过滤仍立即运行。即便放在组件内，单次不可中断的大循环也会占住主线程。应缩小扫描范围、显式切片或转移到 Worker。网络请求还要另外解决去重和响应乱序。</p>
+<h3 id="s-02-4"><small>02.4</small>Vue 如何移除失效依赖</h3>
+<p>设派生值为 <code>showPrice ? price : stock</code>。初次读取时开关为真，计算订阅了开关和价格。切换为假并再次求值后，它应只依赖开关和库存。若永远只新增订阅，后续每次改价都会造成无用通知，长期运行还会保留过时引用。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://vuejs.org/guide/extras/reactivity-in-depth.html">Vue 原理说明</a>用对象、属性和订阅者集合解释跟踪。3.5.48 的 <a target="_blank" rel="noopener noreferrer" href="https://github.com/vuejs/core/blob/v3.5.48/packages/reactivity/src/dep.ts">dep.ts</a> 用 <code>Link</code> 同时串起属性的订阅者和订阅者的依赖。看 <a target="_blank" rel="noopener noreferrer" href="https://github.com/vuejs/core/blob/v3.5.48/packages/reactivity/src/effect.ts#L295-L333">effect.ts 中的准备与清理</a>，一次重新执行经历三个步骤。</p>
+<ol>
+<li>将原有边的版本标为 −1。</li>
+<li>再次读到开关时恢复对应版本，首次读到库存时新增一条边。</li>
+<li>反向遍历依赖，解开仍为 −1 的价格边。此后价格变化无须通过这条边通知该计算。</li>
+</ol>
+<p>若旧依赖 d 条，本次有 r 次响应式读取，在常数时间查找且忽略下游连锁工作的模型下，本地跟踪和清理为 O(d + r)。一个属性有 s 个直接订阅者时，逐个通知花费 O(s)。整个依赖图为每条有效订阅关系保存一条边。深度侦听大对象还要遍历属性，优先显式选择需要的字段。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/vuejs/core/blob/v3.5.48/packages/runtime-core/src/scheduler.ts#L83-L125">Vue 任务队列</a>用入队标记去重，常见顺序更新可以追加，非顺序任务二分找位置。长度为 q 的数组即使在 O(log q) 内定位，插入时仍可能移动 O(q) 个元素。Promise 微任务负责批量刷新。<a target="_blank" rel="noopener noreferrer" href="https://vuejs.org/api/general.html#nexttick">nextTick</a> 等待本轮 DOM 更新完成，不能用来证明像素已经显示。</p>
+<h4>把依赖清理和异步副作用清理分开</h4>
+<p>依赖图移除旧边后，旧请求仍可能返回。Vue 3.5 起，可在首次 <code>await</code> 前用 <a target="_blank" rel="noopener noreferrer" href="https://vuejs.org/guide/essentials/watchers.html#side-effect-cleanup">onWatcherCleanup</a> 注册取消动作。下面同时核对输入版本对应的当前值，防止请求在下次侦听回调开始前提交过时数据。读取 <code>watchEffect</code> 的异步回调时要注意，自动跟踪只覆盖首次暂停前同步读取的依赖。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>import { onWatcherCleanup, ref, watch } from &quot;vue&quot;
+
+function usePreview() {
+  const id = ref(&quot;&quot;)
+  const preview = ref(&quot;&quot;)
+  watch(id, async key =&gt; {
+    const controller = new AbortController()
+    const signal = controller.signal
+    onWatcherCleanup(() =&gt; controller.abort())
+    preview.value = &quot;&quot;
+    if (!key) return
+    try {
+      const url = &quot;/preview?id=&quot; + encodeURIComponent(key)
+      const res = await fetch(url, { signal })
+      if (!res.ok) throw new Error(String(res.status))
+      const body = await res.text()
+      if (!signal.aborted &amp;&amp; id.value === key) preview.value = body
+    } catch (err) {
+      if (!signal.aborted &amp;&amp; id.value === key) throw err
+    }
+  })
+  return { id, preview }
+}
+</code></pre></div>
+<p>在组件 setup 中同步调用这个组合函数，让侦听器跟随组件卸载。示例把相同 ID 视为相同查询，失败交给框架错误处理。若同一 ID 也会主动刷新，把递增的请求代号加入侦听源并核对代号。</p>
+<h4>状态应放在哪里</h4>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>范围</th>
+<th>首选方案</th>
+<th>能跳过工作的条件</th>
+<th>易失效之处</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单个输入框</td>
+<td>组件本地状态</td>
+<td>更新限制在消费子树</td>
+<td>每次按键都写全局对象</td>
+</tr>
+<tr>
+<td>Vue 多视图共享</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://pinia.vuejs.org/core-concepts/">Pinia</a> 与计算属性</td>
+<td>订阅所需字段，提取状态用 storeToRefs</td>
+<td>直接解构原始值失去响应性</td>
+</tr>
+<tr>
+<td>跨页面实体和派生列表</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://redux.js.org/usage/deriving-data-selectors">Redux 与记忆化选择器</a></td>
+<td>不可变更新，输入引用稳定</td>
+<td>输入选择器每次先创建新数组</td>
+</tr>
+<tr>
+<td>React 订阅外部数据源</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://react.dev/reference/react/useSyncExternalStore">useSyncExternalStore</a></td>
+<td>未变时返回同一份不可变快照</td>
+<td>每次读快照都复制全部状态</td>
+</tr>
+</tbody></table></div>
+<p>记忆化（Memoization）按输入复用已有结果。若每次按键都改变筛选条件，缓存可能连续失效，此时更值得建立索引。不要让本地草稿和远端已保存值共享同一个可写对象，否则轮询更新可能覆盖编辑中的内容。</p>
+<h3 id="s-02-5"><small>02.5</small>让步、切片与取消</h3>
+<p>浏览器在适当的检查点会清空<a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide">微任务队列</a>。循环里不断 <code>await Promise.resolve()</code> 仍可能推迟输入和绘制。合并同轮状态变更适合微任务。移动浮层等视觉写入适合 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame">requestAnimationFrame</a>，它在重绘前调用，回调本身太重仍会丢帧。</p>
+<p>可拆分的主线程工作可用 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/yield">scheduler.yield</a> 延后继续。要在提交时设置任务优先级和取消信号，可检查 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/postTask">scheduler.postTask</a> 是否可用。为不支持让步 API 的目标环境保留定时器回退。回退只提供切换任务的机会，继续执行的优先级和等待时间可能不同。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>async function filterSlices&lt;T&gt;(
+  rows: readonly T[], keep: (row: T) =&gt; boolean,
+  signal: AbortSignal, budgetMs = 4
+): Promise&lt;T[]&gt; {
+  const api = (globalThis as {
+    scheduler?: { yield?: () =&gt; Promise&lt;void&gt; }
+  }).scheduler
+  const out: T[] = []
+  let until = performance.now() + budgetMs
+  for (const row of rows) {
+    signal.throwIfAborted()
+    if (keep(row)) out.push(row)
+    if (performance.now() &gt;= until) {
+      if (api?.yield) await api.yield()
+      else await new Promise&lt;void&gt;(done =&gt; setTimeout(done, 0))
+      until = performance.now() + budgetMs
+    }
+  }
+  signal.throwIfAborted()
+  return out
+}
+</code></pre></div>
+<p>输入须为稳定快照，判定函数应快速且没有副作用。若每次判定为 O(1)，扫描 n 项仍为 O(n)，命中 k 项需 O(k) 结果空间。4 ms 只是实验起点，单项处理可能越过预算。切片增加读时钟和排队开销，总完成时间可能变长。对纯计算密集型任务，应比较 Worker 传输成本与主线程阻塞时间。参阅 <a target="_blank" rel="noopener noreferrer" href="https://web.dev/articles/optimize-long-tasks">长任务拆分实例</a>。</p>
+<h3 id="s-02-6"><small>02.6</small>业务案例 · 复杂订单页输入卡顿</h3>
+<p>回到开篇的十万条订单。用户输入“广州”时，表格、汇总和趋势图同步更新，偶尔还会发生旧结果覆盖新结果。以下是可复现的诊断设计，表中的表现是待验证的假设。</p>
+<p>假设输入法先后确认“广”和“广州”，每次确认后三个视图各自扫描全部订单。一次输入过程就会执行 2 × 3 × 100000 次匹配判断。每个查询共用一份结果，判断次数便降到 2 × 100000 次。若趋势图要汇总全部匹配订单，它仍得处理所有命中项，只扫描挂载的 30 行会给出错误数字。这个算例衡量匹配次数，不预测交互速度。</p>
+<p>先准备一份固定顺序的订单快照，录制快速连续输入、删除至空和输入中文后确认的操作。把网络请求替换为可调延迟的数据源，先复现本地计算，再人为让先发请求晚返回。使用 <a target="_blank" rel="noopener noreferrer" href="https://developer.chrome.com/docs/devtools/performance/reference">Chrome Performance 的交互轨迹</a>分解等待。<a target="_blank" rel="noopener noreferrer" href="https://web.dev/articles/optimize-inp">INP 优化指南</a>把一次交互延迟拆为输入延迟、事件处理时间和呈现延迟。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>轨迹特征</th>
+<th>暂定原因</th>
+<th>只改一个变量</th>
+<th>复核信号</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>输入前已有长任务</td>
+<td>前一次扫描占用主线程</td>
+<td>取消旧任务，启用切片</td>
+<td>输入前排队时长</td>
+</tr>
+<tr>
+<td>事件回调内大量过滤</td>
+<td>表格和图表各算一次</td>
+<td>共用同一批命中 ID</td>
+<td>每次查询的扫描次数</td>
+</tr>
+<tr>
+<td>组件渲染范围过大</td>
+<td>输入状态放在页面根部</td>
+<td>隔离输入，延后结果更新</td>
+<td>匹配同一输入时的组件耗时</td>
+</tr>
+<tr>
+<td>回调结束到绘制间隔长</td>
+<td>挂载全表或重复测量</td>
+<td>只挂载可见行，分批读写</td>
+<td>DOM 数量、布局次数和耗时</td>
+</tr>
+<tr>
+<td>画面很快却出现旧数据</td>
+<td>旧请求晚完成</td>
+<td>取消旧查询，提交时核对代号</td>
+<td>可见表格、汇总、图表的查询代号一致</td>
+</tr>
+</tbody></table></div>
+<p>以下函数配合上一节的 <code>filterSlices</code>。为每个页面实例创建一个独立查询器。新请求先取消旧任务，只允许当前任务提交整批结果。预期取消静默结束，真实异常由调用方捕获。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>function latestFilter&lt;T&gt;(commit: (rows: T[]) =&gt; void) {
+  let active: AbortController | undefined
+  async function run(rows: readonly T[], keep: (x: T) =&gt; boolean) {
+    active?.abort()
+    const job = new AbortController()
+    active = job
+    try {
+      const result = await filterSlices(rows, keep, job.signal)
+      if (active === job &amp;&amp; !job.signal.aborted) commit(result)
+    } catch (err) {
+      if (!job.signal.aborted) throw err
+    } finally {
+      if (active === job) active = undefined
+    }
+  }
+  return { run, stop: () =&gt; active?.abort() }
+}
+</code></pre></div>
+<p>卸载时调用 <code>stop()</code>。将提交函数限制为一次轻量状态替换，表格、汇总和图表消费同一结果版本。若查询还包含异步网络步骤，应把请求也放进同一任务生命周期并传入相同信号。单靠延后渲染不会阻止乱序提交。</p>
+<h4>线上验收应同时看体验与正确性</h4>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>采样含义</th>
+<th>良好目标</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://web.dev/articles/lcp">LCP</a></td>
+<td>最大内容绘制，观察主要内容何时出现</td>
+<td>≤ 2.5 秒</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://web.dev/articles/inp">INP</a></td>
+<td>页面交互到下次绘制的代表性高延迟</td>
+<td>≤ 200 毫秒</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://web.dev/articles/cls">CLS</a></td>
+<td>非预期布局偏移累积分数最高的会话窗口</td>
+<td>≤ 0.1</td>
+</tr>
+</tbody></table></div>
+<p>按 <a target="_blank" rel="noopener noreferrer" href="https://web.dev/articles/vitals">Core Web Vitals 口径</a>分别计算移动端与桌面端页面访问的第 75 百分位。INP 在单次访问内通常取最慢交互，每满 50 次交互可排除一个最高值，再跨访问计算分位数。无交互访问不应记作零。CLS 把间隔小于 1 秒、总长最多 5 秒的连续偏移归入同一窗口。不要把所有用户的所有按键混在一起直接求分位数。</p>
+<p>可用 <a target="_blank" rel="noopener noreferrer" href="https://github.com/GoogleChrome/web-vitals">web-vitals</a> 在页面入口注册一次回调。下面仅打印必要字段。生产接收端可按指标 ID 和名称合并同次测量的更新，附加构建版本、设备组和路由模板，避免采集搜索原文或订单明细。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>import { onCLS, onINP, onLCP, type Metric } from &quot;web-vitals&quot;
+
+function report({ id, name, value }: Metric) {
+  console.log({ id, name, value })
+}
+onCLS(report)
+onINP(report)
+onLCP(report)
+</code></pre></div>
+<p>INP 只需等到下一次绘制。输入框先响应、结果十秒后出现，仍可能得到好看的 INP。另记从查询确认到正确版本结果提交的时长、取消占比和版本不一致次数。用录屏或绘制轨迹核实提交之后的显示延迟。<a target="_blank" rel="noopener noreferrer" href="https://react.dev/reference/react/Profiler">React Profiler</a> 的 actualDuration 只衡量组件子树渲染工作，<a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/PerformanceLongTaskTiming">长任务</a>的 50 ms 门槛也会漏掉一些导致丢帧的短任务。</p>
+<p>对照测试固定设备、刷新率、构建类型、数据分布和网络条件。冷热缓存分组，交替运行原版与改版，记录样本量、分位数和失败次数。验收时还要检查排序后草稿能否留在正确订单、连续输入后最后一次查询能否胜出、键盘焦点是否保留，以及离开页面后是否还会提交结果。</p>
+</section>
+<section><h2 id="ch-03"><span>03</span>缓存、传输与实时数据</h2>
+<p>同一张订单详情页，三个面板都要读客户名称，附件上传可能中断，右侧还要显示实时进度。这里有三种完全不同的重复。相同的读取可以共享，重复传输的字节要靠服务端确认，重复的进度状态可以覆盖。如果把三者一律做成“延迟一会儿再执行”，既省不下多少流量，还可能丢数据。</p>
+<h3 id="s-03-1"><small>03.1</small>资源加载与缓存的四个决定</h3>
+<p>先回答四个问题。两个请求是否等价？已存的响应是否仍可复用？当前容量还能保留哪些条目？哪个资源必须尽早发现？它们分别决定缓存键、新鲜度、淘汰策略和发现时机。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>可复用的对象</th>
+<th>失效或更新依据</th>
+<th>常见误判</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTTP 缓存</td>
+<td>按方法、目标 URI 与响应指定的变体选择表示</td>
+<td>新鲜度、验证器与响应指令</td>
+<td>以为重新调用 fetch 一定到达源站</td>
+</tr>
+<tr>
+<td>Service Worker 的 Cache API</td>
+<td>程序写入的 Request 与 Response 对</td>
+<td>自行维护版本、时间和清理逻辑</td>
+<td>以为会自动遵守 HTTP 过期时间</td>
+</tr>
+<tr>
+<td>查询缓存</td>
+<td>已解析的应用数据</td>
+<td>业务键、新鲜窗口、写入后的失效通知</td>
+<td>以为变旧等于立即删除</td>
+</tr>
+<tr>
+<td>在途请求表</td>
+<td>尚未结束的工作</td>
+<td>完成、失败或取消后释放</td>
+<td>将失败的 Promise 永久留在表里</td>
+</tr>
+</tbody></table></div>
+<p><strong>HTTP 缓存的时间线。</strong> 假设公开目录响应带有 <code>Cache-Control: max-age=60</code> 和 <code>ETag: &quot;v7&quot;</code>。到达浏览器时，经年龄计算已过去 15 秒，忽略其余延迟，剩余新鲜期只有 45 秒。再过 45 秒，当前年龄等于寿命，已不满足严格大于的判定。正常重新验证时可携带 <code>If-None-Match: &quot;v7&quot;</code>。未变化时 304 允许复用原响应体，仍有一次往返。若中英文响应靠请求头选择，服务端还应返回 <code>Vary: Accept-Language</code>。详见 <a target="_blank" rel="noopener noreferrer" href="https://www.rfc-editor.org/rfc/rfc9111.html#section-4">RFC 9111 §4</a> 与 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching">MDN 缓存验证</a>。</p>
+<p>普通响应指令中，<code>no-cache</code> 允许存储但要求复用前验证，<code>no-store</code> 要求 HTTP 缓存不存储本次响应，<code>private</code> 限制共享缓存存储。三者都不会替你删除应用层已保存的数据。登录态切换时应清理或隔离查询缓存和持久化副本，检查 Service Worker 的写入白名单。<a target="_blank" rel="noopener noreferrer" href="https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2">RFC 9111 §5.2.2</a> 和 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/Cache">Cache API</a> 分别约束这两套行为。</p>
+<p><strong>缩短发现路径。</strong> 例如首屏大图要等 CSS 下载并解析后才能被发现，可把相同 URL 提前写进 HTML 的 <code>preload</code>，指定 <code>as=&quot;image&quot;</code>，保证实际请求的跨域模式和资源候选一致。已经在首屏 HTML 里的关键图片可考虑 <code>fetchpriority=&quot;high&quot;</code>。前者提前发现，后者提示相对优先级。<code>prefetch</code> 适合预测下一次同站导航。把所有图片都标高会让它们争用带宽。冷缓存时检查请求瀑布图中的开始时间、重复下载和最大内容绘制，热缓存再测传输字节。参阅 <a target="_blank" rel="noopener noreferrer" href="https://web.dev/articles/fetch-priority">Fetch Priority</a>、<a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/preload">preload</a> 和 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/prefetch">prefetch</a>。</p>
+<h4>双层缓存为什么会把旧数据当新数据</h4>
+<p>假设订单摘要每次从源站生成后允许展示 60 秒。HTTP 缓存寿命和应用的新鲜窗口都设为 60 秒。第 55 秒打开一个空的应用实例，HTTP 缓存直接给出已有 55 秒的版本，应用若从获取成功时再计 60 秒，到第 114 秒仍会把它当成新数据。若界面还允许后台刷新期间展示旧值，用户看到它的时间会更长。</p>
+<p>可让服务端提供生成时间或业务有效期，考虑时钟误差后只给应用层分配剩余寿命。另一种做法是让 HTTP 每次验证，应用统一管理有效期。严格时限下，前台恢复、提交操作和显示前还要校验版本或阻止使用过期数据，断网时明确标示最后更新时间。验证方法是保留浏览器 HTTP 缓存，只清掉应用内存，按上述时间线重新打开页面，比较响应生成时间与页面显示的版本。</p>
+<h3 id="s-03-2"><small>03.2</small>最近最少使用淘汰与容量预算</h3>
+<p>最近最少使用算法（Least Recently Used，LRU）假设最近访问过的对象更可能再次访问。用哈希表定位节点，双向链表从旧到新保存顺序。命中时摘下节点并接到尾部，满载时删除头节点。假定哈希表操作均摊常数时间，一次读写期望 O(1)，容量 C 的索引占 O(C)。<a target="_blank" rel="noopener noreferrer" href="https://github.com/isaacs/node-lru-cache/blob/main/src/index.ts">lru-cache 源码</a> 中可沿 <code>#keyMap</code>、<code>#moveToTail</code> 和 <code>#evict</code> 阅读用数组下标表示的链表。</p>
+<p>小型组件缓存可利用 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map">Map 的插入顺序</a>。更新已有键不会自动挪到末尾，必须先删除。此例用 <code>undefined</code> 表示未命中，值限定为字符串。规范只要求平均访问成本次线性，不能据此承诺下面的迭代取首项在任意引擎上都是常数时间。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>function makeLru(capacity: number) {
+  if (!Number.isSafeInteger(capacity) || capacity &lt; 1)
+    throw new RangeError(&#39;capacity&#39;)
+  const data = new Map&lt;string, string&gt;()
+  function put(k: string, v: string) {
+    data.delete(k)
+    data.set(k, v)
+    if (data.size &gt; capacity) {
+      const first = data.keys().next()
+      if (!first.done) data.delete(first.value)
+    }
+  }
+  function get(k: string) {
+    const v = data.get(k)
+    if (v !== undefined) put(k, v)
+    return v
+  }
+  return { get, put }
+}
+</code></pre></div>
+<p>容量为 2 时，写 A、写 B、读 A、写 C，队列依次为 A、AB、BA、AC。若采用先进先出，最后留下 BC。在循环扫描 A、B、C 的负载下，容量 2 的 LRU 却会一直未命中。可以让一次性导出绕过交互缓存，再用真实访问轨迹回放比较命中率。图片或二进制对象大小差异大时，用 <a target="_blank" rel="noopener noreferrer" href="https://github.com/isaacs/node-lru-cache">lru-cache 的 maxSize 和 sizeCalculation</a> 按估计字节计费，同时限制单条大小。一次写入若逐出 k 项，耗时包含 O(k)。寿命限制 TTL 与容量限制要分开配置。</p>
+<h3 id="s-03-3"><small>03.3</small>案例 · 多面板的请求去重、缓存与并发控制</h3>
+<p><strong>从一次点击算起。</strong> 页面同时读 A、B、A、C、D，第二个 A 与第一个 A 等价。将同键工作先合并再限流，得到四次实际读取。假设最多两项并发，四项服务时间依次为 80、40、30、10 毫秒。A 和 B 同时启动，40 毫秒时 C 补位，70 毫秒时 D 补位，总计 80 毫秒。两两分组等待整组结束会花 110 毫秒。这是忽略网络竞争的排程推演。</p>
+<p><strong>确定等价关系。</strong> 例如以 <code>[租户, 用户权限版本, 客户编号, 语言, 字段集]</code> 为业务键。只有字段顺序不改变结果时才排序。先查新鲜结果，未命中再查在途表，只有首个调用者创建排队任务。重复调用者共享解析后的值，避免多次消费一个 Response 的响应体。写操作若发生在旧读取返回之前，还需给键加版本号，旧版本响应不得写回新缓存。参见 <a target="_blank" rel="noopener noreferrer" href="https://tanstack.com/query/v5/docs/framework/react/guides/query-keys">TanStack Query 的查询键规则</a>。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>function singleFlight&lt;T&gt;() {
+  const pending = new Map&lt;string, Promise&lt;T&gt;&gt;()
+  return (key: string, start: () =&gt; Promise&lt;T&gt;) =&gt; {
+    const hit = pending.get(key)
+    if (hit) return hit
+    // 延后启动，先登记，且把同步异常转换成拒绝
+    const job = Promise.resolve().then(start).finally(() =&gt; {
+      pending.delete(key)
+    })
+    pending.set(key, job)
+    return job
+  }
+}
+</code></pre></div>
+<p>在途表只保留未结束的键，若有 u 个不同键，额外空间 O(u)。字符串编码要计入键长度。让 <code>start</code> 返回 <a target="_blank" rel="noopener noreferrer" href="https://github.com/sindresorhus/p-limit">p-limit</a> 创建的受限任务，或对已有批次用下列共享游标。后者按输入顺序收集成败，适合允许局部失败的面板。若原始数组有重复项，先在外层合并，避免重复等待者占满执行槽。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>async function pool&lt;T&gt;(jobs: Array&lt;() =&gt; Promise&lt;T&gt;&gt;, k: number) {
+  if (!Number.isSafeInteger(k) || k &lt; 1) throw new RangeError()
+  let next = 0
+  const out: PromiseSettledResult&lt;T&gt;[] = []
+  async function worker() {
+    while (next &lt; jobs.length) {
+      const i = next++ // 同一事件循环中，领取后才让出执行权
+      try {
+        out[i] = { status: &#39;fulfilled&#39;, value: await jobs[i]() }
+      } catch (reason) {
+        out[i] = { status: &#39;rejected&#39;, reason }
+      }
+    }
+  }
+  const size = Math.min(k, jobs.length)
+  await Promise.all(Array.from({ length: size }, worker))
+  return out
+}
+</code></pre></div>
+<p>调度 n 个任务的开销为 O(n)，额外工作槽 O(min(k,n))，结果 O(n)。任务须延迟启动，传入已开始下载的 Promise 会失去限制作用。并发数只限制同时执行的数量。若服务端有每秒配额，可再加令牌桶（Token Bucket）。每次请求把令牌更新为 <code>min(容量, 余额 + 速率 × 经过秒数)</code>，余额至少为 1 才消耗一个，否则排队。用单调时钟、设置队列上限并让重试也扣令牌。</p>
+<p>例如令牌桶容量为 3，初始满桶，每秒补充 2 个。时刻 0 同时到达 5 个任务，若没有其他限制可立即放行 3 个，余下两个最快分别在 0.5 秒和 1 秒时出发。若服务端需要任意滑动一秒内都不超过两次，这个突发策略就不适用。可改用时间戳队列，检查时弹出窗口左界及以前的记录，只在队列未满时追加当前时刻。每条记录进出各一次，双端队列实现下均摊 O(1)，记录空间正比于窗口限额。不同标签页各自限流仍可能合计超额，最终配额需由服务端统一执行。</p>
+<h4>取消、重试和验收</h4>
+<p>输入框可用 <a target="_blank" rel="noopener noreferrer" href="https://lodash.com/docs/4.18.1#debounce">Lodash 的 debounce 和 throttle</a> 控制触发次数。尾沿防抖等待输入停顿，持续输入时可用 <code>maxWait</code> 限制最长等待。节流适合持续拖动。组件销毁时取消定时器。已发出的请求则由 <code>AbortController</code> 控制，并给视图分配递增的请求序号，只允许最新序号更新结果、错误和加载状态。多个面板共享请求时，一个面板离开只撤销其订阅，最后一个离开才考虑中止传输。<a target="_blank" rel="noopener noreferrer" href="https://tanstack.com/query/v5/docs/framework/react/guides/query-cancellation">TanStack Query 取消指南</a> 展示了如何把 <code>signal</code> 传进 fetch。</p>
+<p>对允许重放的读取，检查 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch">fetch 的 HTTP 状态</a>，只重试约定的瞬时故障。首次重试编号 i 为 0，以毫秒计，可在 <code>[0, min(8000, 250 × 2^i)]</code> 内均匀随机等待，避免故障恢复时请求同时涌入。遇到 <a target="_blank" rel="noopener noreferrer" href="https://www.rfc-editor.org/rfc/rfc6585.html#section-4">429</a> 或 503，若有合法 <a target="_blank" rel="noopener noreferrer" href="https://www.rfc-editor.org/rfc/rfc9110.html#name-retry-after">Retry-After</a>，按秒数或 HTTP 日期换算等待下限。超过总期限则停止。还要限制次数，让退避等待释放并发槽。用户取消立即结束，创建订单等写入须先具备服务端幂等保障。参阅 <a target="_blank" rel="noopener noreferrer" href="https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/">AWS 全抖动退避</a>。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>优先方案</th>
+<th>读源码或配置时检查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>多视图共享服务端状态</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://tanstack.com/query/v5/docs/framework/react/guides/important-defaults">TanStack Query v5</a></td>
+<td>staleTime 控制新鲜期，gcTime 控制非活跃缓存保留期。浏览器默认立即变旧，非活跃后通常保留 5 分钟</td>
+</tr>
+<tr>
+<td>React 读取与重新验证</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://swr.vercel.app/docs/api">SWR</a></td>
+<td>dedupingInterval 默认 2,000 毫秒，控制同键请求去重，无法单独保证数据新鲜度</td>
+</tr>
+<tr>
+<td>一次性任务批次</td>
+<td>p-limit 或共享游标</td>
+<td>需自行处理排队取消、失败重试和队列上限</td>
+</tr>
+</tbody></table></div>
+<p>对照 <a target="_blank" rel="noopener noreferrer" href="https://github.com/TanStack/query/blob/v5.66.0/packages/query-core/src/query.ts#L337-L348">Query v5.66.0 的 fetch 分支</a> 与 <a target="_blank" rel="noopener noreferrer" href="https://github.com/vercel/swr/blob/v2.3.6/src/index/use-swr.ts#L327-L409">SWR v2.3.6 的 revalidate 分支</a>。前者在可复用时返回已有重试器的 Promise，后者还会比较请求开始标记，丢弃过时结果。用可手动完成的 Promise 逆序返回两次查询，验证旧响应不会覆盖新值。再模拟失败后重试、切换租户、重复点击和卸载一个面板，分别核对请求数、峰值并发数及最终显示值。</p>
+<h3 id="s-03-4"><small>03.4</small>案例 · 大文件分片与断点续传</h3>
+<p><strong>先确认服务端支持哪一种进度表。</strong> <a target="_blank" rel="noopener noreferrer" href="https://tus.io/protocols/resumable-upload">tus 1.0.0</a> 的核心协议只需一个连续前缀的字节偏移。若服务端支持 Creation 扩展，POST 后保存 Location 指向的上传资源。断线重连先 HEAD 读取 <code>Upload-Offset</code>，再从该位置 PATCH，成功后按 204 响应里的新偏移推进。<a target="_blank" rel="noopener noreferrer" href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html">S3 Multipart</a> 则按上传 ID 和分片号独立记录完成状态，最后按序提交分片号与 ETag 清单。后一种方便并行，前一种只需 O(1) 进度状态。tus 若要并行，可协商 Concatenation 扩展并创建独立资源。</p>
+<p>假设文件 13 MiB，分片上限 5 MiB。第一片成功，第二片发到一半断线，HEAD 显示已收 7 MiB。下一片取区间 [7,12)，最后取 [12,13)。按原始分片编号从 5 MiB 或 10 MiB 开始都会与服务端记录冲突。<a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/Blob/slice">Blob.slice</a> 采用左闭右开区间。下面的核心循环假设上传资源已创建、文件身份已确认、长度已知、单一写入者，异常交给外层恢复策略。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>function readOffset(r: Response, limit: number) {
+  const text = r.headers.get(&#39;Upload-Offset&#39;)
+  if (text === null || !/^\d+$/.test(text)) throw Error(&#39;offset&#39;)
+  const n = Number(text)
+  if (!Number.isSafeInteger(n) || n &gt; limit) throw Error(&#39;range&#39;)
+  return n
+}
+</code></pre></div>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>async function resume(url: string, file: File, signal: AbortSignal) {
+  const headers = { &#39;Tus-Resumable&#39;: &#39;1.0.0&#39; }
+  const h = await fetch(url, {
+    method: &#39;HEAD&#39;, headers, signal, cache: &#39;no-store&#39;
+  })
+  if (!h.ok) throw h
+  if (h.headers.get(&#39;Upload-Length&#39;) !== String(file.size))
+    throw Error(&#39;length&#39;)
+  let pos = readOffset(h, file.size)
+  while (pos &lt; file.size) {
+    const end = Math.min(file.size, pos + 5 * 1024 ** 2)
+    const r = await fetch(url, {
+      method: &#39;PATCH&#39;, signal, body: file.slice(pos, end),
+      headers: {
+        ...headers, &#39;Upload-Offset&#39;: String(pos),
+        &#39;Content-Type&#39;: &#39;application/offset+octet-stream&#39;
+      }
+    })
+    if (r.status !== 204) throw r
+    const next = readOffset(r, end)
+    if (next &lt;= pos) throw Error(&#39;no progress&#39;)
+    pos = next
+  }
+  return pos
+}
+</code></pre></div>
+<p><strong>恢复和成本。</strong> 请求超时可能只丢了确认包。遇到 409 或结果未知，先排查并发写入，再按有界重试策略重新进入 HEAD。用户暂停则保留会话，404 或 410 应确认会话是否过期，再决定是否新建。重新选择文件时，名称和长度相同仍可能内容不同，要核对可信文件标识。跨域服务端需允许 PATCH、HEAD 及所用请求头，并<a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Expose-Headers">暴露响应头</a>，包括 Location、Upload-Length、Upload-Offset。</p>
+<p>若各片一次成功且完整接收，剩余字节 B、分片上限 S 对应一次 HEAD 和 <code>ceil(B/S)</code> 次 PATCH。串行传输的简化耗时约为 <code>B / 有效字节速率 + 请求次数 × 往返时延</code>，未计建连和处理时间。小片增加往返，大片可能超过代理限制。逐片切片可避免应用先把整个文件读成数组，实际缓冲还取决于浏览器。优先用 <a target="_blank" rel="noopener noreferrer" href="https://github.com/tus/tus-js-client/releases">tus-js-client 4.x</a> 管理恢复，多文件展示和暂停可选 <a target="_blank" rel="noopener noreferrer" href="https://uppy.io/docs/tus/">Uppy Tus</a>。测试时在服务端落盘后丢弃响应，覆盖空文件、尾片、过期、偏移缺失和重复提交，最终逐字节比对测试文件。</p>
+<h3 id="s-03-5"><small>03.5</small>案例 · 海量实时数据如何稳定更新</h3>
+<p><strong>把可覆盖的状态与必须逐条处理的事件分开。</strong> 设备温度 20、22、21 连续到达，仪表盘可以只绘制 21。告警规则若是“超过 21 触发”，必须在覆盖前检查 22。若输入每秒 5,000 条、消费每秒 3,000 条，连续 10 秒会净积压 20,000 条。这个队列模型忽略突发和暂停。换成定时批量渲染，只有当处理能力提高或数据在进入队列前被合并时，积压才会减少。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>数据含义</th>
+<th>保留策略</th>
+<th>失败时的恢复依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>当前温度等完整状态</td>
+<td>每个实体只留最大版本的一条</td>
+<td>重拉版本化快照</td>
+</tr>
+<tr>
+<td>增量和事件日志</td>
+<td>顺序消费、去重，持久化后再确认</td>
+<td>连续确认位置和可重放日志</td>
+</tr>
+<tr>
+<td>短时趋势图</td>
+<td>固定长度环形缓冲，分桶保留极值</td>
+<td>标注缺口或补拉缺失区间</td>
+</tr>
+</tbody></table></div>
+<p>下面只处理完整状态。连接订阅一个有大小上限的集合，服务端为每台设备分配递增的安全整数版本。同一帧多次更新同一设备，只安排一次绘制。上一帧的版本仍留在 <code>latest</code>，防止跨帧乱序消息回滚。订阅集合或版本纪元变化时销毁实例并重建。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>type Reading = { id: string, rev: number, value: number }
+function displayFeed(ids: ReadonlySet&lt;string&gt;,
+                     paint: (rows: Reading[]) =&gt; void) {
+  const latest = new Map&lt;string, Reading&gt;()
+  const dirty = new Set&lt;string&gt;()
+  let frame: number | undefined
+  let active = true
+  function flush() {
+    frame = undefined
+    const rows = Array.from(dirty, id =&gt; latest.get(id)!)
+    dirty.clear()
+    paint(rows)
+  }
+  function push(row: Reading) {
+    if (!active || !ids.has(row.id)) return
+    const prev = latest.get(row.id)
+    if (prev &amp;&amp; row.rev &lt;= prev.rev) return
+    latest.set(row.id, row)
+    dirty.add(row.id)
+    frame ??= requestAnimationFrame(flush)
+  }
+  function close() {
+    active = false
+    if (frame !== undefined) cancelAnimationFrame(frame)
+    latest.clear()
+    dirty.clear()
+  }
+  return { push, close }
+}
+</code></pre></div>
+<p>设订阅上限 U，本帧有 d 台设备变化。按哈希表均摊常数操作估算，接收每条 O(1)，组装一帧 O(d)，保留空间 O(U)，不含网络缓冲、解析和绘制。该写法限制了待画状态量，解析每条消息的成本仍在。若每帧 d 过大，可按可见区域缩小订阅，或由 Worker 解码和聚合后按批交付。多数浏览器会在后台标签页暂停 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame">requestAnimationFrame</a>，不能把收包确认绑在绘制回调上。</p>
+<p><strong>什么时候需要背压（Backpressure）？</strong> <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/Streams_API/Concepts">Web Streams</a> 用高水位减去已排队大小得到 desiredSize。降至零或负数时，配合的生产者应放慢或暂停。高水位本身不会强制截断队列。经典 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/WebSocket">WebSocket</a> 没有接收端背压接口，<a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/bufferedAmount">bufferedAmount</a> 只统计待发送的字节。不能丢的事件可在业务协议中约定未确认窗口。若最多允许 100 条在途，发送到 100 后等待消费端持久化。连续确认到 60 后才能再发 60 条。对大小悬殊的消息另设字节上限。</p>
+<p>在 <a target="_blank" rel="noopener noreferrer" href="https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/auditTime.ts">RxJS 7.8.2 auditTime</a> 中，窗口末尾只发最近的值。对整条多设备流直接使用它会漏掉其他设备。<a target="_blank" rel="noopener noreferrer" href="https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/bufferTime.ts">bufferTime</a> 可按时间与条数成批发出，仍需限制下游等待批次。<a target="_blank" rel="noopener noreferrer" href="https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/switchMap.ts">switchMap</a> 取消旧的内部订阅，适合切换搜索条件。若底层工作没有接入取消信号，退订后网络传输仍可能继续。</p>
+<p><strong>重连的两种常见错序。</strong> 先拉快照再订阅，可能丢掉两者之间发生的更新。先订阅再直接覆盖快照，又可能抹掉已到达的新值。若后端支持按游标重放，先取得包含一致性游标的快照，再请求该游标之后的事件。若只支持实时订阅，可先等订阅确认，临时缓存增量，取得带游标的快照后丢弃已覆盖部分，按序回放其余事件。临时队列也要设限，溢出或发现序号缺口时应重新同步。两种方法都要求快照与事件流共享可比较的版本语义。</p>
+<p><strong>验收。</strong> 回放同一设备版本 7、9、8、9，期望最终显示版本 9。再模拟后台暂停、重连、版本重置和超出订阅范围的设备。对日志流注入 101、103、102，连续确认位置在收到 102 前不能越过 101。抽样记录队列深度、最老未处理消息的年龄、每帧变更量及重放次数。如果队列已受控但数据仍然过时，应继续排查服务端排队、解码和绘制各段耗时。</p>
+</section>
+<section><h2 id="ch-04"><span>04</span>大列表、搜索与树形数据</h2>
+<p>把“十万行”分解成三个规模。后端匹配集有多少条，浏览器实际持有多少条，屏幕实际挂载多少条。分页减少第二项，虚拟化减少第三项，索引决定寻找第一项的代价。三者可以一起用。</p>
+<h3 id="s-04-1"><small>04.1</small>案例 · 从十万到百万行的虚拟滚动</h3>
+<p><strong>固定行高窗口（windowing）。</strong> 设第一行从 0 开始，每行高 h，视口上沿 y、高度 H，前后预留 b 行。行 i 占据 <code>[ih,(i+1)h)</code>，与视口有正长度交集就可见。起点向下取整，右端向上取整，避免少一行。下例假设无行间距，h 为包含边框的实际行距，n 和 b 为非负整数，输入有限。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>export function rowWindow(n: number, h: number, y: number,
+                          height: number, b: number) {
+  if (!(h &gt; 0)) throw RangeError(&#39;row height&#39;)
+  if (!n || height &lt;= 0) return { start: 0, end: 0, top: 0 }
+  const pos = Math.max(0, Math.min(y, n * h - height))
+  const start = Math.max(0, Math.floor(pos / h) - b)
+  const end = Math.min(n, Math.ceil((pos + height) / h) + b)
+  return { start, end, top: start * h }
+}
+</code></pre></div>
+<p>视口 <code>[85,185)</code>、行高 40，实际看见索引 2、3、4。每侧留 1 行后挂载 <code>[1,6)</code>，整体向下平移 40 像素。在总高为 <code>n × h</code> 的相对定位容器里，只渲染此区间。区间算术 O(1)，创建 v 个可见及缓冲行的视图需 O(v) 时间与节点空间，数据仍占 O(n)。滚动时不要顺便复制全量数组。</p>
+<p>小数像素会使边界判断偏移。例如 JavaScript 中 60.3 除以 20.1 略小于 3，可能多挂一行。若需要精确命中，统一换成足够精细的整数子像素并保持同一舍入规则。</p>
+<div data-lab="window" id="demo-window"></div>
+
+<p><strong>当总高度超过浏览器可用范围。</strong> 100 万行乘 40 得到 4000 万 CSS 像素。不同浏览器和布局环境下单元素高度存在上限，先用实际容器测量 <code>scrollHeight</code>。可分段加载，或者像 <a target="_blank" rel="noopener noreferrer" href="https://www.ag-grid.com/javascript-data-grid/massive-row-count/">AG Grid 的超大行数实现</a>一样压缩物理滚动距离。逻辑可滚动距离 L、物理距离 P 均大于零时，用 <code>logicalY = scrollTop × L / P</code> 换算，实际行顶位置取 <code>scrollTop + rowY - logicalY</code>。当 P=0 时单独处理。压缩过大会损失精细控制，可提供按 ID 跳转。</p>
+<p><strong>取数与交互。</strong> 按排序条件和筛选条件生成查询版本。只拉取窗口需要的页及相邻页，合并重复请求，对旧版本的返回直接丢弃。连续翻页适合游标；任意跳到第 80 万行需要后端支持范围定位或游标检查点。服务端总数未知时，用“加载更多”或哨兵行表达未结束状态。编辑草稿和勾选项放在 ID 层，避免行卸载时丢失。测试快速反向滚动、浏览器缩放、键盘导航、搜索定位和编辑中的卸载。</p>
+<h3 id="s-04-2"><small>04.2</small>高度会变化时，怎样保持阅读位置</h3>
+<p>令 P(i) 为前 i 行高度之和。高度 <code>[20,35,25,40]</code> 对应前缀 <code>[0,20,55,80,120]</code>。偏移 55 恰好是第 2 号行开头，求最大的 <code>P(i) ≤ 55</code>。视口下沿恰好为 80 时，第 3 号行不应进入可见区。静态前缀表可二分定位，单行变高后要更新整个后缀。</p>
+<p>频繁测量可改用<strong>树状数组（Fenwick tree）</strong>。内部下标从 1 开始，格 i 汇总以 i 结尾、长度为最低有效位 <code>i &amp; -i</code> 的区间。前缀查询不断减去这一段，单点增量更新沿覆盖该点的更大区间传播。直接按二进制位试探可在 O(log n) 内反查行号，避免外层二分叠加前缀查询。见 <a target="_blank" rel="noopener noreferrer" href="https://cp-algorithms.com/data_structures/fenwick.html">Fenwick tree 的区间分解</a>。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>export class Heights {
+  bit: Float64Array
+  constructor(a: number[]) {
+    if (a.length &gt;= 2 ** 30) throw RangeError(&#39;length&#39;)
+    this.bit = new Float64Array(a.length + 1)
+    a.forEach((h, i) =&gt; this.add(i, h))
+  }
+  // i 必须有效，更新后的真实行高保持正数
+  add(i: number, delta: number) {
+    if (!Number.isInteger(i) || i &lt; 0 || i &gt;= this.bit.length - 1)
+      throw RangeError(&#39;index&#39;)
+    for (let j = i + 1; j &lt; this.bit.length; j += j &amp; -j)
+      this.bit[j] += delta
+  }
+  prefix(count: number) {
+    if (!Number.isInteger(count) || count &lt; 0 ||
+        count &gt;= this.bit.length) throw RangeError(&#39;count&#39;)
+    let s = 0
+    for (let i = count; i &gt; 0; i -= i &amp; -i) s += this.bit[i]
+    return s
+  }
+  // y &gt;= 0。到底后返回 n，调用方判断空区间
+  locate(y: number) {
+    let i = 0, step = 1
+    while (step * 2 &lt; this.bit.length) step *= 2
+    for (; step &gt; 0; step = Math.floor(step / 2)) {
+      const j = i + step
+      if (j &lt; this.bit.length &amp;&amp; this.bit[j] &lt;= y) {
+        i = j
+        y -= this.bit[j]
+      }
+    }
+    return i
+  }
+}
+</code></pre></div>
+<p>这份实现初始化 O(n log n)，也可将每个格的和向父格传播一次，做到线性建树。额外空间 O(n)。<code>prefix(count)</code> 的入口须确保 count 是 0 到 n 的整数。使用位运算时限制索引范围。对数值累计误差敏感的页面可统一用整数子像素单位，避免在边界附近来回跳行。</p>
+<p><strong>滚动锚定。</strong> 记录首个可见行的 ID 和行内偏移 δ。图片加载后，若上方两行分别增加 6 和 9 像素，该行仍存在时把逻辑滚动偏移增加 15，等价于 <code>newPrefix(indexOf(id)) + δ</code>。按帧合并测量，检查浏览器自动锚定是否已补偿。重排后重建 ID 到索引的映射。若锚点被删除，明确选后继、前驱或回到顶部。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>建议起点</th>
+<th>需要接手的部分</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>React 规则列表或网格</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/bvaughn/react-window/blob/main/README.md">react-window 2 的 List / Grid</a></td>
+<td>行组件、容器尺寸与缓存，预知高度通常更省</td>
+</tr>
+<tr>
+<td>多框架、动态测量、自定义布局</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://tanstack.com/virtual/latest/docs/api/virtualizer">TanStack Virtual</a></td>
+<td>提供估算、稳定键、测量引用和定位样式</td>
+</tr>
+<tr>
+<td>复杂列与数据网格</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://www.ag-grid.com/javascript-data-grid/dom-virtualisation/">AG Grid 虚拟化</a></td>
+<td>验证冻结列、编辑、导出与模块范围</td>
+</tr>
+<tr>
+<td>已有原生滚动容器且高度固定</td>
+<td>自写 04.1</td>
+<td>自测焦点、行缓冲、快速跳转和无障碍</td>
+</tr>
+</tbody></table></div>
+<p>树状数组是这里给出的可选实现。上述库公开的 API 不承诺使用它。若经常在中间插入行，数组下标整体移动会抵消点更新的好处，考虑按页分块并维护每块长度与总高。</p>
+<h3 id="s-04-3"><small>04.3</small>案例 · 中文搜索、过滤与模糊匹配</h3>
+<p>产品说“模糊搜索”时，先收集十几条真实查询与期望顺序。输入“沪”找“上海”依赖别名字典，输入“shanghai”找“上海”需要拼音字段，输入“上诲”找“上海”可用近似匹配，输入“长三角城市”则可能需要标签或语义检索。用一个阈值同时处理这四类会制造误报。</p>
+<p><strong>查询链。</strong> 对原文保留显示值，单独构造规范化字段。对全角半角可选 NFKC，但兼容归一化可能合并业务上不同的编号。结合中文输入法事件，组合输入阶段预览本地状态，提交后再发请求，按值去重。<a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter">Intl.Segmenter</a> 可按词或字素分段，目标环境缺少支持时备用词典或由服务端统一切词。索引和查询必须使用同一版规则。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>const segmenter = new Intl.Segmenter(&#39;zh&#39;, { granularity: &#39;word&#39; })
+function terms(s: string) {
+  const text = s.normalize(&#39;NFKC&#39;).toLowerCase()
+  return [...new Set([...segmenter.segment(text)]
+    .filter(t =&gt; t.isWordLike).map(t =&gt; t.segment))]
+}
+function invert(names: string[]) {
+  const index = new Map&lt;string, number[]&gt;()
+  names.forEach((name, id) =&gt; {
+    for (const word of terms(name)) {
+      if (!index.has(word)) index.set(word, [])
+      index.get(word)!.push(id)
+    }
+  })
+  return index
+}
+</code></pre></div>
+<p><strong>倒排索引（inverted index）。</strong> 例中下标充当快照 ID，动态系统应换成稳定 ID。“广州”命中 <code>[1,3,7,9]</code>，“退款”命中 <code>[3,6,7]</code>。两个指针比较当前 ID，相等则输出并双进，小的一方前进，得 <code>[3,7]</code>。每个指针只前进，时间 O(a+b)，除结果外 O(1) 空间。先处理稀有词能更早缩小中间结果。索引包含 D 个词和 P 对词与文档关系，空间约 O(D+P)，另计词文本，建库还要加分词成本。按词相交不能直接找任意子串，必要时建双字切片索引再回原文验证。</p>
+<p><strong>编辑距离（Levenshtein distance）。</strong> 定义 d(i,j) 为前 i 个字符变成前 j 个字符的最小操作次数。空串边界为 i 或 j。末步只能是删除、插入、替换或保留，分别由上、左、左上三格转移。只需上一行，压缩为一行时必须先保存旧左上角。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>export function editDistance(x: string, y: string) {
+  const a = Array.from(x), b = Array.from(y)
+  const d = Array.from({ length: b.length + 1 }, (_, j) =&gt; j)
+  for (let i = 1; i &lt;= a.length; i++) {
+    let diag = d[0]
+    d[0] = i
+    for (let j = 1; j &lt;= b.length; j++) {
+      const old = d[j]
+      const cost = Number(a[i - 1] !== b[j - 1])
+      d[j] = Math.min(old + 1, d[j - 1] + 1, diag + cost)
+      diag = old
+    }
+  }
+  return d[b.length]
+}
+</code></pre></div>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>前缀距离</th>
+<th>空</th>
+<th>上</th>
+<th>上海</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>空</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>上</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>上诲</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody></table></div>
+<p>时间 O(mn)，DP 工作行 O(n)，本例转换码点数组还用了 O(m+n) 空间。组合表情可能包含多个码点。对用户眼中的字符计数，按字素分段。若允许距离最多 t，先用绝对长度差剪枝，再只算 <code>|i-j| ≤ t</code> 的带状区域，边界外填无穷大，约 O(m(2t+1)) 个状态。把此算法用于少量候选重排。精确词交集会把错别字候选直接滤掉，需并行召回字片、前缀或别名结果。</p>
+<p><strong>选库时最容易读错的地方。</strong> <a target="_blank" rel="noopener noreferrer" href="https://github.com/krisk/Fuse/releases/tag/v7.5.0">Fuse.js 7.5.0 的发布记录</a>对应 Bitap 路线。<a target="_blank" rel="noopener noreferrer" href="https://www.fusejs.io/fuzzy-search.html">新版匹配说明</a>写明 7.6 之前使用 Bitap，新文档用 Myers 作默认并保留 Bitap 选项。<a target="_blank" rel="noopener noreferrer" href="https://github.com/krisk/Fuse/releases">发布页</a>可见 7.6 的预发布记录。不要把新版参数直接复制给旧包。这些位并行算法用一个机器字并行表示多个匹配状态，库评分还会受位置、字段权重等影响。上面的整串编辑距离不能代替它的分数。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/nextapps-de/flexsearch">FlexSearch</a> 更适合反复查词并能承担预建索引的页面，可按字段建库并评估 Worker 或持久化。对大规模、多租户、相关性需要统一调优的检索，把权限过滤和主要索引放在服务端。用标注查询同时报告首条命中率、Recall@10、零结果率、建库时间、常驻内存、按键至正确结果的 p95。单独跟踪短词和生僻字，避免平均值掩盖退化。</p>
+<h3 id="s-04-4"><small>04.4</small>案例 · 复杂树形目录</h3>
+<p>组织树展开时要保留焦点，勾选部门时要统计选中叶子数，拖动部门时不能挂进自己的后代。三个问题分别需要可见行列表、子树区间和祖先判断。不要每次展开都深拷贝整棵树。</p>
+<p><strong>按 ID 存储，派生可见行。</strong> 输入是一片有序森林，导入时先检测重复 ID、孤儿、多父和环。根列表遍历不到一个独立的环，校验时应遍历全部节点。下例要求已通过校验，用逆序压栈保持文档顺序。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>export function visibleTree(roots: string[],
+    children: Map&lt;string, string[]&gt;, open: Set&lt;string&gt;) {
+  const stack = roots.map(id =&gt; ({ id, depth: 0 })).reverse()
+  const rows: { id: string, depth: number }[] = []
+  while (stack.length) {
+    const row = stack.pop()!
+    rows.push(row)
+    if (!open.has(row.id)) continue
+    const list = children.get(row.id) ?? []
+    for (let i = list.length - 1; i &gt;= 0; i--)
+      stack.push({ id: list[i], depth: row.depth + 1 })
+  }
+  return rows
+}
+</code></pre></div>
+<p>输出 v 个可见节点，时间 O(v)，最坏栈和输出均为 O(v)。展开根的十万个直接子项仍需线性展开。再接虚拟列表可减少 DOM，但不会减少扁平化。若这一步已经超预算，按节点缓存可见子树大小，寻找第 k 行时跳过整棵折叠或已计数的子树。兄弟极多时对兄弟大小做前缀索引。</p>
+<p><strong>用 DFS 序把子树变成区间。</strong> 按先序进入时给节点分配 <code>tin</code> 并让计数加一，离开时把当前计数记为 <code>tout</code>。若 A 有 B、C 两子，B 有 D、E 两子，先序为 A B D E C。B 占 <code>[1,4)</code>，D 的进入序号 2 落在其中。把 B 拖到 D 下必须拒绝。预处理 O(n)，祖先判断 O(1)，树结构变更会使旧序号失效。</p>
+<p>只给叶子编号，B 对应 D、E 两个叶子。区间和为 0 表示未选，为 2 表示全选，为 1 表示半选。单叶切换适用树状数组，多次整段设为选中或清空适用<a target="_blank" rel="noopener noreferrer" href="https://cp-algorithms.com/data_structures/segment_tree.html">带延迟标记的线段树</a>（segment tree），完整覆盖时保存区间赋值并推迟对子区间的更新，区间赋值和求和均为 O(log n)，空间 O(n)。子树尚未加载完时，“全选此条件下所有结果”可用选择规则加排除 ID，由服务端对相同快照解释。</p>
+<p><strong>上线检查。</strong> 折叠时若焦点在后代，先移回父节点。搜索命中后补齐祖先路径，再滚到目标，防止仅在已挂载节点里搜索。用 <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/ARIA/apg/patterns/treeview/">WAI-ARIA Tree View</a>核对方向键、展开态、焦点与多选语义。验证空树、同名兄弟、万层链、未加载分支、移动后撤销、折叠中的异步响应。</p>
+</section>
+<section><h2 id="ch-05"><span>05</span>几何、动画与可视化</h2>
+<p>在一块可编辑的监控大屏上，拖动图表、缩放流程图、刷新曲线是三种不同的计算。拖动要找出邻居，缩放要找出可见对象，刷新要决定哪些信息允许丢弃。三者共用的原则是先定义正确性，再缩小每次参与计算的数据范围。下文的尺寸、速度和数据均为可复算的设计示例。</p>
+<h3 id="s-05-1"><small>05.1</small>布局与排版，何时需要自己求解</h3>
+<h4>网格占位与瀑布流</h4>
+<p>已知列宽且卡片需要对齐时，优先用 <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/TR/css-grid-1/#auto-placement-algo">CSS Grid 自动放置</a>。设网格有 4 列，卡片按顺序分别跨 3、2、1 列。按行稀疏放置会留下首行末尾的空位，第三张卡排在第二张之后。<code>grid-auto-flow: row dense</code> 会回填空位。视觉顺序于是变成第一、第三、第二张。若键盘焦点依次走过第一、第二、第三张，用户会看到焦点来回跳。流程表单应保持阅读顺序，图库才适合优先考虑填满空隙。</p>
+<p>等宽、单列跨度的瀑布流可以贪心地选择当前最低列。维护由“列底高度、列号”排序的最小堆，取堆顶放置图片，再将图片高度及间距累加回该列。3 列依次放入高度 4、7、3、5 的图片，不计间距，列高从 [4, 7, 3] 变成 [4, 7, 8]。堆化后放置 n 张图需要 O(c + n log c) 时间和 O(c) 辅助空间，c 为列数且至少为 2。列数固定为两三列时，扫描数组通常更简单。该贪心法保证每次取当前最低列，无法保证最终最高列最矮。跨列卡片还得比较连续若干列的最高点。</p>
+<p>图片加载前用宽高比留位。对异步变高的卡片，保持列归属并移动同列后继，能让用户继续找到原位置。若重排后续所有图片，可能减少留白，同时会让其他列的图片跳动。</p>
+<h4>从换行规则到动态规划</h4>
+<p>浏览器中的短标题可先试 <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/TR/css-text-4/#text-wrap-style">CSS 文本均衡换行</a>。海报导出器若要求固定版式，应先按 <a target="_blank" rel="noopener noreferrer" href="https://www.unicode.org/reports/tr14/">Unicode UAX #14</a> 标记合法断点，再用最终字体与 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/measureText">Canvas measureText</a> 测量候选行。断点是否合法与排成几行是两个问题，逐个 UTF-16 码元切割还可能损坏表情序列。</p>
+<p>要求所有行尽量等长时，设行宽上限为 W，<code>w(i,j)</code> 为断点 i 到 j 的实际宽度，末行同样计分。令 <code>dp[0] = 0</code>，对每个 j 枚举宽度合格的前驱 i，取 <code>dp[i] + (W - w(i,j))²</code> 的最小值，并记录前驱以回溯。若某段不可拆且超过 W，应单独启动溢出策略。</p>
+<p>例如 W 为 10，四个不可拆块宽度为 6、2、2、6，忽略空隙。逐行塞满得到 10 和 6，代价 16。动态规划会选 8 和 8，代价降到 8。m 个断点在宽度可常数时间查询时需要 O(m²) 时间、O(m) 状态空间。若缓存所有区间宽度，还要 O(m²) 空间。字体连字和字偶距会破坏单字宽度的可加性，真实测量成本要另算。</p>
+<h3 id="s-05-2"><small>05.2</small>案例 · 低代码拖拽、吸附与碰撞检测</h3>
+<h4>先让同一位置有一致的含义</h4>
+<p>设编辑器只允许正比例缩放和平移。先从 <code>clientX</code> 扣除画布内容区左边界，得到局部屏幕坐标 s。若相机平移为 t、缩放为 z，世界坐标为 <code>(s - t) / z</code>。当 s = 260、t = 60、z = 2，指针指向世界坐标 100。允许的吸附距离为 6 个 CSS 像素时，世界容差为 3。设备像素比只影响栅格缓冲尺寸，重复乘入指针坐标会让高分屏上的拖拽错位。旋转、倾斜和嵌套缩放应对完整变换矩阵求逆。</p>
+<p>按下时用 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/Element/setPointerCapture">setPointerCapture</a> 保持指针跟踪，记住按下点到卡片原点的偏移。移动时保留最新位置，每帧最多计算一次预览。松开时用最后一个事件的位置重算并提交，取消或意外丢失捕获时清除预览。键盘移动与指针移动共用一套边界和碰撞规则。</p>
+<h4>如何让吸附不抖动</h4>
+<p>把候选参考线的坐标转换成卡片原点的候选值。例如宽为 40 的卡片与 x = 120 的竖线按中心对齐，原点候选值为 100。使用迟滞（hysteresis）设置两个门槛，进入时要求相距不超过 6 个 CSS 像素，解除时放宽到 10 个。下例仅算单轴，前一条吸附线必须仍然有效。始终用未经吸附的输入计算距离，否则拖动可能无法解除吸附。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>function snapAxis(raw: number, guides: readonly number[],
+                  zoom: number, held?: number) {
+  if (!(zoom &gt; 0)) throw new RangeError(&quot;zoom&quot;)
+  if (held !== undefined &amp;&amp; guides.includes(held) &amp;&amp;
+      Math.abs(raw - held) * zoom &lt;= 10) return held
+  let best: number | undefined
+  let min = 6
+  for (const g of guides) {
+    const d = Math.abs(raw - g) * zoom
+    if (d &lt; min || (d === min &amp;&amp; (best === undefined || g &lt; best))) {
+      best = g
+      min = d
+    }
+  }
+  return best // undefined 表示直接使用 raw
+}
+</code></pre></div>
+<p>在 z = 2 时，卡片原点从 97 移到 104 再移到 106，面对唯一候选值 100，预览位置依次为 100、100、106。对 g 个候选，该扫描用时 O(g)，额外空间 O(1)。若要求跨整张画布对齐，按轴将参考线排序，二分查找两侧最近邻即可。若仅对附近卡片对齐，可在空间索引中查询向外扩展了解除容差的矩形。局部查询会漏掉相距很远但恰好共线的对象。</p>
+<h4>如何保证最后一次落点合法</h4>
+<p>对宽高为正的轴对齐包围盒（AABB），两个轴上的投影都严格相交才算重叠。允许贴边时用严格不等号。以下命名与 RBush 的矩形接口相同。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>type Bounds = {
+  minX: number, minY: number, maxX: number, maxY: number
+}
+function overlaps(a: Bounds, b: Bounds) {
+  return a.minX &lt; b.maxX &amp;&amp; b.minX &lt; a.maxX &amp;&amp;
+         a.minY &lt; b.maxY &amp;&amp; b.minY &lt; a.maxY
+}
+</code></pre></div>
+<p>拖动开始时从 <a target="_blank" rel="noopener noreferrer" href="https://github.com/mourner/rbush">RBush</a> 移除被拖对象，或按 ID 排除自身。对吸附后的矩形重新查候选并检查重叠。若横纵两轴同时吸附会违规，可以依次尝试单轴吸附和原始位置，仍有冲突就保留上一个合法位置。提交或回滚时把最终矩形放回索引。直接修改树内对象的位置可能导致父包围盒过期，应先移除旧对象。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Games/Techniques/2D_collision_detection">二维碰撞检测</a>常分粗筛与精判两步。旋转矩形的外包盒相交仍可能是误报。对凸多边形用分离轴定理（SAT），逐一将双方顶点投到两组边的法向量上，只要一根轴能把两者分开，就可提前结束。两个多边形共 m 个顶点，朴素实现每个轴扫描全部顶点，最坏 O(m²)，边遍历边投影只需 O(1) 辅助空间。凹形应先分解再检查。若业务还禁止快速拖动穿越障碍物，需检查整段运动轨迹，单看终点不足以发现穿越。</p>
+<p><strong>验收办法。</strong> 分别回放缓慢贴边、快速跨越、缩放途中拖动和取消操作，并以全量扫描为对照，确保索引没有漏报。记录每帧候选数和精判时间的 P95。大量矩形彼此重叠时，R 树查询可能退化到 O(n)，此时要限制参与检查的图层或区域。</p>
+<h3 id="s-05-3"><small>05.3</small>案例 · 无限画布与大型流程图</h3>
+<h4>一个相机，两套索引</h4>
+<p>把节点存成世界坐标中的矩形，边存成折线或曲线。平移时只变换相机，已有索引可以复用。按 <a target="_blank" rel="noopener noreferrer" href="https://d3js.org/d3-zoom#transform_invert">D3 Zoom 的逆变换</a> 将视口四周扩展后投回世界空间，分别查询节点和边。下例复用前文的 <code>Bounds</code> 类型，假设宽、高、缩放均为正值，扩展量采用 CSS 像素。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>function visibleBox(w: number, h: number, z: number,
+                    tx: number, ty: number, pad = 64): Bounds {
+  return {
+    minX: (0 - pad - tx) / z, minY: (0 - pad - ty) / z,
+    maxX: (w + pad - tx) / z, maxY: (h + pad - ty) / z
+  }
+}
+</code></pre></div>
+<p>宽 800、平移量 -200、缩放 2 的视口在不扩展时覆盖世界区间 [100, 500]。一条从 x = 50 水平连到 550 且纵坐标可见的边，两端节点都可能在屏幕外。若只从可见节点收集关联边，画布会漏线。给折线段单独建索引，按边 ID 去重。贝塞尔曲线可用含控制点的包围盒粗筛，再细分曲线做精判，别忘了笔画与箭头的宽度。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>工作负载</th>
+<th>首选办法</th>
+<th>代价或边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>少量卡片、频繁拖动</td>
+<td>先全扫，基线容易核对</td>
+<td>每帧 O(n)，关注实际耗时</td>
+</tr>
+<tr>
+<td>动态矩形</td>
+<td>RBush，父包围盒排除整棵子树</td>
+<td>边界重叠越多，剪枝越弱</td>
+</tr>
+<tr>
+<td>静态底图与少量编辑</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/mourner/flatbush">Flatbush</a> 存底图，小索引存修改</td>
+<td>需用修改集屏蔽旧版本，定期合并重建</td>
+</tr>
+<tr>
+<td>带表单的流程节点</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://reactflow.dev/learn/advanced-use/performance">React Flow</a> 管编辑，缓存节点组件</td>
+<td>避免每个节点都订阅整张图</td>
+</tr>
+<tr>
+<td>同材质同几何的 3D 标记</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://threejs.org/docs/pages/InstancedMesh.html">Three.js InstancedMesh</a> 合并绘制调用</td>
+<td>仍有像素填充和实例更新成本</td>
+</tr>
+</tbody></table></div>
+<p>屏幕缩到足以看到全图时，视口裁剪几乎不再有效。此时按细节层次（LOD）切换表示，先隐藏端口和标签，再按业务分组绘制摘要。相邻层级用不同的进入、退出阈值，减少边界闪烁。节点的选中态与编辑草稿保存在模型层，即使视觉组件卸载也能恢复。</p>
+<h4>布局算法决定读者先看到什么</h4>
+<ul>
+<li><strong>树状目录。</strong> 每个非根节点只有一个父节点时，可用 <a target="_blank" rel="noopener noreferrer" href="https://d3js.org/d3-hierarchy/tree">D3 Tree</a>。先自底向上分开相邻子树轮廓，令父节点居中，再向下累加偏移。Buchheim 改进版在单位成本间隔函数下为 O(V) 时间和 O(V) 空间。共享子节点若被复制成两份，读者会误以为存在两个实体。</li>
+<li><strong>有向流程。</strong> 要突出先后关系时，采用分层布局（layered layout）。先处理回边，再分层、调整层内顺序、分配坐标，最后布线。对 A→B、A→C、B→D、C→D，最长前驱路径给出 A、{B,C}、D 三层。若增加 D→B，画图可以把它标成反馈边，执行引擎仍需独立判断环是否合法。<a target="_blank" rel="noopener noreferrer" href="https://eclipse.dev/elk/reference/algorithms/org-eclipse-elk-layered.html">ELK Layered</a> 支持端口约束与正交布线。DAG 分层可在 O(V+E) 完成，交叉优化和布线另计。</li>
+<li><strong>关系探索。</strong> 若关心聚类而非阅读顺序，可用 <a target="_blank" rel="noopener noreferrer" href="https://d3js.org/d3-force/many-body">D3 Force 的 Barnes-Hut 近似</a>。把点放入四叉树，远处宽度与距离之比低于阈值的子树可合并估算。阈值调大通常更快，局部结构也可能改变。分布良好时，T 轮包含多体力和逐边弹力的计算约需 O(T(V log V + E)) 时间、O(V+E) 空间。高度聚集或要求精确计算时，多体力可能接近逐对计算。</li>
+</ul>
+<p><strong>验收办法。</strong> 把静态布局放到 <a target="_blank" rel="noopener noreferrer" href="https://github.com/kieler/elkjs">elkjs Worker</a> 或 <a target="_blank" rel="noopener noreferrer" href="https://d3js.org/d3-force/simulation#simulation_tick">D3 离线迭代</a> 中。请求带图版本号，迟到的结果不得覆盖新拖动。用深链、宽星形、跨组长边和带环图分别测首次布局时间、每帧绘制节点数、交叉数、重排前后未修改节点的位移。若布局质量好却每次编辑都引发全图跳动，优先保留已有位置并局部重排。</p>
+<h3 id="s-05-4"><small>05.4</small>图像处理，怎样把二维卷积拆成两遍</h3>
+<p>照片预览只要呈现模糊外观时，可以先用 CSS 滤镜。若导出也要严格复现像素，需明确卷积核、边缘规则、颜色空间和透明度处理。对 W×H 的单通道图像，k×k 卷积直接计算需要 O(WHk²)。当核能写成列向量与行向量的外积，可先横向、再纵向做一维卷积，降至 O(WHk)。任意卷积核不一定可分离。参见 <a target="_blank" rel="noopener noreferrer" href="https://docs.opencv.org/4.x/d4/d86/group__imgproc__filter.html">OpenCV 的 sepFilter2D</a>。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>// 一维对称核 [1, 2, 1] / 4，在边缘复制最近样本
+function blurLine(row: Float32Array) {
+  return row.map((v, i) =&gt;
+    ((row[i - 1] ?? v) + 2 * v + (row[i + 1] ?? v)) / 4)
+}
+</code></pre></div>
+<p>[0, 1, 0] 经过一次处理得到 [0.25, 0.5, 0.25]。先处理每行，再处理每列即可得到 3×3 平滑核。两遍之间若就地覆盖仍要使用的像素，会产生扫描方向偏差。整幅中间图用 O(WH) 空间，维护 k 行滚动缓冲可降到 O(Wk)。卷积透明图片时，先将颜色转成线性值并预乘透明度，同时滤波颜色与透明度，最后在透明度非零处相除，避免透明边缘混入隐藏颜色。</p>
+<p>3840×2160 的 RGBA8 缓冲区一份约 31.6 MiB，转为四通道 Float32 后约 126.6 MiB，尚未计入中间结果。先缩小预览图再处理，或按块处理并向外多取半个核宽的邻域。需要响应交互时，可试 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas">OffscreenCanvas</a> 与 Worker，分别计时解码、传输、滤波和回传。处理外域图片要先核对 CORS，否则 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/getImageData">getImageData</a> 可能抛出 SecurityError。</p>
+<h3 id="s-05-5"><small>05.5</small>动画与物理，何时看时间，何时保留速度</h3>
+<p>固定时长的过渡用插值（interpolation）。以 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame">requestAnimationFrame 的时间戳</a> 计算已过时长占比 u，截断到 [0,1] 后取 <code>x = a + (b - a) × ease(u)</code>。令 <code>ease(u) = u²(3 - 2u)</code>，两端速度为零。0 到 200 的 400 毫秒过渡，在 100 毫秒时得到 31.25。若每帧加固定距离，高刷新率屏幕会更早到达终点。</p>
+<p>拖动释放后要沿原速度回弹，可保存位置和速度，使用弹簧阻尼模型。弹力与位移成正比，阻力与速度成正比。质量为 1、刚度为 144、阻尼为 24 时，连续模型处于临界阻尼。下面用半隐式欧拉法（semi-implicit Euler）先更新速度，再更新位置。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>function springStep(x: number, v: number, goal: number) {
+  const dt = 1 / 120 // 秒
+  const a = 144 * (goal - x) - 24 * v
+  const nextV = v + a * dt
+  return { x: x + nextV * dt, v: nextV }
+}
+</code></pre></div>
+<p>每个物体每步 O(1) 时间和空间。把实际帧间隔累加到时间池，每攒够 1/120 秒就走一步，保留余数。切回后台挂起过的页面时，装饰动画可以重置时间池或限制追赶步数，代价是舍弃部分模拟时间。需要与真实时钟一致的倒计时则应按截止时刻重算。刚度变大时要重新检查步长稳定性。测试时比较相同总时长下不同刷新率的终点，并同时按位置误差和速度阈值决定停止。参见 <a target="_blank" rel="noopener noreferrer" href="https://gafferongames.com/post/fix_your_timestep/">固定时间步推导</a>。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>建议</th>
+<th>取舍</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单元素显隐与可控关键帧</td>
+<td>CSS 或 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Animations_API">Web Animations API</a></td>
+<td>适合声明时序，复杂冲突需自行编排</td>
+</tr>
+<tr>
+<td>多段动画并行、交错、倒放</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://gsap.com/docs/v3/GSAP/Timeline/">GSAP Timeline</a></td>
+<td>标签便于定位，组件退出时需清理时间线</td>
+</tr>
+<tr>
+<td>跟手拖动与回弹</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://motion.dev/docs/animate">Motion 物理弹簧</a></td>
+<td>需要继承速度时避免混用按时长配置</td>
+</tr>
+<tr>
+<td>定制碰撞与物理约束</td>
+<td>固定时间步与独立绘制</td>
+<td>需处理数值稳定、暂停和追赶</td>
+</tr>
+</tbody></table></div>
+<p>遵循 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion">prefers-reduced-motion</a>，为大范围平移与缩放提供直接到达终态的路径。动画被取消时也应完成焦点转移与状态提交。</p>
+<h3 id="s-05-6"><small>05.6</small>案例 · 监控大屏如何保住尖峰</h3>
+<h4>从业务问题反推采样策略</h4>
+<p>假设一条延迟曲线含 86400 个秒级样本，绘图区宽 1440 个 CSS 像素。按时间等距分桶时，每列恰好对应一分钟。若其中一分钟有 59 个 10 毫秒和 1 个 610 毫秒的值，均值仅为 20 毫秒。运维人员需要发现超过 500 毫秒的异常，显示均值就会掩盖故障。<strong>告警在原始流上计算，绘图按可见窗口独立采样。</strong></p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>要回答的问题</th>
+<th>可选方法</th>
+<th>丢失的信息</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>这个时段总共多少次请求</td>
+<td>桶内事件计数求和</td>
+<td>桶内到达次序</td>
+</tr>
+<tr>
+<td>是否出现过尖峰或低谷</td>
+<td>每桶取最小与最大值，按原顺序输出</td>
+<td>持续时间和其他局部波动</td>
+</tr>
+<tr>
+<td>缩略图能否保留曲线的大致走势</td>
+<td>LTTB，按三角形面积选择代表点</td>
+<td>某些极值和频率特征</td>
+</tr>
+<tr>
+<td>整小时的 P99 是多少</td>
+<td>重算原始样本或合并可合并的分布摘要</td>
+<td>仅有各分钟 P99 无法推出整小时 P99</td>
+</tr>
+</tbody></table></div>
+<p>最大三角形三桶采样（Largest Triangle Three Buckets，LTTB）保留首尾点。用上一桶已选点 A、当前桶候选点 B 和下一桶均值点 C 组成三角形，选择使 <code>abs((Bx-Ax)(Cy-Ay) - (By-Ay)(Cx-Ax))</code> 最大的 B。该值是面积的两倍。每桶只需顺序扫描常数遍，n 个样本、b 个桶用时 O(n+b)，含结果空间 O(b)。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/apache/echarts/blob/6.1.0/src/processor/dataSample.ts">ECharts 6.1.0 的采样入口</a> 根据轴长、像素比和数据量决定采样率，并区分 <code>lttb</code> 和 <code>minmax</code>。<a target="_blank" rel="noopener noreferrer" href="https://github.com/apache/echarts/blob/6.1.0/src/data/DataStore.ts">DataStore 的实现</a> 在三角形面积中使用样本索引构造横坐标。若采样间隔不规则，按条数分桶和按实际时间分桶会得到不同的图。需要时间语义时，先自行按时间聚合并关闭重复采样。</p>
+<h4>让保留下来的两个点保持先后顺序</h4>
+<p>下例输入为同一连续数据段中按时间升序排列的有限值。按时间区间 [start, end) 划分，列数为正整数。调用前要按缺失标记拆段，以免曲线跨越断流区间。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>type Sample = readonly [time: number, value: number]
+function envelope(data: readonly Sample[], start: number,
+                  end: number, cols: number): Sample[] {
+  if (end &lt;= start || !Number.isInteger(cols) || cols &lt; 1)
+    throw new RangeError(&quot;window&quot;)
+  const out: Sample[] = []
+  let col = -1, low = -1, high = -1
+  function flush() {
+    if (low &lt; 0) return
+    out.push(data[Math.min(low, high)]!)
+    if (low !== high) out.push(data[Math.max(low, high)]!)
+  }
+  for (const [i, [t, y]] of data.entries()) {
+    if (t &lt; start) continue
+    if (t &gt;= end) break
+    const x = Math.floor((t - start) * cols / (end - start))
+    const next = Math.min(cols - 1, x)
+    if (next !== col) {
+      flush()
+      col = next
+      low = high = i
+    } else {
+      if (y &lt; data[low]![1]) low = i
+      if (y &gt; data[high]![1]) high = i
+    }
+  }
+  flush()
+  return out
+}
+</code></pre></div>
+<p>假设同一桶内依次出现 10、610、5，输出应为 610、5。固定先输出最小值会凭空画出一段上升线。单段输入扫描时间最坏为 O(n)，除输出外用 O(1) 空间，最多输出 2 倍列数个点。若还需保持跨桶衔接，可同时保留首末点，按索引去重排序，每桶最多四点。</p>
+<p>分桶时先乘后除有实际意义。若窗口为 [0,100)，恰分 100 列，JavaScript 对 <code>29 / 100 * 100</code> 向下取整得到 28，会把边界样本错放到上一桶。示例先减起点，再乘列数，适用于乘积仍在安全整数范围内的整数时间。对长历史数据先二分窗口起止，再扫描窗口。频繁缩放时，可提前建立秒、分、小时等多层极值索引，边界不完整的桶必须回到更细粒度查询。</p>
+<h4>从数据到屏幕的验证</h4>
+<p>普通仪表盘可以用 <a target="_blank" rel="noopener noreferrer" href="https://echarts.apache.org/handbook/en/how-to/data/dynamic-data/">ECharts 的 setOption</a> 合并同一刷新周期的更新，保留稳定的系列标识。需要自定义刷选或跨图联动时，可用 <a target="_blank" rel="noopener noreferrer" href="https://d3js.org/d3-scale/linear">D3 线性比例尺</a> 将时间映射为像素，再通过 <code>invert</code> 还原指针指向的时间，对原始序列二分定位。这样提示框仍能显示未画出的样本。</p>
+<p>对照 <a target="_blank" rel="noopener noreferrer" href="https://echarts.apache.org/handbook/en/best-practices/canvas-vs-svg/">ECharts 渲染器指南</a>，在目标设备上用同一份输入比较 Canvas 和 SVG。固定窗口与像素比，依次打开采样、关闭更新动画、降低刷新频率，每次只改一个变量。记录原始点数、显示点数、从收到数据到画面更新的延迟、稳定运行后的内存和丢帧情况。回放单点尖峰、时间戳重复、空桶、跨日与断线重连。若告警正确但图上看不到尖峰，优先检查二次聚合、图层遮挡和纵轴范围。</p>
+<p>本章用于复核接口与实现的版本还包括 <a target="_blank" rel="noopener noreferrer" href="https://github.com/d3/d3/releases">D3 7.9.2</a>、<a target="_blank" rel="noopener noreferrer" href="https://github.com/kieler/elkjs/releases">elkjs 0.12.2</a>、<a target="_blank" rel="noopener noreferrer" href="https://github.com/mrdoob/three.js/releases">Three.js r188</a>、<a target="_blank" rel="noopener noreferrer" href="https://github.com/greensock/GSAP/tags">GSAP 3.15.0</a> 和 <a target="_blank" rel="noopener noreferrer" href="https://github.com/motiondivision/motion/tags">Motion 12.42.2</a>。升级前应以项目锁文件对应的源码和相同输入的回放结果为准。</p>
+</section>
+<section><h2 id="ch-06"><span>06</span>富文本协作与电子表格</h2>
+<p>文档编辑器和电子表格都要回答“局部变化会使哪些位置失效”。编辑器要把旧位置映射到新文档，表格要把一次输入传播到所有受影响的公式。把文档版本、数据依赖和当前视口独立建模，可以避免把一次小改动放大成整页刷新。</p>
+<h3 id="s-06-1"><small>06.1</small>案例 · 两人同时编辑同一段文字</h3>
+<p>一份文档只有“上海”。甲在“上”之前插入“到”，乙在“海”之后插入“站”。两端看到的本地文档分别为“到上海”和“上海站”。若将乙记录的原偏移 2 直接用于甲的新文档，就得到“到上站海”。正确结果是“到上海站”。要保留意图，需要记录偏移所属的版本，或使用能随文档变化解析的锚点。</p>
+<p><strong>先区分三个层次。</strong> 富文本以带约束的节点树保存段落、文本和标记，编辑事务产生可重放的步骤，视图把选择区映射回浏览器。输入法组合期间的临时 DOM 可能与最终文档不同。避免在每个键盘事件后整体替换内容，保持编辑器对组合输入和选择区的控制权。<a target="_blank" rel="noopener noreferrer" href="https://github.com/ProseMirror/prosemirror-model/blob/master/src/node.ts">ProseMirror 节点模型</a>与<a target="_blank" rel="noopener noreferrer" href="https://github.com/ProseMirror/prosemirror-transform/blob/master/src/map.ts">位置映射实现</a>是两个独立的阅读入口。下例的偏移针对平面文本，树中节点边界还有额外的位置语义。</p>
+<p><strong>路线 A　中心版本与步骤重映射（rebase）。</strong> 为每个已接收步骤分配版本。客户端保留已确认版本和本地未确认步骤。收到远端步骤，先识别本人的确认回执，撤销剩余未确认步骤，应用远端序列，再将本地步骤映射回来并尝试重放。完全被删除的目标可能无法重放。<a target="_blank" rel="noopener noreferrer" href="https://github.com/ProseMirror/prosemirror-collab/blob/master/src/collab.ts">prosemirror-collab 的 rebaseSteps 与 receiveTransaction</a>明确展示这个顺序。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>// 教学子集，仅映射一个纯文本位置经过一次插入
+export function afterInsert(pos: number, at: number,
+                            text: string, bias: -1 | 1) {
+  const move = pos &gt; at || (pos === at &amp;&amp; bias === 1)
+  return move ? pos + text.length : pos
+}
+</code></pre></div>
+<p>计算 <code>afterInsert(2, 0, &quot;到&quot;, 1)</code> 得 3。同一点插入时，偏向左侧还是右侧会决定批注边界是否扩大。所有客户端需遵循同一排序和映射规则。一次数值映射 O(1)，p 个位置逐一经过 s 张常数成本的映射表是 O(ps)。含多个替换区间的步骤、树变换和实际字符串写入另计。这个例子不能直接扩展成完整的操作转换（Operational Transformation，OT）算法。</p>
+<p><strong>路线 B　无冲突复制数据类型（CRDT）。</strong> 用稳定元素标识和因果信息表示增删，当各端收到相同更新集合时，按算法规定获得一致视图。Yjs 的二进制文档更新满足交换、结合和幂等性质。状态向量记录各客户端的进度，可以仅编码对端尚缺的内容。状态向量只记录各客户端下一预期时钟，<a target="_blank" rel="noopener noreferrer" href="https://github.com/yjs/yjs/blob/v13.6.33/src/utils/encoding.js#L485-L488">差量更新另行携带删除集合</a>。仅比较向量不足以判定文档完全一致。<a target="_blank" rel="noopener noreferrer" href="https://docs.yjs.dev/api/document-updates">Yjs 更新与状态向量</a></p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>import * as Y from &#39;yjs&#39;
+
+// 两端已共享同一个初始文档。实际网络由 provider 承担
+function exchange(a: Y.Doc, b: Y.Doc) {
+  const forA = Y.encodeStateAsUpdate(b, Y.encodeStateVector(a))
+  const forB = Y.encodeStateAsUpdate(a, Y.encodeStateVector(b))
+  Y.applyUpdate(a, forA, &#39;peer&#39;)
+  Y.applyUpdate(b, forB, &#39;peer&#39;)
+}
+</code></pre></div>
+<p>第一次由一个文档生成初始内容并分发给其他副本。两端各自插入相同的初始文本会产生两组独立元素。增加一次向量协商可节约重传，代价是网络往返和元数据。如果有 c 个写入来源、编码差量为 Δ 字节，向量条目数随 c 增长，传输还需加上 Δ 与协议开销。合并 CPU 与内存依赖历史结构、碎片和删除信息，不能用“只改了一个字”推断常数时间。合并二进制更新本身不会回收删除内容。</p>
+<h3 id="s-06-2"><small>06.2</small>收敛之后还要保留编辑意图</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>处理办法</th>
+<th>回归用例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>光标、评论漂移</td>
+<td>存相对位置并指定端点偏向，无法解析时标为失去锚点</td>
+<td>删除包含整条评论的段落后撤销</td>
+</tr>
+<tr>
+<td>撤销了同事的修改</td>
+<td>通过事务来源限定本地撤销范围，分开不同编辑意图</td>
+<td>甲打字、乙加粗、甲撤销</td>
+</tr>
+<tr>
+<td>在线名单留有旧人</td>
+<td>在线状态随连接更新，与持久文档分开</td>
+<td>休眠、断网、重复登录</td>
+</tr>
+<tr>
+<td>同一属性有多个并发值</td>
+<td>展示冲突候选或交给业务规则处理</td>
+<td>两端离线改同一标题再合并</td>
+</tr>
+<tr>
+<td>并发格式化边界不清</td>
+<td>指定标记在左右边界的扩展规则</td>
+<td>甲加粗，乙在选区末尾输入</td>
+</tr>
+</tbody></table></div>
+<p>Yjs 提供<a target="_blank" rel="noopener noreferrer" href="https://docs.yjs.dev/api/relative-positions">相对位置</a>、<a target="_blank" rel="noopener noreferrer" href="https://docs.yjs.dev/api/undo-manager">按来源跟踪的撤销管理器</a>和<a target="_blank" rel="noopener noreferrer" href="https://docs.yjs.dev/getting-started/adding-awareness">临时感知状态</a>。<a target="_blank" rel="noopener noreferrer" href="https://automerge.org/docs/reference/documents/conflicts/">Automerge 的并发属性规则</a>允许通过 <code>getConflicts</code> 取出其他候选。富文本边界可参照 <a target="_blank" rel="noopener noreferrer" href="https://www.inkandswitch.com/peritext/">Peritext 的交互样例和论文</a>。算法保证副本收敛，是否符合编辑者意图需要单独验收。</p>
+<p><strong>怎么选。</strong> 所有写入都通过中心服务、需要明确的线性步骤记录时，优先评估 ProseMirror 的协作模块。长期离线、跨设备或共享多种数据结构时，评估 Yjs 与 <a target="_blank" rel="noopener noreferrer" href="https://github.com/yjs/y-prosemirror">y-prosemirror 绑定</a>。偏向本地优先对象文档、希望显式读取属性冲突时，评估 Automerge。不要让两套独立的协作历史同时改写同一个编辑器。</p>
+<p><strong>验收协议。</strong> 从同一初始快照启动三端。录制并发插入、删除、格式化、撤销。对 Yjs 投递顺序打乱且重复的更新，再补齐缺包，比较规范化后的树、文本、格式与锚点。对中心协议则测试版本缺口、重连补拉和重复回执，不能把无序步骤直接当作有序日志。记录冷启动读快照时间、增量字节、离线重连时长、历史增长与本地输入延迟。文档访问控制和持久化回执需要应用层单独实现。</p>
+<h3 id="s-06-3"><small>06.3</small>案例 · 电子表格只重算受影响的公式</h3>
+<p>表格加载缓慢可能来自三个不同部分。网格视图过大要做行列虚拟化，公式求值慢要减少依赖遍历，频繁导入还要批量更新。可把网格、公式引擎、协作日志分开选型。</p>
+<p><strong>构造有向图。</strong> 本节规定边从被引用单元格指向使用它的公式。A1=3，B1=A1×2，C1=A1+1，D1=B1+C1，E1=D1×10。算出 B1=6、C1=4、D1=10、E1=100。把 A1 改为 5，期望 D1=16、E1=160。B1、C1 可以交换次序，D1 必须等两者都算完。</p>
+<blockquote>
+<p>A1 → B1 → D1 → E1</p>
+<p>A1 → C1 → D1。两条路径共享同一个 D1，批次内只执行它一次。</p>
+</blockquote>
+<p><strong>Kahn 拓扑排序。</strong> 从所有已改动节点按出边扩展，取可达集合。只统计集合内的入边，集合外前驱沿用已提交值。把入度为零的点放进队列，每取一个点便减少其后继的待完成数量。以下代码生成求值计划，调用方按顺序重算其中的公式，输入常量可直接跳过。邻接表应去重，增删公式后要同步移除旧引用。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>export function plan(changed: string[],
+                     next: ReadonlyMap&lt;string, readonly string[]&gt;) {
+  const dirty = new Set(changed)
+  // JS Set 迭代会继续访问本次遍历中新添加的元素
+  for (const a of dirty)
+    for (const b of next.get(a) ?? []) dirty.add(b)
+
+  const need = new Map&lt;string, number&gt;()
+  for (const a of dirty) need.set(a, 0)
+  for (const a of dirty)
+    for (const b of next.get(a) ?? []) need.set(b, need.get(b)! + 1)
+
+  const order = [...dirty].filter(a =&gt; need.get(a) === 0)
+  for (let i = 0; i &lt; order.length; i++) {
+    for (const b of next.get(order[i]) ?? []) {
+      const left = need.get(b)! - 1
+      need.set(b, left)
+      if (left === 0) order.push(b)
+    }
+  }
+  const blocked = [...dirty].filter(a =&gt; need.get(a)! &gt; 0)
+  return { order, blocked }
+}
+</code></pre></div>
+<p>若从 B1 开始重算，C1 已有效，则 D1 只等 B1。若再让 B1 引用 D1，会留下 B1、D1、E1。实际环仅含 B1 和 D1，E1 受环阻塞。对剩余子图运行 <a target="_blank" rel="noopener noreferrer" href="https://cp-algorithms.com/graph/strongly-connected-components.html">Tarjan 或 Kosaraju 强连通分量算法</a>，分量大小大于一或单点带自环，才是直接循环引用。下游错误按产品规则传播。</p>
+<div data-lab="graph" id="demo-graph"></div>
+
+<p>脏子图有 Vd 个节点、Ed 条出边时，三次扫描和队列处理共 O(Vd+Ed)，工作区 O(Vd)，另加实际公式计算和依赖图维护。若输入依赖外部时间、随机数或动态单元格地址，应把这些变化加入失效源，或显式标记易变公式。删除旧边前要保留需要失效的旧依赖信息。批量粘贴先统一修改依赖，再生成一次计划，完成后原子地更新可见快照。</p>
+<h3 id="s-06-4"><small>06.4</small>长区间与二维视口</h3>
+<p><strong>为什么连续求和会爆内存。</strong> 第 i 行计算前 i 行之和，直接展开 n 个前缀的引用需要 n(n+1)/2 条边。对于可组合的聚合，建立“上一个范围加新一行”的范围节点，可以把这一族前缀依赖压到线性级别。<a target="_blank" rel="noopener noreferrer" href="https://handsontable.com/docs/hyperformula/guide/dependency-graph.html">HyperFormula 4 的依赖图说明</a>给出了具体设计。平均值要复用总和与计数，直接求两个平均值的均值会给不同长度的范围错误权重。中位数需要另一种数据结构。</p>
+<p><strong>二维渲染。</strong> 对行、列分别求 04.1 或 04.2 的区间，可见 r 行、c 列的主体需要约 r×c 个单元格。冻结首行与前两列后，要同步角区、顶栏、左栏和主体的位置。跨区合并单元格的起点可能在窗口外，需额外查找覆盖窗口的合并范围。编辑器用稳定单元格坐标锚定，滚动到屏外时明确保留、提交或取消。导出和全局查找读取数据模型，不能遍历挂载的 DOM。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>可选起点</th>
+<th>集成前验证</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>排序、过滤和少量计算列</td>
+<td>普通数据表配纯函数</td>
+<td>空值、区域格式和分页排序规则</td>
+</tr>
+<tr>
+<td>大型可编辑网格</td>
+<td>AG Grid 或无头表格配虚拟化</td>
+<td>焦点、冻结、复制、列宽和滚动同步</td>
+</tr>
+<tr>
+<td>需要公式语言与依赖追踪</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/handsontable/hyperformula/releases">HyperFormula</a> 配独立网格</td>
+<td>函数覆盖、日期系统、错误传播、<a target="_blank" rel="noopener noreferrer" href="https://handsontable.com/docs/hyperformula/guide/licensing.html">许可选项</a></td>
+</tr>
+<tr>
+<td>多人共同改表</td>
+<td>协作层同步输入和结构变更，固定求值规则</td>
+<td>插行引用重写、并发覆盖、公式版本及时间源</td>
+</tr>
+</tbody></table></div>
+<p><strong>验收。</strong> 生成含菱形依赖、独立孤岛、自环、外部有效前驱的表。对每次随机编辑，比较增量求值和全量求值，核对值、错误码和重算次数。再测试按行列插入、粘贴一万格后撤销和多人同时改同一单元格。不要把“画出了正确的首屏”当成整张表计算正确的证据。</p>
+</section>
+<section><h2 id="ch-07"><span>07</span>构建、并行计算与端侧 AI</h2>
+<p>当复杂度已经合适，下一步是决定何时下载代码，数据放在哪里，哪种执行环境最划算。最容易低估的成本来自启动、数据搬运、等待前一步完成，以及用户根本没有使用的功能。</p>
+<h3 id="s-07-1"><small>07.1</small>模块图、摇树优化与代码分割</h3>
+<p><strong>模块图（module graph）</strong> 的节点是模块，边是静态或动态依赖。构建器先解析源文件得到抽象语法树（AST），解析导入和重导出，建立绑定，从入口追踪可观察的使用，再生成分块。若有 V 个模块、E 条引用，单次可达性遍历是 O(V+E)，空间同阶。读取文件、解析总字符、插件变换、跨模块副作用分析、重复扫描与压缩都额外耗时。直接把这个式子当作整个构建耗时会误导优化。</p>
+<p><strong>Tree shaking。</strong> 设首页只导入 <code>formatMoney</code>，工具包还导出 <code>makeChart</code>，并在模块顶层导入样式。导出未被使用时，构建器有机会删除相关定义。但顶层样式、注册自定义元素、修改全局状态会改变可观察行为。错误地声明整个包无副作用，可能让生产包里的样式消失。<a target="_blank" rel="noopener noreferrer" href="https://webpack.js.org/guides/tree-shaking/">webpack 对 sideEffects 与 usedExports 的区分</a>说明了模块级跳过和导出级分析的差异。</p>
+<div class="codeblock"><div class="codebar"><span>JSON</span><button class="copy">复制代码</button></div><pre><code>{
+  &quot;sideEffects&quot;: [&quot;**/*.css&quot;, &quot;./src/register.ts&quot;]
+}
+</code></pre></div>
+<p>这是示意清单，路径须与包实际发布的文件匹配，列出所有存在副作用的入口。用只消费一个组件的最小项目做生产构建，检查未用组件是否剔除、使用中的样式和注册是否保留。无法验证的包应保留保守行为。</p>
+<p><strong>代码分割（code splitting）。</strong> 订单页启动需要视图和格式化模块，导出报表才需要电子表格库。把依赖放到操作触发点。不要在初始路由的其他入口再次静态导入同一大模块，否则首次下载量可能没有变化。<a target="_blank" rel="noopener noreferrer" href="https://webpack.js.org/guides/code-splitting/">动态导入示例</a>与 <a target="_blank" rel="noopener noreferrer" href="https://vite.dev/guide/features.html#build-optimizations">Vite 的加载优化</a>可用于检查最终路径。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>// 项目片段，exporter 是业务模块
+async function onExport(ids: readonly string[]) {
+  const { exportOrders } = await import(&#39;./exporter&#39;)
+  return exportOrders(ids)
+}
+</code></pre></div>
+<p>把入口资源记作 100 KB，导出依赖 600 KB，假设会话内只有十分之一的人导出且每次都冷启动。忽略分包开销与共享依赖，合包时每次传输 700 KB，拆包后期望传输 160 KB。导出的用户仍会遇到额外加载。可在明确意图时预热。比较首屏请求瀑布、点击导出的尾延迟、重访缓存复用与旧页面遇上新部署时的分块失败率。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>构建方案</th>
+<th>要看什么</th>
+<th>排查入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>webpack 5</td>
+<td>模块副作用、公共块复用、最小块和请求数限制</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/webpack/webpack/blob/main/lib/optimize/SplitChunksPlugin.js">SplitChunksPlugin</a></td>
+</tr>
+<tr>
+<td>Rollup</td>
+<td>入口、符号保留、输出格式与分块</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/rollup/rollup/blob/master/src/Graph.ts">Graph.ts</a> 和 <a target="_blank" rel="noopener noreferrer" href="https://rollupjs.org/configuration-options/#treeshake">treeshake 选项</a></td>
+</tr>
+<tr>
+<td>esbuild</td>
+<td>ESM 静态分析、外部依赖、构建元数据</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://esbuild.github.io/api/#metafile">API 与 metafile</a> 和 <a target="_blank" rel="noopener noreferrer" href="https://github.com/evanw/esbuild/blob/main/internal/linker/linker.go">linker</a></td>
+</tr>
+<tr>
+<td>Vite 8</td>
+<td>迁移后插件行为、转换产物、构建目标与动态加载</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://vite.dev/blog/announcing-vite8">Vite 8 发布说明</a> 和 <a target="_blank" rel="noopener noreferrer" href="https://vite.dev/guide/migration">迁移指南</a></td>
+</tr>
+</tbody></table></div>
+<p><strong>版本变化。</strong> 早期 Vite 教程常以 esbuild 负责依赖预构建和转换、Rollup 负责生产打包来解释架构。Vite 8 的默认工具链采用 Rolldown 与 Oxc。排查升级问题时，先对比插件钩子、CommonJS 互操作、CSS 与分块，保留同一业务提交的迁移前后产物。直接使用 Rollup 或 esbuild 的项目仍有独立的适用场景。</p>
+<p><strong><a target="_blank" rel="noopener noreferrer" href="https://vite.dev/guide/api-hmr">热更新（HMR）</a>与增量失效。</strong> 对被修改模块沿反向导入边传播，遇到可接受更新的边界停止，找不到边界时可能需要整页重载。用 visited 避免循环，单次可达扫描上界 O(V+E)。缓存键除了源码，还需考虑编译选项、环境、插件版本和外部依赖。修改翻译文件后仍显示旧文案，常见原因是插件没有声明读取的外部文件。</p>
+<h3 id="s-07-2"><small>07.2</small>Worker 能省下多少时间</h3>
+<p>设一项索引计算在主线程耗时 T。交给 Worker 后，用户等到完整结果的时间约为 <strong>排队 + 启动 + 输入传输 + 计算 + 输出传输 + 界面提交</strong>。即使总时间增加，只要减少了主线程中不可中断的长任务，输入体验仍可能改善。用两条时间线分别验收。</p>
+<p><strong>一次传数据，反复发查询。</strong> 大型只读索引可放在常驻 Worker，主线程只发送查询和版本，结果只返回前 k 个 ID。若每次复制 N 字节输入，传输和暂存可达到 O(N)。对可独占的 ArrayBuffer 使用转移列表，发送端失去访问权，其他共享这块缓冲的视图也会受影响。<a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Transferable_objects">MDN 可转移对象</a></p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>// 主线程。传入的是允许交出所有权的完整缓冲区
+function sendScores(worker: Worker, values: Float32Array&lt;ArrayBuffer&gt;,
+                    revision: number) {
+  const buf = values.buffer
+  if (values.byteOffset || values.byteLength !== buf.byteLength)
+    throw Error(&#39;需要独立缓冲区，可先对视图调用 slice()&#39;)
+  worker.postMessage({ revision, buf }, [buf])
+}
+</code></pre></div>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>// 独立的 Worker 模块，输入约定为有限数
+self.onmessage = ({ data }: MessageEvent&lt;{
+  revision: number, buf: ArrayBuffer
+}&gt;) =&gt; {
+  const xs = new Float32Array(data.buf)
+  let best = -1
+  for (let i = 0; i &lt; xs.length; i++)
+    if (best === -1 || xs[i] &gt; xs[best]) best = i
+  self.postMessage({ revision: data.revision, best })
+}
+</code></pre></div>
+<p>示例在 O(n) 时间、O(1) 附加空间内找首个最大值，空输入返回 -1。若工作只有一次简单比较，很可能直接循环更合算。接收方比较 revision 并丢弃旧结果。调用方还应处理错误、页面销毁和 Worker 重启。最低限度的失败恢复是能从源数据重建已转移的缓冲。</p>
+<p><strong>取消的三个层次。</strong> 丢弃旧版本能避免错误回写，合并还未开始的任务能减少排队。已经执行中的长循环无法在同一线程及时处理取消消息，可分片让出事件循环。对可丢弃的独占 Worker 可以 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/Worker/terminate">terminate</a>，但它没有机会做收尾。共享内存方案需要明确读写所有权、原子同步、容量和退出协议。浏览器使用 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer">SharedArrayBuffer</a> 还需满足安全上下文和跨源隔离等条件。</p>
+<p>若单线程工作中只有 80% 可并行，理想四路并行下时间比例至少为 0.2+0.8/4=0.4，理论加速上限为 2.5 倍，尚未计算线程启动和传输。多个并发 Worker 同时读取大数组还会竞争内存带宽。逐步增加并行度，观察设备发热、页面输入延迟与吞吐是否仍在改善。</p>
+<h3 id="s-07-3"><small>07.3</small>WebAssembly 与 WebGPU 的选择</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>路线</th>
+<th>有利条件</th>
+<th>主要代价</th>
+<th>退出条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>JS 与 TypedArray</td>
+<td>数据量可控，分支多、结构变化频繁</td>
+<td>主线程占用和对象分配</td>
+<td>长任务影响交互时先切片</td>
+</tr>
+<tr>
+<td>Worker</td>
+<td>CPU 任务可独立，输入可复用</td>
+<td>序列化、排队、取消</td>
+<td>传输主导时改数据边界</td>
+</tr>
+<tr>
+<td>WebAssembly（Wasm）</td>
+<td>已有成熟原生内核、连续数值缓冲</td>
+<td>下载、实例化、内存与 JS 边界</td>
+<td>频繁小调用时先批量化</td>
+</tr>
+<tr>
+<td>WebGPU</td>
+<td>大批量相同计算，后续步骤能留在 GPU</td>
+<td>管线创建、上传、同步、回读</td>
+<td>设备不可用或端到端更慢时降级</td>
+</tr>
+</tbody></table></div>
+<p>Wasm 是执行目标，可以放进 Worker。将每个像素单独跨边界传入会产生大量调用。将整块像素交给内核，一次返回小尺寸结果，才有机会摊薄固定开销。内存增长后要重新确认 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/WebAssembly/Reference/JavaScript_interface/Memory/buffer">WebAssembly.Memory.buffer</a> 与视图，按目标环境检测 <a target="_blank" rel="noopener noreferrer" href="https://webassembly.org/features/">SIMD、线程等特性</a>。</p>
+<p>WebGPU 常用计算过程为“建立设备 → 创建缓冲和管线 → 按工作组调度 → 消费结果”。例如做像素直方图时，每组先统计局部桶，再归并，能减少多个线程同时更新同一全局桶的竞争。设 N 个像素、G 组、B 个桶，分组处理加归并的工作量约 O(N+GB)，暂存 O(GB)。处理不足一组的尾部需边界检查。应分别测量冷启动与复用管线的热路径。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>// 浏览器片段，编译环境需提供 WebGPU 类型
+async function tryDevice() {
+  try {
+    if (!navigator.gpu) return null
+    const adapter = await navigator.gpu.requestAdapter()
+    return adapter ? await adapter.requestDevice() : null
+  } catch {
+    return null
+  }
+}
+</code></pre></div>
+<p>接口存在仍可能取不到适配器。还应监听设备丢失并销毁旧资源，保留 CPU 或 Wasm 路径。<a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API">WebGPU API</a>与 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/GPU/requestAdapter">requestAdapter 返回语义</a>给出了能力检测依据。</p>
+<h3 id="s-07-4"><small>07.4</small>本地语义搜索从精确基线开始</h3>
+<p>一个离线文档库有 1 万段文本，每段用 384 维 Float32 向量表示。单是坐标就需要 10000×384×4=15,360,000 字节，约 14.65 MiB，不含原文、模型、图索引和临时张量。若增长至 100 万段，坐标约占 1.43 GiB。是否下发整个索引，通常比选哪种向量距离更先决定可行性。</p>
+<p><strong>基线。</strong> 按同一个检索模型的约定分别编码文档和查询。<a target="_blank" rel="noopener noreferrer" href="https://www.sbert.net/examples/sentence_transformer/applications/semantic-search/README.html">非对称检索模型</a>可能要求不同前缀或编码入口。剔除零向量并做 L2 归一化，此时点积等于余弦相似度。<a target="_blank" rel="noopener noreferrer" href="https://github.com/facebookresearch/faiss/wiki/MetricType-and-distances">Faiss 的距离说明</a>给出内积与归一化的关系。下例用连续行存放单位向量，返回第一名，平分取先出现者，调用者保证输入有限且已经归一化。</p>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>export function nearest(rows: Float32Array, q: Float32Array) {
+  const d = q.length
+  if (!d || rows.length % d) throw RangeError(&#39;shape&#39;)
+  let id = -1, score = -Infinity
+  for (let i = 0; i &lt; rows.length; i += d) {
+    let s = 0
+    for (let j = 0; j &lt; d; j++) s += rows[i + j] * q[j]
+    if (s &gt; score) { id = i / d; score = s }
+  }
+  return id
+}
+</code></pre></div>
+<p>输入 <code>[1,0]</code>、<code>[0,1]</code> 两行，查询 <code>[0.6,0.8]</code>，第二行胜出。精确扫描 O(Nd)，Top 1 附加空间 O(1)。要取 k 条可维护带 ID 的小顶堆，总成本 O(Nd+N log(k+1))。精确结果既可服务小库，也能用来检验近似索引。</p>
+<p><strong>近似最近邻（ANN）。</strong> <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/1603.09320">HNSW 原始论文</a>将邻接图组织为多个层次，从稀疏高层寻找入口，到底层扩展候选。连接数量影响内存，构建候选范围影响建库成本，查询候选范围影响延迟和召回。图结构、数据分布和实现决定实际成本，不能承诺每次对数时间或必然命中第一名。用近似 Top k 与精确 Top k 的交集比例测算法召回，用人工判断测业务相关性。两种评测解决不同问题。</p>
+<p><strong>混合排序。</strong> 产品编号优先走精确字段，概念查询并行走词法与向量召回。分数尺度不同，可用倒数排名融合（RRF），对每份榜单中名次为 r 的文档累加 <code>1/(c+r)</code>，名次从 1 开始，未出现不加分。教学取 c=60，某条结果排第 2 和第 3，得 1/62+1/63，超过仅在一路排第一的 1/61。验证这是否会压低用户需要的精准编号命中。<a target="_blank" rel="noopener noreferrer" href="https://cormack.uwaterloo.ca/cormack/cormacksigir09-rrf.pdf">RRF 原论文</a></p>
+<h3 id="s-07-5"><small>07.5</small>推理上线前要测的四件事</h3>
+<ol>
+<li><strong>冷启动。</strong> 按模型、分词器、预处理版本和量化格式管理缓存。分开记录下载字节、编译、首次运行与复用会话后的耗时。模型未就绪时先提供词法检索。</li>
+<li><strong>算子与设备。</strong> <a target="_blank" rel="noopener noreferrer" href="https://onnxruntime.ai/docs/get-started/with-javascript/web.html">ONNX Runtime Web</a>适合已有 ONNX 模型和自定义输入输出。用真实模型核验算子、张量类型与回退路径。需要任务封装时可评估 <a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/docs/transformers.js/en/index">Transformers.js</a>，固定可用模型文件与库版本。</li>
+<li><strong>数据往返。</strong> GPU 推理若每层都把结果读回 CPU，搬运就可能主导耗时。能留在 GPU 的后续步骤考虑 I/O binding。图捕获有静态形状等限制，先看 <a target="_blank" rel="noopener noreferrer" href="https://onnxruntime.ai/docs/tutorials/web/ep-webgpu.html">WebGPU 执行提供器文档</a>与<a target="_blank" rel="noopener noreferrer" href="https://onnxruntime.ai/docs/tutorials/web/performance-diagnosis.html">性能诊断</a>。</li>
+<li><strong>质量与退化。</strong> <a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/docs/transformers.js/guides/dtypes">量化格式</a>会改变体积、算子兼容性和数值结果。用中文、生僻词、编号与长句单独回归。限制并发推理，解绑旧查询，模型失败时保留可解释的词法结果。语料涉及访问权限时，仅给客户端下发该用户可访问的内容与索引。</li>
+</ol>
+</section>
+<section><h2 id="ch-08"><span>08</span>成熟方案选型与版本核对</h2>
+<h3 id="s-08-1"><small>08.1</small>怎样看推荐度与维护状态</h3>
+<p><strong>优先</strong>表示左列需求成立时值得先试。<strong>按需</strong>表示需有表内列出的特定条件。<strong>验证</strong>表示要先做目标环境的原型。推荐度是本书的工程判断，不代表项目之间的质量排名。</p>
+<p>维护栏记录调研时可核对的正式发布、预发布、标签或源码样本。只看到标签时明确写标签，未用下载量、星数推断维护质量。每个库名都链接到对应证据。版本为复核锚点，不承诺是每个注册表此刻的最高版本。一个仓库可以发布多个版本号不同的包。采购或升级前另查所用版本的支持期、迁移成本、许可和未解决问题。</p>
+<h3 id="s-08-2"><small>08.2</small>框架、请求、搜索和大列表</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>场景与推荐</th>
+<th>方案与维护证据</th>
+<th>算法或机制带来的收益</th>
+<th>局限与取舍</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>React 复杂视图，优先</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/facebook/react/releases">React</a> 19.3.1 正式</td>
+<td>Fiber 工作单元与优先级让更新可调度</td>
+<td>长同步函数仍阻塞，内部字段会变</td>
+</tr>
+<tr>
+<td>Vue 增量视图，优先</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/vuejs/core/releases">Vue</a> 3.5.48 正式，3.6 有 RC</td>
+<td>依赖追踪与有键重排降低无效工作</td>
+<td>宽依赖、失稳的键会抵消收益</td>
+</tr>
+<tr>
+<td>多查询与写入，优先</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/TanStack/query/releases">TanStack Query</a> React 包 5.108.9</td>
+<td>键控缓存、共享请求和失效管理</td>
+<td>先设计键粒度与写后策略</td>
+</tr>
+<tr>
+<td>React 读多写少，优先</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/vercel/swr/releases">SWR</a> 2.5.1 正式，2.6 有 beta</td>
+<td>先显示已有值、后台更新</td>
+<td>严格新鲜度要额外约束</td>
+</tr>
+<tr>
+<td>输入事件，按需</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/lodash/lodash/releases">Lodash</a> 4.18.1 正式</td>
+<td>防抖、节流与尾沿处理</td>
+<td>无法单独解决响应乱序</td>
+</tr>
+<tr>
+<td>组合异步流，按需</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/ReactiveX/rxjs/releases">RxJS</a> 7.8.2 源码样本，另有 9 beta</td>
+<td>映射、切换、按窗口发出</td>
+<td>订阅、取消和缓冲有学习成本</td>
+</tr>
+<tr>
+<td>续传，优先</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/tus/tus-js-client/releases">tus-js-client</a> 4.3.1 样本，5 预发布</td>
+<td>协商服务端已接收偏移</td>
+<td>先确认服务端支持协议</td>
+</tr>
+<tr>
+<td>动态虚拟化，优先</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/TanStack/virtual/releases">TanStack Virtual</a> core 3.22.2，React 3.15.4</td>
+<td>区间计算、尺寸估计与测量</td>
+<td>无头方案需自行安排标记与定位</td>
+</tr>
+<tr>
+<td>React 常规长表，优先</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/bvaughn/react-window/releases">react-window</a> 2.5.7 正式</td>
+<td>复用可见区渲染模型</td>
+<td>版本 1 教程的组件 API 有差别</td>
+</tr>
+<tr>
+<td>前端容错搜索，按需</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/krisk/Fuse/releases">Fuse.js</a> 7.5 正式样本，7.6 有 beta</td>
+<td>位并行匹配与字段打分</td>
+<td>新旧版默认算法有差异</td>
+</tr>
+<tr>
+<td>本地词法索引，按需</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/nextapps-de/flexsearch/releases">FlexSearch</a> v0.8.2 正式样本</td>
+<td>预建索引、字段检索</td>
+<td>维护索引和中文切词需预算</td>
+</tr>
+</tbody></table></div>
+<h3 id="s-08-3"><small>08.3</small>图形、动画与可视化</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>场景与推荐</th>
+<th>方案与维护证据</th>
+<th>算法或机制带来的收益</th>
+<th>局限与取舍</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>定制图形，按需</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/d3/d3/releases">D3</a> 7.9.2 正式</td>
+<td>比例尺、布局、几何模块可组合</td>
+<td>坐标、交互和无障碍由团队组织</td>
+</tr>
+<tr>
+<td>标准业务图表，优先</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/apache/echarts/releases">ECharts</a> 6.1.0 正式</td>
+<td>成套图表、数据映射与增量更新</td>
+<td>仍需限制点密度和刷新频率</td>
+</tr>
+<tr>
+<td>三维场景，按需</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/mrdoob/three.js/releases">Three.js</a> r188 正式</td>
+<td>场景图、投影、裁剪与材质</td>
+<td>资源释放、批次和 GPU 成本</td>
+</tr>
+<tr>
+<td>复杂时间线，按需</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/greensock/GSAP/tags">GSAP</a> 3.15.0 标签</td>
+<td>时间轴编排和缓动插值</td>
+<td>控制同一属性的动画可能冲突</td>
+</tr>
+<tr>
+<td>声明式动效，按需</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/motiondivision/motion/tags">Motion</a> 12.42.2 标签</td>
+<td>弹簧、手势与布局过渡</td>
+<td>布局测量与动态列表需联测</td>
+</tr>
+<tr>
+<td>有向流程图，按需</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/kieler/elkjs/releases">elkjs</a> 0.12.2 样本</td>
+<td>分层、交叉削减和连线路由</td>
+<td>复杂布局较重，需保持视图稳定</td>
+</tr>
+</tbody></table></div>
+<h3 id="s-08-4"><small>08.4</small>编辑器、工具链与计算</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>场景与推荐</th>
+<th>方案与维护证据</th>
+<th>算法或机制带来的收益</th>
+<th>局限与取舍</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>共享文档，优先</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/yjs/yjs/releases">Yjs</a> 13.6.33 正式，14 有 RC</td>
+<td>CRDT 差量与相对位置</td>
+<td>连接、持久化和权限另行组织</td>
+</tr>
+<tr>
+<td>离线对象，按需</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/automerge/automerge/releases">Automerge</a> 3.6.0 正式</td>
+<td>版本化变更和可读取冲突</td>
+<td>同一属性的决策仍属业务层</td>
+</tr>
+<tr>
+<td>结构化富文本，按需</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/ProseMirror/prosemirror-view/blob/master/CHANGELOG.md">ProseMirror View</a> 1.41 系列变更记录</td>
+<td>节点、步骤和位置映射</td>
+<td>模块分开发布，需要编辑器集成经验</td>
+</tr>
+<tr>
+<td>表格公式，按需</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/handsontable/hyperformula/releases">HyperFormula</a> 4.0.0 正式</td>
+<td>依赖图和范围复用</td>
+<td>公式兼容度及许可需核对</td>
+</tr>
+<tr>
+<td>复杂存量构建，按需</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/webpack/webpack/releases">webpack</a> 5.114.2 正式</td>
+<td>优化模块图与分块复用</td>
+<td>规则、加载器和缓存可能相互影响</td>
+</tr>
+<tr>
+<td>常规应用，优先</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/vitejs/vite/releases">Vite</a> 8.4.5 正式</td>
+<td>开发期按需加载，生产打包与预加载</td>
+<td>核对 Rolldown 兼容性</td>
+</tr>
+<tr>
+<td>库和多种输出，按需</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/rollup/rollup/releases">Rollup</a> 5.2.1 正式</td>
+<td>ESM 静态分析、按需保留</td>
+<td>细致检查副作用和外部依赖</td>
+</tr>
+<tr>
+<td>独立编译或打包，按需</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/evanw/esbuild/releases">esbuild</a> 0.28.2 正式样本</td>
+<td>转换、链接和元数据分析</td>
+<td>另运行 TypeScript 类型检查</td>
+</tr>
+<tr>
+<td>浏览器模型推理，验证</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://onnxruntime.ai/docs/get-started/with-javascript/web.html">ONNX Runtime Web</a> 持续更新的使用指南</td>
+<td>多执行后端，按模型选 Wasm 或 GPU</td>
+<td>核对具体模型算子与浏览器支持</td>
+</tr>
+<tr>
+<td>预训练任务，验证</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/docs/transformers.js/en/index">Transformers.js</a> 分版本文档</td>
+<td>封装模型、分词与后处理</td>
+<td>模型体积及设备差异会主导体验</td>
+</tr>
+</tbody></table></div>
+<h3 id="s-08-5"><small>08.5</small>原生能力、自研和引入依赖的分界</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>过去常见做法</th>
+<th>先验证的改进</th>
+<th>保留旧方案的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用计时器反复量元素</td>
+<td>ResizeObserver 通知尺寸变化</td>
+<td>需测量观察器不覆盖的几何或兼容旧环境</td>
+</tr>
+<tr>
+<td>滚动逐个读位置</td>
+<td>IntersectionObserver 管理进入视口的粗粒度事件</td>
+<td>连续像素级定位仍用滚动坐标</td>
+</tr>
+<tr>
+<td>JS 每帧写多个样式</td>
+<td>CSS 过渡或 Web Animations 处理简单动效</td>
+<td>复杂时间线或交互物理需要显式状态</td>
+</tr>
+<tr>
+<td>手工按空格切词</td>
+<td>Intl.Segmenter 提供语言相关切分</td>
+<td>行业术语、跨设备完全一致的索引需要词典</td>
+</tr>
+<tr>
+<td>全局缓存所有数据</td>
+<td>按 HTTP 表示、服务端状态、局部交互拆分</td>
+<td>离线写入与冲突仍要专门协议</td>
+</tr>
+<tr>
+<td>直接把所有计算搬进 GPU</td>
+<td>建 CPU 基线，按设备和数据驻留位置分流</td>
+<td>小任务、低频任务或 GPU 不可用时保留 CPU</td>
+</tr>
+</tbody></table></div>
+<p>原生能力的判定入口包括 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver">ResizeObserver</a>、<a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API">Intersection Observer</a> 和 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Animations_API">Web Animations</a>。以产品目标环境的兼容性测试为准。</p>
+<p><strong>可以自己写</strong>的部分通常有狭窄的输入契约和便宜的对照实现，例如固定行高窗口、有限数值的二分、仅当前页面使用的去重表。<strong>倾向采用成熟库</strong>的部分通常需要跨环境长期维护，例如富文本协作、复杂表格公式、断点续传、完整图布局。即使引入库，也要自行决定业务冲突、缓存有效期、不可丢失的数据和降级路径。</p>
+<p><strong>技术演进的判断。</strong> 静态分析、索引和虚拟化已有稳定使用场景。动态测量、增量同步和按任务选择运行环境在不断改进。端侧模型与 GPU 推理应当按具体模型、设备和用户群验证。评估新工具时保留相同输入、相同正确性标准和可撤回的基线，避免将一次版本升级、渲染重写和数据模型调整合并成无法解释的实验。</p>
+</section>
+<section><h2 id="ch-09"><span>09</span>评测方法与学习路线</h2>
+<h3 id="s-09-1"><small>09.1</small>先验证正确性，再比较速度</h3>
+<p>以十万条订单页为例，固定业务事件脚本。清空筛选、输入“广州”、追加“退款”、展开首条详情、快速滚动到底、接收一批状态更新、返回顶部。为每步保存正确结果 ID、排序、焦点、滚动锚点和允许的旧数据时长。一个丢掉中间更新、提前显示旧结果的版本，很容易在计时上占便宜。</p>
+<ol>
+<li><strong>做基线。</strong> 用直接扫描、全量重算、朴素碰撞等较易验证的方法作为参考。随机测试固定种子并记录最小失败输入。对时序问题保留到达顺序和中断点。</li>
+<li><strong>固定环境。</strong> 记录浏览器、构建模式、依赖锁文件、设备、视口、数据分布、网络与缓存状态。把冷启动、热查询和连续更新分三次测。开发模式和生产模式分开记录。</li>
+<li><strong>分阶段计时。</strong> 用 <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/API/Performance_API/User_timing">User Timing</a> 标出索引、召回、提交阶段，再对照 <a target="_blank" rel="noopener noreferrer" href="https://developer.chrome.com/docs/devtools/performance/overview">Chrome Performance</a> 的脚本、样式、布局、绘制和长任务。异步查询用唯一标记，防止交错配错起止点。</li>
+<li><strong>保留分布。</strong> 轮换对照顺序，记录样本数、分位计算方法及失败率。中位数描述典型情况，p95 描述较慢的一端。把每次交互与每批平均值分开。只测几次时先看原始记录。</li>
+<li><strong>回到用户。</strong> 比较低端机、常用机和不同网络条件的结果。给关键路径设定可回退条件。将总耗时、阻塞时长、峰值内存、传输和错误率一起评估。</li>
+</ol>
+<div class="codeblock"><div class="codebar"><span>TypeScript</span><button class="copy">复制代码</button></div><pre><code>// 量同步阶段。不要把异步函数传进来
+function timed&lt;T&gt;(name: string, work: () =&gt; T) {
+  const start = performance.now()
+  const value = work()
+  const end = performance.now()
+  const entry = performance.measure(name, { start, end })
+  performance.clearMeasures(name) // 名称应由本调用独占
+  return { value, durationMs: entry.duration }
+}
+</code></pre></div>
+<p>渲染框架的状态设置函数返回，并不保证像素已经显示。<code>requestAnimationFrame</code> 回调也通常发生在绘制之前。使用实际交互轨迹和浏览器性能面板校验。页面体验用 <a target="_blank" rel="noopener noreferrer" href="https://web.dev/articles/vitals">Core Web Vitals</a> 口径，与业务的“输入到正确结果”同时记录。两者可能出现不同方向的变化。</p>
+<h3 id="s-09-2"><small>09.2</small>可直接采用的测试矩阵</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>业务</th>
+<th>最小反例或故障注入</th>
+<th>必须保持的结果</th>
+<th>重点指标</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>大列表</td>
+<td>末尾不满一屏，图片迟到</td>
+<td>末行可达，锚点不跳</td>
+<td>挂载行数、掉帧</td>
+</tr>
+<tr>
+<td>搜索</td>
+<td>拼音、同名、错字、组合输入</td>
+<td>精确编号可查，旧响应不覆盖</td>
+<td>Recall@10、有效结果延迟</td>
+</tr>
+<tr>
+<td>复杂树</td>
+<td>深链、孤儿、折叠中加载</td>
+<td>无环，焦点不悬空</td>
+<td>展开工作量和峰值栈</td>
+</tr>
+<tr>
+<td>分片上传</td>
+<td>落盘后响应丢失</td>
+<td>恢复偏移正确，成品相同</td>
+<td>重传字节、恢复时长</td>
+</tr>
+<tr>
+<td>请求共享</td>
+<td>同键两人订阅，其中一个离开</td>
+<td>其余订阅可完成</td>
+<td>实际请求数、队列深度</td>
+</tr>
+<tr>
+<td>拖拽</td>
+<td>缩放中切换吸附目标</td>
+<td>落点合法，边界稳定</td>
+<td>每帧候选对数</td>
+</tr>
+<tr>
+<td>画布</td>
+<td>两端都在视口外的跨屏边</td>
+<td>线段仍可见</td>
+<td>裁剪后图元数</td>
+</tr>
+<tr>
+<td>协作</td>
+<td>同点插入、断线、重复包</td>
+<td>收敛、评论与撤销符合约定</td>
+<td>恢复字节、输入延迟</td>
+</tr>
+<tr>
+<td>表格</td>
+<td>菱形依赖接环和下游</td>
+<td>分开环节点与受阻节点</td>
+<td>重算单元格数</td>
+</tr>
+<tr>
+<td>大屏</td>
+<td>单像素列内短时尖峰</td>
+<td>峰值和真实顺序可见</td>
+<td>绘制点数、刷新延迟</td>
+</tr>
+<tr>
+<td>复杂页面</td>
+<td>打字时触发整页统计</td>
+<td>回显及时，结果版本正确</td>
+<td>INP、提交与布局时长</td>
+</tr>
+<tr>
+<td>实时流</td>
+<td>突发、重复、乱序与缺号</td>
+<td>状态不回退，事件可补齐</td>
+<td>水位、积压与丢弃数</td>
+</tr>
+</tbody></table></div>
+<h3 id="s-09-3"><small>09.3</small>从 P0 到 P3 的练习顺序</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>级别</th>
+<th>学习目标</th>
+<th>建议作品</th>
+<th>通过标准</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>P0 必须掌握</td>
+<td>Map、Set、排序、二分、遍历、事件循环、请求取消</td>
+<td>带检索、排序、分页的订单页</td>
+<td>乱序回包正确，能说明每次输入的扫描量</td>
+</tr>
+<tr>
+<td>P1 重点掌握</td>
+<td>堆、LRU、倒排索引、虚拟化、依赖失效、性能测量</td>
+<td>十万条记录的动态列表与联动图表</td>
+<td>能定位瓶颈，给出相同输入下的对照数据</td>
+</tr>
+<tr>
+<td>P2 按业务掌握</td>
+<td>Fenwick、拓扑排序、空间索引、采样、Worker、离线同步</td>
+<td>任选流程图、公式表格或协同笔记</td>
+<td>有故障注入、增量与全量一致性测试</td>
+</tr>
+<tr>
+<td>P3 进阶研究</td>
+<td>调度器、富文本 CRDT、图布局、Wasm、GPU 与 ANN</td>
+<td>复现论文或替换一个计算内核</td>
+<td>写清失败边界、适用设备、回退方案及原始数据</td>
+</tr>
+</tbody></table></div>
+<p><strong>第一阶段，写出不会悄悄算错的函数。</strong> 阅读 01、04.1 和 06.3。先手算，再运行练习文件。把下界判断从小于改成小于等于，观察重复元素测试如何失败。把循环图区分为环内节点和下游节点。练习时保留一份未修改的脚本。</p>
+<p><strong>第二阶段，沿一次真实更新读源码。</strong> 从 02 中的列表重排进入 React 的 <code>reconcileChildrenArray</code> 和 Vue 的 <code>patchKeyedChildren</code>，标出旧节点、新节点与 DOM 移动的关系。沿 03 的查询键跟一次请求共享和失效。用 04 的列表实测放大缓冲区如何影响白屏和内存。</p>
+<p><strong>第三阶段，挑一个专业方向。</strong> 图形方向从 05 的包围盒和采样器出发，对照朴素实现检查漏检。协作方向沿 06 的 <code>rebaseSteps</code> 或 Yjs 状态向量复现一次离线合并。工具链方向沿 07 的模块图追踪一条意外保留的 CSS 或第三方依赖。</p>
+<p><strong>第四阶段，独立写一次选型报告。</strong> 记录需求、拒绝条件、输入分布、正确性基线、候选方案、实验环境、原始数据、退化案例与回滚方式。在另一台设备或另一种数据分布上重跑。能解释结论为什么变化，比背下某个库名更有价值。</p>
+<h3 id="s-09-4"><small>09.4</small>配套文件与复现</h3>
+<p>使用带 TypeScript 类型擦除功能的 Node.js 24 运行配套文件。已验证环境为 Node.js 24.24.0。脚本不需要安装 npm 依赖。在解压后的目录中执行以下两行。</p>
+<div class="codeblock"><div class="codebar"><span>SH</span><button class="copy">复制代码</button></div><pre><code>node algorithms.mts
+node lookup-bench.mjs
+</code></pre></div>
+<p>第一份脚本把正文中的纯函数与独立对照测试放在一起，覆盖二分、Top K、滑动窗口、跨块匹配、LIS、缓存、请求共享、虚拟化、中文检索、几何、依赖图和向量扫描。第二份用于复现第 10 章的本机实验。<a target="_blank" rel="noopener noreferrer" href="https://nodejs.org/docs/latest-v24.x/api/typescript.html">Node.js 类型擦除</a>仅运行可擦除的类型语法，不执行静态类型检查。框架组件、网络服务器、真实多人协作和设备推理仍需在目标应用中验证。</p>
+</section>
+<section><h2 id="ch-10"><span>10</span>本机实验 · 十万条订单值得先建索引吗</h2>
+<p>接着 01.1 的成本模型，假设订单已经在内存里，进入详情页后只按 ID 精确查询。在这次实验里，命中与缺失各占一半时，查 10 次的模型估算是扫描约 4.21 毫秒，先建表再查约 6.36 毫秒。查 30 次则变成约 12.63 毫秒与 6.36 毫秒。<strong>使用次数足以改变选型。</strong> 下面给出实际计时、推算过程和复核方法。这两组总时长来自分项中位数，未直接计时整个页面。</p>
+<h3 id="s-10-1"><small>10.1</small>两条路径是否在回答同一问题</h3>
+<p>本机使用 Node.js v24.24.0。进入配套脚本所在目录执行 <code>node lookup-bench.mjs</code> 即可复现，无需安装第三方包。脚本不读取业务数据。它用种子 42 的 xorshift32 序列洗牌 100,000 张订单，数字 ID 从 1 到 100,000 且唯一，每张另有一个数量字段。</p>
+<p>取前半段 128 个互异位置，对每个位置 i 配上镜像位置 99,999 − i，再打乱这 256 个命中目标。以零为起点，命中一对分别需要检查 i+1 和 100,000−i 条，平均恰好 50,000.5 条。将每个目标 ID 加上 100,000，另行打乱，得到 256 个确定缺失的目标，扫描每次都要看到末尾。这样的构造可以分开观察提前返回和完整遍历。</p>
+<p>计时前对每个命中项检查两种方法返回的对象都与原位置上的对象相同，缺失时必须都得到 <code>undefined</code>。计时中累加订单数量，缺失记为 −1，结束后校验累计值。命中一遍的和为 761，缺失一遍为 −256，全部检查通过。若数据存在重复 ID，<code>find</code> 取首项、连续 <code>Map.set</code> 保留末项，须先统一重复记录的处理规则。</p>
+<h3 id="s-10-2"><small>10.2</small>分开计时，保留慢样本</h3>
+<p>每轮先新建空 Map，逐行写入 ID 和原对象引用。随后轮换四组查询的起始顺序。<code>find</code> 每组跑一遍 256 个目标，<code>get</code> 较快，每组重复 8,192 遍，共 2,097,152 次。用 <a target="_blank" rel="noopener noreferrer" href="https://nodejs.org/docs/latest-v24.x/api/process.html#processhrtimebigint">Node 高分辨率时钟</a> 测整批耗时，再除以该批操作数，避免用两次读时钟的差去估计一次极短查询。</p>
+<p>热身 5 轮后保留 21 轮。各列独立升序，分位数取从 1 开始的第 <code>ceil(p × 21)</code> 个值，中位数取第 11 个，p95 取第 20 个。计时含循环、结果读取与累加，包含期间发生的垃圾回收和系统调度停顿，不强制回收，不剔除慢样本。数据生成、正确性断言和打印在计时区外。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>单位</th>
+<th>中位数</th>
+<th>p95</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>建立整张 Map</td>
+<td>毫秒 / 张</td>
+<td>6.3569</td>
+<td>9.9067</td>
+</tr>
+<tr>
+<td>Array.find 命中</td>
+<td>微秒 / 次</td>
+<td>286.954</td>
+<td>376.673</td>
+</tr>
+<tr>
+<td>Array.find 缺失</td>
+<td>微秒 / 次</td>
+<td>554.920</td>
+<td>788.887</td>
+</tr>
+<tr>
+<td>Map.get 命中</td>
+<td>纳秒 / 次</td>
+<td>7.531</td>
+<td>11.373</td>
+</tr>
+<tr>
+<td>Map.get 缺失</td>
+<td>纳秒 / 次</td>
+<td>5.370</td>
+<td>8.849</td>
+</tr>
+</tbody></table></div>
+<p>查询列的 p95 描述<strong>每批平均耗时在各轮间的波动</strong>。它不能回答最慢的 5% 单次查询要等多久。纳秒是归一化后的单位，小数位方便复核，不能用来推断时钟有相同精度。</p>
+<h3 id="s-10-3"><small>10.3</small>把实测代回成本模型</h3>
+<p>假设没有更新，B 为建表时间，S 和 Q 分别为扫描与索引查询时间。命中比例为 h 时，每次预计节约 <code>D = h × (S命中 − Q命中) + (1 − h) × (S缺失 − Q缺失)</code>。统一换成纳秒，取未舍入的分项中位数，h 为 0.5 时 D 约为 420,930 纳秒。<code>6,356,900 / 420,930 ≈ 15.10</code>，要求严格节约，向下取整后再加 1。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>命中比例</th>
+<th>预计平衡点</th>
+<th>首次预计节约的查询次数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>100%</td>
+<td>22.15</td>
+<td>23</td>
+</tr>
+<tr>
+<td>50%</td>
+<td>15.10</td>
+<td>16</td>
+</tr>
+<tr>
+<td>0%</td>
+<td>11.46</td>
+<td>12</td>
+</tr>
+</tbody></table></div>
+<p>第 16 次只是这组输入下的估算。短会话未必达到热身后的吞吐，固定重复 256 个键利于缓存，热点若靠近数组开头又会显著缩短扫描。实验未测增量维护、额外内存、浏览器主线程阻塞、首次编译或网络成本。实际决策前应替换成真实的查询轨迹，在目标设备分别测首次打开和连续交互。若每次刷新都重建索引，使用次数要按两次刷新之间计算。</p>
+<h3 id="s-10-4"><small>10.4</small>原始批次记录</h3>
+<p>每行对应一轮，按执行轮次保留。五列均为整批纳秒值，依次是建表、扫描命中、扫描缺失、索引命中、索引缺失。例如扫描命中列的中位数为 73,460,100 纳秒，除以 256 再除以 1,000 即得 286.954 微秒。重复执行可核对输入与计算方式，耗时会随机器负载变化。</p>
+<div class="codeblock"><div class="codebar"><span>TEXT</span><button class="copy">复制代码</button></div><pre><code>6331900 66918600 138949700 14951000 11261000
+4643500 73320100 134409100 15637300 10900800
+6237700 73751400 137227200 16021600 12306100
+4565300 68520900 134445000 15116000 10932500
+10272900 69696700 145275000 17252100 11000600
+7054300 67571500 140384100 15130800 11445100
+6356900 67989500 135347800 16095400 11171000
+5329000 73460100 140753100 15342000 11299900
+5179300 74249000 136695600 15431900 11040100
+8194700 69992600 136802700 15044400 11126100
+4628100 66657400 149865600 14894000 10932400
+6971000 95172600 201955000 23503400 17934800
+8086900 96428300 161547700 23849900 18617500
+6622300 74194500 184413100 16341400 11546000
+7365800 83249600 180161600 19739700 14596200
+6014000 98321900 207276600 18673200 15541000
+6895700 88301400 142059400 15792800 10986300
+5413700 66388400 134886700 15109300 10963800
+6356400 73408100 144171900 15210300 11083700
+7097200 83417100 156997000 27044200 18558600
+9906700 84423500 179937700 22084100 13621000
+</code></pre></div>
+</section><div class="ending"><a href="#top">回到目录 ↑</a>技术手册完</div></main></div>
+<script>(() => {
+  "use strict"
+  const title = (n, text) => `
+    <div class="fa-head"><span>交互演示 ${n}</span><b>${text}</b></div>`
+  const range = (name, label, min, max, value, unit = "") => `
+    <label class="fa-slider">
+      <span>${label}</span>
+      <output data-val="${name}">${value}${unit}</output>
+      <input type="range" data-field="${name}" aria-label="${label}"
+             min="${min}" max="${max}" value="${value}" step="1">
+    </label>`
+  const controls = `
+    <div class="fa-buttons">
+      <button type="button" data-act="reset">重置</button>
+      <span class="fa-progress"></span>
+      <button type="button" data-act="back">上一步</button>
+      <button type="button" data-act="next">下一步</button>
+      <button type="button" data-act="end">看结果</button>
+    </div>`
+  function steps(root, makeFrames, render) {
+    let frames, i
+    const buttons = act => root.querySelector('[data-act="' + act + '"]')
+    function update(index) {
+      i = Math.max(0, Math.min(index, frames.length - 1))
+      buttons("back").disabled = !i
+      buttons("next").disabled = buttons("end").disabled =
+        i === frames.length - 1
+      root.querySelector(".fa-progress").textContent =
+        "进度 " + i + " / " + (frames.length - 1)
+      render(frames[i])
+    }
+    const reset = () => {
+      frames = makeFrames()
+      update(0)
+    }
+    buttons("reset").onclick = reset
+    buttons("back").onclick = () => update(i - 1)
+    buttons("next").onclick = () => update(i + 1)
+    buttons("end").onclick = () => update(frames.length - 1)
+    root.addEventListener("input", reset)
+    reset()
+  }
+
+  function binary(root) {
+    root.innerHTML = title("01", "找出第一个不小于目标值的位置") + `
+      <div class="fa-settings">
+        ${range("target", "目标值 x", 0, 50, 20)}
+        <label class="fa-switch"><input type="checkbox">试试空数组</label>
+      </div>
+      <div class="fa-cells"></div>
+      <div class="fa-message" role="status" aria-atomic="true"></div>` +
+      controls
+    function trace() {
+      const a = root.querySelector('[type="checkbox"]').checked ?
+        [] : [10, 20, 20, 40]
+      const x = +root.querySelector('[data-field="target"]').value
+      root.querySelector("output").textContent = x
+      const frames = []
+      let lo = 0, hi = a.length
+      while (lo < hi) {
+        const mid = lo + Math.floor((hi - lo) / 2)
+        frames.push({ a, x, lo, hi, mid })
+        if (a[mid] < x) lo = mid + 1
+        else hi = mid
+      }
+      frames.push({ a, x, lo, hi, mid: -1 })
+      return frames
+    }
+    steps(root, trace, ({ a, x, lo, hi, mid }) => {
+      const done = mid === -1
+      root.querySelector(".fa-cells").innerHTML =
+        [...a, "∅"].map((value, j) => {
+          const end = j === a.length
+          const kind = j === mid ? "mid" : done && j === lo ? "answer" :
+            j < lo || j >= hi ? "muted" : "open"
+          const label = kind === "answer" ? "返回" : end ? "末尾" :
+            j === mid ? "中点" : j < lo ? "小于" :
+              j >= hi ? "满足" : "待查"
+          return `<div class="fa-cell fa-${kind}">
+            <span>i = ${j}</span><strong>${value}</strong><span>${label}</span>
+            </div>`
+        }).join("")
+      let message
+      if (done) {
+        message = lo === a.length ?
+          "没有符合条件的元素，返回数组长度 " + lo + "。" :
+          `返回索引 ${lo}，对应的值是 ${a[lo]}。`
+      } else {
+        message = a[mid] < x ?
+          `a[${mid}] = ${a[mid]} < ${x}，下一步令 lo = ${mid + 1}。` :
+          `a[${mid}] = ${a[mid]} ≥ ${x}，下一步令 hi = ${mid}。`
+      }
+      root.querySelector(".fa-message").textContent =
+        `查找区间 [${lo}, ${hi})　` + message
+    })
+  }
+
+  function windowing(root) {
+    const n = 12
+    root.innerHTML = title("02", "哪些行需要挂载到页面上") + `
+      <div class="fa-window">
+        <div class="fa-sheets">
+          <div class="fa-strip"><div class="fa-sight"></div></div>
+          <div class="fa-rows"></div>
+        </div>
+        <div class="fa-fields">
+          ${range("y", "滚动偏移 y", 0, 380, 85, " px")}
+          ${range("h", "行高 h", 24, 64, 40, " px")}
+          ${range("H", "视口高度 H", 60, 160, 100, " px")}
+          ${range("b", "每侧预留 b", 0, 3, 1, " 行")}
+          <button type="button" data-act="reset">恢复示例</button>
+        </div>
+      </div>
+      <div class="fa-message" role="status" aria-atomic="true"></div>
+      <div class="fa-caption">左侧橙条标出视口范围。按行高等比例缩放，共 12 行，从 0 开始编号。</div>`
+    const field = name => root.querySelector('[data-field="' + name + '"]')
+    function draw() {
+      const h = +field("h").value, height = +field("H").value
+      const b = +field("b").value
+      field("y").max = n * h - height
+      const y = Math.min(+field("y").value, n * h - height)
+      field("y").value = y
+      for (const name of ["y", "h", "H", "b"]) {
+        root.querySelector('[data-val="' + name + '"]').textContent =
+          field(name).value + (name === "b" ? " 行" : " px")
+      }
+      const from = Math.floor(y / h), to = Math.ceil((y + height) / h)
+      const start = Math.max(0, from - b), end = Math.min(n, to + b)
+      const sight = root.querySelector(".fa-sight")
+      sight.style.top = 100 * y / (n * h) + "%"
+      sight.style.height = 100 * height / (n * h) + "%"
+      root.querySelector(".fa-rows").innerHTML =
+        Array.from({ length: n }, (_, i) => {
+          const visible = i >= from && i < to
+          const mounted = i >= start && i < end
+          const state = visible ? "visible" : mounted ? "buffer" : "rest"
+          return `<div class="fa-row fa-${state}">
+            <b>${i}</b><span>[${i * h}, ${(i + 1) * h})</span>
+            <span>${visible ? "可见" : mounted ? "预留" : "未挂载"}</span>
+          </div>`
+        }).join("")
+      root.querySelector(".fa-message").textContent =
+        `视口 [${y}, ${y + height}) px，能看到第 ${from} 至 ${to - 1} 号行。` +
+        `挂载 [${start}, ${end}) 共 ${end - start} 行，向下平移 ${start * h} px。`
+    }
+    root.querySelector("button").onclick = () => {
+      for (const name of ["h", "H", "b"]) field(name).value = field(name).defaultValue
+      field("y").max = 380
+      field("y").value = 85
+      draw()
+    }
+    root.addEventListener("input", draw)
+    draw()
+  }
+
+  function graph(root, id) {
+    const nodes = ["A1", "B1", "C1", "D1", "E1"]
+    const pos = [[39, 109], [148, 61], [148, 155], [258, 109], [366, 109]]
+    const base = [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4]]
+    const routes = [
+      "M73 99 L111 69", "M73 119 L111 147",
+      "M182 69 L221 99", "M182 147 L221 119",
+      "M292 109 H329", "M258 81 V22 Q258 10 246 10 H160 Q148 10 148 22 V31"
+    ]
+    root.innerHTML = title("03", "按依赖顺序重算单元格") + `
+      <label class="fa-switch">
+        <input type="checkbox">添加依赖 D1 → B1，形成循环
+      </label>
+      <div class="fa-map"></div>
+      <div class="fa-caption">箭头从先算的单元格指向依赖它的单元格。入度表示还有几项前置计算未完成。</div>
+      <div class="fa-message" role="status" aria-atomic="true"></div>` +
+      controls
+    const list = ns => ns.map(n => nodes[n]).join("、") || "空"
+    const doneList = ns => ns.map(n => nodes[n]).join(" → ") || "无"
+    function trace() {
+      const loop = root.querySelector("input").checked
+      const edges = loop ? [...base, [3, 1]] : base
+      const degree = nodes.map(() => 0), out = nodes.map(() => [])
+      for (const [u, v] of edges) { degree[v]++; out[u].push(v) }
+      const q = nodes.map((_, i) => i).filter(i => !degree[i])
+      const processed = [], frames = []
+      const snapshot = () => frames.push({
+        edges, degree: [...degree], q: [...q], done: [...processed],
+        cycle: [], blocked: []
+      })
+      snapshot()
+      while (q.length) {
+        const u = q.shift()
+        processed.push(u)
+        for (const v of out[u]) if (--degree[v] === 0) q.push(v)
+        snapshot()
+      }
+      // 对这张五点小图逐点检查是否能沿非空路径返回自身。
+      // 大图应在残余子图上一次计算强连通分量。
+      const final = frames[frames.length - 1]
+      for (let i = 0; i < nodes.length; i++) {
+        if (!degree[i]) continue
+        const seen = new Set(), stack = [...out[i]]
+        while (stack.length) {
+          const j = stack.pop()
+          if (seen.has(j)) continue
+          seen.add(j)
+          stack.push(...out[j])
+        }
+        if (seen.has(i)) final.cycle.push(i)
+        else final.blocked.push(i)
+      }
+      return frames
+    }
+    steps(root, trace, ({ edges, q, done, degree, cycle, blocked }) => {
+      const arrow = (key, color) => `
+        <marker id="fa-${id}-${key}" markerUnits="userSpaceOnUse"
+          markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0 0 L9 4.5 L0 9Z" fill="${color}"/>
+        </marker>`
+      const hue = { edge: "#486374", faded: "#a3b8be", loop: "#ba4c27" }
+      const lines = edges.map(([u, v], i) => {
+        const key = done.includes(u) ? "faded" :
+          (i === 5 || (cycle.includes(u) && cycle.includes(v))) ? "loop" : "edge"
+        return `<path d="${routes[i]}" stroke="${hue[key]}" fill="none"
+          stroke-width="2" marker-end="url(#fa-${id}-${key})"/>`
+      }).join("")
+      const boxes = nodes.map((name, i) => {
+        const [x, y] = pos[i]
+        const [state, status] = done.includes(i) ? ["done", "已出队"] :
+          cycle.includes(i) ? ["cycle", "成环"] :
+          blocked.includes(i) ? ["blocked", "受阻"] :
+          q.includes(i) ? ["ready", "入度 0"] : ["idle", "入度 " + degree[i]]
+        return `<g class="fa-node fa-${state}" transform="translate(${x},${y})">
+          <rect x="-33" y="-26" width="66" height="52" rx="8"/>
+          <text y="-4" font-size="19" font-weight="700">${name}</text>
+          <text y="16" font-size="16">${status}</text>
+        </g>`
+      }).join("")
+      const desc = edges.map(([a,b]) => nodes[a] + " 到 " + nodes[b]).join("，")
+      root.querySelector(".fa-map").innerHTML = `
+        <svg viewBox="0 0 405 190" role="img" aria-label="${desc}">
+        <defs>${Object.keys(hue).map(k => arrow(k, hue[k])).join("")}</defs>
+        ${lines}${boxes}</svg>`
+      const note = q.length ? `下一步取出 ${nodes[q[0]]}，并将每个直接后继的入度减 1。` :
+        cycle.length ? `队列已空。${list(cycle)} 成环，${list(blocked)} 只受阻，自身不在环内。` :
+          "全部单元格均已出队，重算完成。"
+      root.querySelector(".fa-message").innerHTML = `
+        <div>待出队　${list(q)}</div>
+        <div>已出队　${doneList(done)}</div>
+        <div>${note}</div>`
+    })
+  }
+  const labs = { binary, window: windowing, graph }
+  document.querySelectorAll("[data-lab]").forEach((root, i) => {
+    const kind = root.getAttribute("data-lab")
+    if (Object.prototype.hasOwnProperty.call(labs, kind)) labs[kind](root, i)
+  })
+})()
+</script><script>(() => {
+  const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
+  const menu=$('#menu'), side=$('#side'), field=$('#search'), result=$('#result')
+  const entries=all('h2[id],h3[id]').map(h=>{
+    const contents=[h.textContent]
+    let el=h.nextElementSibling
+    while(el && !el.matches('h2,h3')){
+      if (!el.matches('[data-lab]')) contents.push(el.textContent)
+      el=el.nextElementSibling
+    }
+    return {h,txt:contents.join(' ').replace(/\s+/g,' '),link:$('nav a[href="#'+h.id+'"]')}
+  })
+  function show(on){
+    menu.setAttribute('aria-expanded', String(on))
+    side.classList.toggle('open',on)
+  }
+  menu.onclick=()=>show(!side.classList.contains('open'))
+  side.addEventListener('click',ev=>{if(ev.target.closest('a'))show(false)})
+  $('#print').onclick=()=>window.print()
+  field.oninput=()=>{
+    const term=field.value.trim().toLowerCase()
+    result.replaceChildren()
+    $('nav').hidden=Boolean(term)
+    if(!term)return
+    let n=0
+    for(const e of entries){
+      const i=e.txt.toLowerCase().indexOf(term)
+      if(i<0)continue
+      const a=document.createElement('a')
+      a.href='#'+e.h.id
+      const b=document.createElement('strong')
+      b.textContent=e.h.innerText
+      const s=document.createElement('div')
+      s.textContent=(i>13?'…':'')+e.txt.slice(Math.max(0,i-13),i+term.length+29)+'…'
+      a.append(b,s)
+      result.append(a)
+      n++
+    }
+    const p=document.createElement('p')
+    p.textContent=n?'在 '+n+' 个小节中找到匹配':'没有匹配，试试更短的关键词'
+    result.prepend(p)
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.key==='/' && document.activeElement!==field){
+      e.preventDefault();show(true);field.focus();field.select()
+    }else if(e.key==='Escape'){show(false);field.blur()}
+  })
+  all('.copy').forEach(button=>button.onclick=async()=>{
+    const c=button.parentElement.nextElementSibling.querySelector('code')
+    try{await navigator.clipboard.writeText(c.textContent);button.textContent='已复制'}
+    catch{
+      const range=document.createRange()
+      range.selectNodeContents(c)
+      getSelection().removeAllRanges()
+      getSelection().addRange(range)
+      button.textContent='已选中，请手动复制'
+    }
+    setTimeout(()=>button.textContent='复制代码',2200)
+  })
+  let current=null,waiting=false
+  const update=()=>{
+    waiting=false
+    const v=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)
+    $('header i').style.width=(v*100)+'%'
+    const now=entries.findLast(e=>e.h.getBoundingClientRect().top<130)
+    if(now!==current){
+      current?.link?.classList.remove('active')
+      current=now
+      now?.link?.classList.add('active')
+      if(now?.link&&!$('nav').hidden&&!side.matches(':hover')){
+        const y=now.link.getBoundingClientRect().top-side.getBoundingClientRect().top
+        if(y<80||y>side.clientHeight-50)side.scrollTop+=y-150
+      }
+    }
+  }
+  addEventListener('scroll',()=>{if(!waiting){waiting=true;requestAnimationFrame(update)}},{passive:true})
+  update()
+})()</script></body></html>

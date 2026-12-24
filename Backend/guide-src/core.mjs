@@ -99,6 +99,7 @@ npm run test:security`),
  code('从空目录起步 · 可选','bash',`mkdir shop-api
 cd shop-api
 npm init -y
+npm pkg set "overrides.@prisma/config.deepmerge-ts=8.0.0" "overrides.@prisma/config.effect=3.22.1"
 npm install @nestjs/common@11 @nestjs/core@11 @nestjs/platform-express@11 @nestjs/jwt@11 reflect-metadata rxjs class-validator class-transformer dotenv@16 @prisma/client@6.19.3
 npm install -D prisma@6.19.3 typescript@5.9 @types/node@24 @types/express@5
 npm pkg set "scripts.build=tsc -p tsconfig.json" "scripts.typecheck=tsc --noEmit" "scripts.start=node dist/main.js"
@@ -106,6 +107,7 @@ npm pkg set "scripts.seed=node scripts/seed.cjs" "scripts.token=node scripts/tok
 npm pkg set "scripts.test=node --test scripts/smoke.test.cjs" "scripts.race=node scripts/race.mjs"
 npm pkg set "scripts.test:security=node --test scripts/security.test.cjs"`),
  '这些命令只构建依赖树并写入运行脚本。完整复现需从示例包复制 `src/`、`prisma/`、`scripts/`、`tsconfig.json`、`.env.example`、`.gitignore` 和 `compose.yaml`，再执行本章第一节。要精确使用已验证的依赖组合，请直接沿用压缩包内的 package.json 与锁文件。',
+ '示例保留 Prisma 6.19.3，用 [npm overrides](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#overrides) 仅替换 `@prisma/config` 下的 [deepmerge-ts](https://github.com/advisories/GHSA-ggr8-5vv4-36mx) 和 [effect](https://github.com/advisories/GHSA-7589-6fvf-x4pw)。这两份公告影响了原锁文件的审计结果。升级 Prisma 时重新核实上游依赖，移除不再需要的覆盖，并复验客户端生成、迁移与订单测试。',
  lab('tsconfig.json'),
  '编译时开启严格类型检查，装饰器及元数据支持 NestJS 的依赖注入。系统根据构造函数中的 `Db` 类型提供实例。测试可用同一个令牌替换 provider，模拟数据库错误。TypeScript 类型在运行时会被擦除，外部输入仍需校验。',
  lab('src/db.ts')),
@@ -128,14 +130,15 @@ if [ ! -e .husky ]; then
   npx husky init && printf 'npm run lint && npm run typecheck\\n' > .husky/pre-commit
 fi`),
  code('eslint.config.mjs','js',`import js from '@eslint/js';
+import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
-export default tseslint.config(
+export default defineConfig(
   { ignores: ['dist/**', 'node_modules/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   { files: ['src/**/*.ts'],
-    languageOptions: { parserOptions: { projectService: true } } }
+    languageOptions: { parserOptions: { projectService: true } } },
 );`),
  '从 main 拉短期分支，如 `feat/order-replay`。一次提交描述一个行为变化，例如 `fix(orders): reuse prior order on retry`。合并请求附上变更动机、迁移影响、测试证据与回退方法。把类型检查、静态检查和核心测试放到 CI 重跑，本地钩子可以被跳过。'),
  part('用 OpenAPI 固化请求契约',

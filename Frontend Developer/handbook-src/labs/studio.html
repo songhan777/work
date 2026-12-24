@@ -1,0 +1,71 @@
+<div id="studio" hidden>
+  <div class="ar-top">
+    <a class="ar-brand" href="#top">
+      <svg viewBox="0 0 32 32" fill="none" width="30" height="30" aria-hidden="true"><path d="M6 23V9l19 14V9M6 9h19M6 23h19" stroke="#85dacf" stroke-width="2"/><g fill="#c9f8ee"><circle cx="6" cy="23" r="4"/><circle cx="6" cy="9" r="4"/><circle cx="25" cy="23" r="4"/></g><circle cx="25" cy="9" r="4" fill="#ffae78"/></svg>
+      前端算法技术手册
+    </a>
+    <div class="ar-top-tabs"><a id="arToBook" href="#top">手册正文</a><span>算法实验室</span></div>
+    <div class="ar-shortcut">← → 单步　空格 播放　/ 检索</div>
+    <button id="arOpen" aria-expanded="false" aria-controls="arSide">切换算法</button>
+  </div>
+  <div class="ar-shell">
+    <div id="arShade" hidden></div>
+    <div id="arSide" class="ar-side">
+      <div class="ar-sidehead">
+        <div><b>算法目录</b><span id="arCount"></span><button id="arClose" aria-label="收起目录">收起</button></div>
+        <input id="arSearch" type="search" aria-label="搜索算法" placeholder="搜索算法或关键词…" autocomplete="off">
+        <select id="arFilter" aria-label="按章节筛选"><option value="">全部章节</option></select>
+      </div>
+      <div id="arList" aria-label="演示列表"></div>
+    </div>
+    <div id="arMain">
+      <div class="ar-intro">
+        <div>
+          <div class="ar-crumb"><a id="arChapter"></a><span id="arIndex"></span></div>
+          <h1 id="arTitle"></h1>
+          <div id="arSummary"></div>
+        </div>
+        <div class="ar-next"><button id="arPrevLab" title="上一组算法" aria-label="上一组算法">←</button><button id="arNextLab" title="下一组算法" aria-label="下一组算法">→</button></div>
+      </div>
+      <form id="arForm" novalidate>
+        <div id="arFields"></div>
+        <div class="ar-input-buttons">
+          <button class="ar-solid" type="submit">应用输入</button>
+          <button type="button" id="arAlt">换组示例</button>
+          <button type="button" id="arDefault">恢复默认</button>
+        </div>
+        <div id="arError" role="alert" hidden></div>
+      </form>
+      <div class="ar-work">
+        <div class="ar-monitor">
+          <div class="ar-panehead"><b>执行过程</b><span id="arState"></span><span id="arStep"></span></div>
+          <div id="arVisual" aria-label="当前步骤图形"></div>
+          <div id="arStats"></div>
+          <div id="arMsg" aria-live="polite"></div>
+          <div id="arMobileLine"></div>
+          <div class="ar-controls">
+            <input id="arSeek" type="range" min="0" step="1" value="0" aria-label="跳转到指定步骤">
+            <div>
+              <button id="arFirst" aria-label="回到第一步" title="回到第一步 · Home"><svg viewBox="0 0 20 20"><path d="M4 4V16M16 4L8 10L16 16Z"/></svg></button>
+              <button id="arPrev" title="后退一步 · ←">上一步</button>
+              <button class="ar-solid" id="arPlay" title="播放或暂停 · 空格">自动播放</button>
+              <button id="arNext" title="前进一步 · →">下一步</button>
+              <button id="arLast" aria-label="查看结果" title="查看结果 · End"><svg viewBox="0 0 20 20"><path d="M16 4V16M4 4L12 10L4 16Z"/></svg></button>
+              <select id="arSpeed" title="播放速度" aria-label="播放速度"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select>
+            </div>
+          </div>
+        </div>
+        <div id="arCode">
+          <div class="ar-panehead"><b><i>TS</i> TypeScript</b><span id="arLineNo"></span><button id="arCopy">复制代码</button></div>
+          <div id="arLines" tabindex="0" aria-label="算法源代码"></div>
+        </div>
+      </div>
+      <div class="ar-analysis">
+        <div id="arTimes"><div><span>时间复杂度</span><b id="arTime"></b></div><div><span>空间复杂度</span><b id="arSpace"></b></div></div>
+        <div id="arNote"></div>
+      </div>
+      <div class="ar-foot"><span>步数按教学动作计。复杂度针对示例算法，不含回放快照与绘图。</span><a id="arRead">阅读原理与案例 ↗</a></div>
+    </div>
+  </div>
+</div>
+

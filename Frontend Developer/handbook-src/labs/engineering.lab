@@ -1,0 +1,167 @@
+const hot=(n,i)=>Array.from({length:n},(_,j)=>j).filter(j=>j<i)
+add({id:'map',sec:'01.1',title:'按 ID 建立索引',summary:'先扫描，再建 Map 查相同目标。比较读取次数和一次性建表工作。',fields:[['ids','记录 ID','18 5 13 7 9 21 3 11','1 至 14 个互异非负整数'],['q','查询序列','11 7 12','最多 8 项，0 至 999']],alt:['3 9 8 7 5','3 3 3'],time:'扫描 O(nq) · 建表查询 O(n+q)',space:'索引 O(n)',note:'n 为记录数，q 为查询数。按哈希均摊常数估计，另有 O(q) 结果。一次哈希访问和数值比较的实耗不同，可在 10.3 代入实测值。',
+/*MODEL*/
+ const ids=nums(v.ids,14,0,999),qs=nums(v.q,8,0,999)
+ check(new Set(ids).size===ids.length,'每条记录需要唯一 ID。')
+ // @source
+function byId(ids:number[], queries:number[]) {
+  const linear:number[]=[], indexed:number[]=[]
+  const map=new Map<number,number>()
+  //~let checks=0
+  //~const show=(l,m,i=-1)=>emit(l,m,{'顺序比较':checks,'建表写入':map.size,'索引查询':indexed.length},row('原数组 · 下标从 0 开始',ids,[i],hot(ids.length,map.size),[],true)+row('ID → 下标',[...map].map(([x,y])=>x+'→'+y))+grid(['查询 ID','线性扫描','索引查找'],queries.map((x,j)=>[x,linear[j]??'·',indexed[j]??'·'])))
+  //>'先找每个查询的下标，未命中记为 −1。'
+  for (const x of queries) {
+    let i=0
+    while (i<ids.length) {
+      //~checks++
+      //>^'将目标 '+x+' 与下标 '+i+' 的 '+ids[i]+' 比较。',i
+      if (ids[i]===x) break
+      i++
+    }
+    linear.push(i===ids.length ? -1 : i)
+    //>'扫描 '+x+' 完毕，返回 '+linear.at(-1)+'。'
+  }
+  ids.forEach((x,i)=>{
+    map.set(x,i)
+    //>'建立映射 '+x+' → '+i+'。',i
+  })
+  for (const x of queries) {
+    indexed.push(map.get(x) ?? -1)
+    //>'用索引读取 '+x+'，返回 '+indexed.at(-1)+'。',indexed.at(-1)
+  }
+  //>'两条路径结果相同。扫描比较 '+checks+' 次，建表写入 '+map.size+' 次，查询 '+indexed.length+' 次。'
+  return {linear,indexed}
+}
+// @call
+byId(ids,qs)
+/*END*/})
+function caret(seq,at) {
+  const out=seq.slice()
+  out.splice(at,0,'│')
+  return row('青色为已处理前缀，橙色竖线为光标',out,[at],hot(at,at))
+}
+add({id:'rebase',sec:'06.1',title:'协作插入与光标重映射',summary:'对平面文本应用远端插入，再把本地插入位置映射到新版本。这里只处理一次插入。',fields:[['text','初始文档','上海','最多 12 个码点'],['a','远端位置与文本','0 到','位置从 0 开始，空格后写文本'],['b','本地位置与文本','2 站','两个位置都基于初始文档'],['bias','同点偏向','1','1 排在远端后，−1 排在前']],alt:['春风','1 日','1 暖','-1'],time:'位置 O(1) · 重建 O(n+m)',space:'O(n+m)',note:'演示以 Unicode 码点为单位，n 是原串长度，m 是插入总长度。映射使用已知长度。真实编辑器还需处理删除、结构化步骤与冲突。',
+/*MODEL*/
+ const base=Array.from(v.text)
+ check(base.length<=12,'初始文档最多 12 个码点。')
+ const op=x=>{const m=x.trim().match(/^(\d+)\s+(.+)$/);check(m&&Array.from(m[2]).length<=5,'格式为“位置 文本”，插入长度为 1 至 5 个码点。');return [int(m[1],0,base.length,'插入位置'),Array.from(m[2])]}
+ const [at,r]=op(v.a),[pos,b]=op(v.b),bias=int(v.bias,-1,1,'同点偏向')
+ check(bias!==0,'同点偏向只能是 1 或 -1。')
+ // @source
+function rebase(chars:string[],at:number,r:string[],
+    pos:number,b:string[],bias:-1|1) {
+  const doc=chars.slice()
+  //~const show=(l,m,p=pos)=>emit(l,m,{'旧位置':pos,'新位置':p,'远端增量':r.length},row('初始版本',chars,[],[],[],true)+caret(doc,p)+row('本地插入',b))
+  //>'初始光标在位置 '+pos+'，两次编辑都针对初始版本。'
+  doc.splice(at,0,...r)
+  //>'应用远端插入。若仍使用位置 '+pos+'，本地文字将插到竖线处。'
+  const shift=pos>at || (pos===at && bias===1)
+  //>shift?'远端在前，光标需向右移动 '+r.length+' 位。':'光标保持原位置。'
+  const mapped=pos+(shift ? r.length : 0)
+  //>'本地插入点映射到 '+mapped+'。',mapped
+  doc.splice(mapped,0,...b)
+  //>'合并结果为“'+doc.join('')+'”，竖线仍标记插入点。',mapped
+  return doc.join('')
+}
+// @call
+rebase(base,at,r,pos,b,bias)
+/*END*/})
+add({id:'crdt',sec:'06.2',title:'CRDT 计数器合并',summary:'用只增计数器演示副本收敛。按来源取最大值，重复或乱序投递不会重复累加。',fields:[['events','离线增量与同步','A2 B3 AB A1 BA AB AB','A2 表示甲加 2，AB 表示甲发给乙，最多 16 个事件']],alt:['A4 B1 BA BA A2 B5 AB BA'],time:'合并 O(r) · 本地递增 O(1)',space:'每副本 O(r)',note:'r 为写入副本数，这里为 2。前提是各来源仅增加自己的分量。该 G-Counter 展示合并代数，不能直接用于富文本或代替 Yjs。',
+/*MODEL*/
+ const events=v.events.trim().toUpperCase().split(/[\s,，]+/)
+ check(events.length<=16&&events.every(e=>/^(?:A(?:B|\d{1,2})|B(?:A|\d{1,2}))$/.test(e)),'每项用 A1、B2、AB 或 BA，单次增量 0 到 99，最多 16 项。')
+ // @source
+function counter(events:string[]) {
+  const a=[0,0], b=[0,0]
+  //~let i=0
+  //~const show=(l,m)=>emit(l,m,{'甲读数':a[0]+a[1],'乙读数':b[0]+b[1],'已处理':i},row('事件 · A 为甲，B 为乙',events,[i-1],hot(events.length,i-1))+grid(['本地视图','来自甲','来自乙','合计'],[['甲',...a,a[0]+a[1]],['乙',...b,b[0]+b[1]]],[],a.flatMap((x,j)=>x===b[j]?[[0,j+1],[1,j+1]]:[])))
+  //>'两端各保存一份按来源区分的计数向量。'
+  for (const e of events) {
+    const fromA=e[0]==='A'
+    const src=fromA ? a : b, dst=fromA ? b : a
+    //~i++
+    if (e==='AB' || e==='BA') {
+      for (let j=0;j<2;j++) {
+        dst[j]=Math.max(dst[j],src[j])
+        //>e+' 同步。分量 '+j+' 取两端最大值 '+dst[j]+'。'
+      }
+    } else {
+      src[fromA?0:1]+=Number(e.slice(1))
+      //>e[0]+' 只增加自己的分量。'
+    }
+  }
+  //>a.every((x,j)=>x===b[j])?'两端向量一致，合计 '+(a[0]+a[1])+'。':'仍有未同步的增量。可在末尾追加 AB BA。'
+  return [a,b]
+}
+// @call
+counter(events)
+/*END*/})
+add({id:'ranges',sec:'06.4',title:'复用电子表格前缀范围',summary:'逐行计算累计值，用上一个范围的结果替代重复求和。',fields:[['values','A 列数值','10 8 -3 6 1 4','1 至 12 个整数，−999 至 999']],alt:['3 -3 8 9 -5'],time:'O(n)',space:'O(n) 保存全部结果',note:'每行只做一次加法，工作区 O(1)。独立扫描每个范围要访问 n(n+1)/2 个数。仅适用于可组合的聚合。',
+/*MODEL*/
+ const values=nums(v.values,12,-999,999)
+ // @source
+function sums(a:number[]) {
+  const out:number[]=[]
+  let acc=0
+  //~const show=(l,m,j=-1)=>emit(l,m,{'重复扫描':out.length*(out.length+1)/2,'实际加法':out.length,'累计':acc},grid(['行','A','B 的公式','B 结果'],a.map((x,i)=>[i+1,x,i?'B'+i+' + A'+(i+1):'A1',out[i]??'·']),[[j,3],[j,1]],j>0?[[j-1,3]]:[]))
+  //>'B 列保存 A1 到当前行的和。'
+  for (const x of a) {
+    acc+=x
+    out.push(acc)
+    //>'上一项 '+(acc-x)+' 加 '+x+'，得到 '+acc+'。',out.length-1
+  }
+  //>'共 '+a.length+' 次加法，得到 '+out.join('、')+'。'
+  return out
+}
+// @call
+sums(values)
+/*END*/})
+add({id:'percentile',sec:'09.1',title:'交互耗时分位数',summary:'先将延时从小到大排列，再用最近秩法定位百分位。保留所有慢样本。',fields:[['a','延时样本 / ms','81 204 99 102 78 88 340 92 101 80','1 至 16 个整数，0 至 9999'],['p','百分位','95','1 至 100，整数']],alt:['81 204 99 102 78 88 340 92 101 80','50'],time:'本例 O(n²)',space:'O(n)',note:'为展示插入过程，本例用插入排序并复制样本。生产可用高效比较排序或选择算法。秩从 1 开始，小样本的 p95 可能就是最大值。',
+/*MODEL*/
+ const a=nums(v.a,16,0,9999),p=int(v.p,1,100,'百分位')
+ // @source
+function percentile(a:number[], p:number) {
+  const b=a.slice()
+  //~const show=(l,m,k=0,j=-1)=>emit(l,m,{'样本':b.length,'百分位':p,'已排序':k},svg(460,154,b.map((x,i)=>{const w=436/b.length,h=100*x/Math.max(1,...b);return '<rect x="'+(13+w*i)+'" y="'+(124-h)+'" width="'+(w-3)+'" height="'+(h+2)+'" rx="2" fill="'+(i===j?'#c0542b':i<k?'#08766b':'#bfd1db')+'"/><text x="'+(12+w*(i+.5))+'" y="144" font-size="12">'+(i+1)+'</text>'}).join(''),'按秩排列的延迟')+row('样本值 · 毫秒',b,[j],hot(b.length,k)))
+  //>'复制样本，保留原记录。',1
+  for(let i=1;i<b.length;i++) {
+    let j=i
+    const x=b[i]
+    while(j>0 && b[j-1]>x) {
+      b[j]=b[j-1]
+      j--
+    }
+    b[j]=x
+    //>'把 '+x+' 插入第 '+(j+1)+' 位，前 '+(i+1)+' 项已经有序。',i+1,j
+  }
+  const rank=Math.ceil(p*b.length/100)
+  //>'秩向上取整得到 '+rank+'，p'+p+' 为 '+b[rank-1]+' ms。',b.length,rank-1
+  return b[rank-1]
+}
+// @call
+percentile(a,p)
+/*END*/})
+add({id:'balance',sec:'10.3',title:'建索引的成本临界点',summary:'改变建表与每次查询的成本，找出索引方案首次严格节省时间的查询次数。',fields:[['b','建表 / μs','6357','0 至 50000'],['s','扫描 / μs','421','1 至 5000'],['q','索引 / μs','1','0 至 5000'],['n','查询次数','30','1 至 120 次']],alt:['1500','50','60','20'],time:'公式 O(1) · 序列 O(n)',space:'含输出 O(n)',note:'假设无更新、单次查询成本固定，临界点只需一次除法。额外记录 n 次净节省值用于绘图。示例为近似值，真实批次见正文。',
+/*MODEL*/
+ const args=[int(v.b,0,50000),int(v.s,1,5000),int(v.q,0,5000),int(v.n,1,120)]
+ // @source
+function balance(b:number,s:number,q:number,n:number) {
+  const saving=s-q
+  //~const show=(l,m,k)=>{const n=args[3],mx=Math.max(b+q*n,s*n),x=i=>42+380*i/n,y=z=>187-153*z/mx
+  //~const line=(a,c,t)=>'<path d="M42 '+y(a)+'L'+x(k)+' '+y(a+c*k)+'" stroke="'+t+'" stroke-width="3" fill="none"/><circle cx="'+x(k)+'" cy="'+y(a+c*k)+'" r="5" fill="'+t+'"/>'
+  //~emit(l,m,{'查询次数':k,'扫描 μs':s*k,'建表及查询 μs':b+q*k},svg(460,225,'<text x="116" y="18" fill="#b34b24">逐条扫描</text><text x="309" y="18" fill="#08766b">预建索引</text><path d="M42 26V187H432" stroke="#9badba" fill="none"/><text x="24" y="192">0</text><text x="375" y="215">查询次数</text><path d="M'+x(k)+' 30V187" stroke="#a1b9c8" stroke-dasharray="4"/>'+line(0,s,'#c0542b')+line(b,q,'#08766b'))+row('累计净节省 · μs',[saving*k-b],saving*k<b?[0]:[],saving*k>b?[0]:[]))}
+  //>'每次可节省 '+saving+' μs。预建索引先付 '+b+' μs。',0
+  const first=saving>0 ? Math.floor(b/saving)+1 : Infinity
+  const gains:number[]=[]
+  for (let k=1;k<=n;k++) {
+    const net=k*s-(b+k*q)
+    gains.push(net)
+    //>'第 '+k+' 次查询后，'+(net>0?'索引更省时。':net===0?'两者相等。':'逐条扫描更省时。'),k
+  }
+  //>first===Infinity?'单次查询没有节省，无法收回建表成本。':'首次严格节约出现在第 '+first+' 次查询。',args[3]
+  return {first,gains}
+}
+// @call
+balance(...args)
+/*END*/})
+

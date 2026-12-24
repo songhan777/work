@@ -1,0 +1,201 @@
+const index=(n,f)=>Array.from({length:n},(_,i)=>i).filter(f)
+function strip(hs,y,end,lo,hi,offset){
+  const total=hs.reduce((s,h)=>s+h,0),scale=424/total
+  let top=0,body=''
+  for(const [i,h] of hs.entries()){
+    const active=top<end&&top+h>y,mounted=i>=lo&&i<hi
+    const x=18+top*scale,w=h*scale
+    body+=`<rect x="${x}" y="55" width="${w}" height="51" stroke="white" fill="${active?'#08766b':mounted?'#a0d9ce':'#e1eaf0'}" rx="3"/><text x="${x+w/2}" y="85" font-size="${Math.min(14,w*.7)}" fill="${active?'white':'#163349'}">${i}</text>`
+    top+=h
+  }
+  const path=(a,b,y)=>`M${18+a*scale} ${y}v-8H${18+b*scale}v8`
+  body+=`<path d="${path(y,end,49)}" fill="none" stroke="#c0542b" stroke-width="3"/><text x="230" y="22" fill="#ad441c">视口 [${y}, ${end}) px</text>`
+  if(hi>lo)body+=`<path d="${path(lo*hs[0],hi*hs[0],124)}" fill="none" stroke="#08766b" stroke-width="2"/><text x="230" y="152">挂载 [${lo}, ${hi})${offset===undefined?'':' · 顶部占位 '+offset+' px'}</text>`
+  return svg(460,162,body,'行号沿滚动方向排列，深绿可见，浅绿预留')
+}
+add({id:'window',sec:'04.1',title:'固定行高虚拟窗口',summary:'把滚动轴横放，依次计算可见区、缓冲区与占位距离。深绿为可见行，浅绿为预留。',fields:[['n','总行数','12','1 至 20 行'],['h','行高','40','1 至 200 px'],['y','滚动位置','85','0 至 5000 px'],['H','视口高度','100','1 至 2000 px'],['b','两侧预留','1','0 至 8 行']],alt:['10','30','900','78','2'],time:'O(1) 定位',space:'O(1) 额外空间',note:'固定行距只需两次除法。最终挂载 v 行还需 O(v) 时间与节点空间，数据量不会随窗口缩小。',
+/*MODEL*/
+ const args=[int(v.n,1,20,'总行数'),int(v.h,1,200,'行高'),int(v.y,0,5000,'滚动位置'),int(v.H,1,2000,'视口高度'),int(v.b,0,8,'预留')]
+ // @source
+function rowWindow(n:number,h:number,y:number,
+                   height:number,b:number) {
+  const pos = Math.max(0, Math.min(y,n*h-height))
+  //~const show=(l,m,a=0,b=0,t)=>emit(l,m,{'总高度':n*h+' px','滚动位置':pos,'挂载行数':b-a},strip(Array(n).fill(h),pos,Math.min(n*h,pos+height),a,b,t)+row('当前挂载的行号',index(n,i=>i>=a&&i<b),[],index(b-a,i=>(a+i)*h<pos+height&&(a+i+1)*h>pos)))
+  //>'把滚动位置限制在可滚范围内，得到 '+pos+' px。'
+  const first = Math.floor(pos / h)
+  //>'首个可见行向下取整，得到行号 '+first+'。',first,first+1
+  const last = Math.min(n, Math.ceil((pos+height)/h))
+  //>'末端向上取整，右端 '+last+' 不包含在窗口内。',first,last
+  const start = Math.max(0, first-b)
+  const end = Math.min(n, last+b)
+  //>'前后各留 '+b+' 行并裁切到合法边界。',start,end
+  const top = start*h
+  //>'挂载 '+(end-start)+' 行。首行平移 '+top+' px，滚动条仍按完整高度计算。',start,end,top
+  return {start,end,top}
+}
+// @call
+rowWindow(...args)
+/*END*/})
+const hf=['heights','每行高度','20 35 25 40 25 15 20 40','1 至 12 行，每行 1 至 200 px']
+const bitNote='n 为行数。以 1 为起点的树状数组已建好，占 O(n) 空间。'
+function bitSetup(v){
+  const a=nums(v.heights,12,1,200),bit=[0,...a]
+  for(let i=1;i<bit.length;i++){let p=i+(i&-i);if(p<bit.length)bit[p]+=bit[i]}
+  return {a,bit}
+}
+function bitChart(bit,j,i=0){
+  const n=bit.length-1,w=432/n
+  let s=''
+  for(let k=1;k<=n;k++){
+    const size=k&-k, y=138-32*Math.log2(size), x=14+(k-size)*w, hot=k===j
+    s+=`<rect x="${x+1}" y="${y}" width="${size*w-2}" height="27" rx="4" fill="${hot?'#c0542b':k<=i?'#08766b':'#dce9ee'}"/><text x="${x+size*w/2}" y="${y+18}" fill="${hot||k<=i?'white':'#163349'}">${bit[k]}</text><text x="${14+(k-.5)*w}" y="186">${k}</text>`
+    if(hot)s+=`<path d="M${x+1} ${y+28}V169H${x+size*w-1}V${y+28}" stroke="#c0542b" stroke-dasharray="4 2" fill="none"/>`
+  }
+  return svg(460,194,`<text x="230" y="20">每格覆盖的区间与高度和 · 底部为树状数组下标</text>`+s)
+}
+add({id:'fenwick',sec:'04.2',title:'树状数组更新与前缀和',summary:'改变一行高度，找出要更新的区间。再从右向左拆出一个前缀。',fields:[hf,['at','更改第几行','3','从 1 开始'],['delta','高度增量','10','可为负，更新后高度仍须为正'],['count','前几行求和','7','0 至总行数']],alt:['10 20 30 40 50','2','-8','5'],time:'O(log n)',space:'O(1) 工作区',note:bitNote+'每次更新跳向覆盖更大区间的父格，求和每次去掉下标最低的一个 1。',
+/*MODEL*/
+ const {a,bit}=bitSetup(v)
+ const at=int(v.at,1,a.length,'更新行号'),delta=int(v.delta,-199,200,'增量'),count=int(v.count,0,a.length,'前缀长度')
+ check(a[at-1]+delta>0,'更新后行高必须为正。')
+ // @source
+function updateAndSum(bit:number[],at:number,
+                      delta:number,count:number) {
+  let sum = 0
+  //~let ticks=0
+  //~const show=(l,m,j=0)=>emit(l,m,{'当前下标':j||'—','累计和':sum,'访问格数':ticks},bitChart(bit,j)+row('树状数组 · 下标 0 不使用',bit,[j||-1],[],[0],true))
+  //>'初始高度之和已按 lowbit 分组。'
+  for(let j=at; j<bit.length; j+=j&-j) {
+    bit[j] += delta
+    //~ticks++
+    //>'第 '+j+' 格覆盖第 '+(j-(j&-j)+1)+' 至 '+j+' 行，增量为 '+delta+'。',j
+  }
+  for(let j=count; j>0; j-=j&-j) {
+    sum += bit[j]
+    //~ticks++
+    //>'加上 '+bit[j]+'。跳过已计入的 '+(j&-j)+' 行。',j
+  }
+  //>'更新后前 '+count+' 行总高度为 '+sum+' px。'
+  return sum
+}
+// @call
+updateAndSum(bit,at,delta,count)
+/*END*/})
+add({id:'locate',sec:'04.2',title:'可变行高反查',summary:'从最高二进制位试探，在高度预算内尽可能多地越过完整行。',fields:[hf,['offset','滚动位置','55','0 至 5000 px，恰在边界时进入下一行']],alt:['10 20 30 40','100'],time:'O(log n)',space:'O(1) 工作区',note:bitNote+'每个二进制位只试一次。正行高使前缀单调。完整消耗所有行时返回哨兵 n。',
+/*MODEL*/
+ const {a,bit}=bitSetup(v), offset=int(v.offset,0,5000,'滚动位置')
+ // @source
+function locate(bit:number[], y:number) {
+  let i=0, step=1
+  while (step*2 < bit.length) step*=2
+  //~const show=(l,m,j=0)=>emit(l,m,{'越过行数':i,'剩余高度':y,'步长':step},bitChart(bit,j,i)+row('原始行高 · 行号从 0 开始',a,[i],index(i,()=>true),[],true))
+  //>'从不超过行数的最大二次幂 '+step+' 开始。'
+  for (; step; step=Math.floor(step/2)) {
+    const j=i+step
+    //>j>=bit.length?'候选 '+j+' 越界，步长减半。':'试探下标 '+j+'，区间和 '+bit[j]+(bit[j]<=y?' 可扣除。':' 超出剩余高度。'),j
+    if(j<bit.length && bit[j]<=y) {
+      y-=bit[j]
+      i=j
+      //>'扣除该段，已越过 '+i+' 行。'
+    }
+  }
+  //>i===bit.length-1?'已越过全部行，返回哨兵 '+i+'。':'首个可见行的零基下标为 '+i+'，行内偏移 '+y+' px。'
+  return i
+}
+// @call
+locate(bit,offset)
+/*END*/})
+const list1=['a','第一列 ID','1 3 7 9','严格升序，最多 12 个整数，可留空']
+add({id:'intersection',sec:'04.3',title:'倒排表双指针求交',summary:'两个有序文档列表只让较小的指针前移，找到同时出现的 ID。',fields:[list1,['b','第二列 ID','3 6 7','严格升序，最多 12 个整数，可留空']],alt:['1 2 5 6','3 4 8'],time:'O(m + n)',space:'O(1) 工作区',note:'每一步至少有一个指针右移。m 和 n 为列表长度，输出 k 个文档另需 O(k) 空间。',
+/*MODEL*/
+ const lists=[v.a,v.b].map(x=>nums(x,12,0,999,true))
+ check(lists.every(a=>a.every((x,i)=>!i||x>a[i-1])),'每列 ID 都应从小到大排列且不能重复。')
+ // @source
+function intersect(a:number[], b:number[]) {
+  let i=0, j=0
+  const out:number[]=[]
+  //~const show=(l,m)=>emit(l,m,{i,j,'命中':out.length},row('第一列',a,[i],[],index(i,()=>true),true)+row('第二列',b,[j],[],index(j,()=>true),true)+row('交集',out,[],out.map((_,k)=>k)))
+  //>'从两列的第一个元素开始。'
+  while (i<a.length && j<b.length) {
+    //~show(5,'比较 '+a[i]+' 与 '+b[j]+'。')
+    if (a[i]===b[j]) {
+      out.push(a[i])
+      i++; j++
+      //>'命中 '+out.at(-1)+'，两个指针都向后移。'
+    } else if (a[i]<b[j]) {
+      i++
+      //>'第一列较小，跳过 '+a[i-1]+'。'
+    } else {
+      j++
+      //>'第二列较小，跳过 '+b[j-1]+'。'
+    }
+  }
+  //>'一列已耗尽。交集为 '+(out.join('、')||'空集')+'。'
+  return out
+}
+// @call
+intersect(...lists)
+/*END*/})
+add({id:'invert',sec:'04.3',title:'中文倒排索引',summary:'按词建立文档列表，跳过单篇内的重复词，再查询一个词的命中项。',fields:[['docs','文档，用 | 分隔','广州 退款 | 上海 配送 | 广州 配送 | 广州 退款 退款','最多 6 篇，分词由浏览器完成'],['q','查找单词','退款','输入单个完整词']],alt:['前端 开发 | 前端 设计 | 前端 测试','后端'],time:'O(T + P + k)',space:'O(D + P + L)',note:'T 为分词和规范化成本，P 为不同词与文档的关联数，D 为不同词数，L 为最长文档的中间数据。哈希均摊按常数估算，读取 k 条结果另需 O(k)。',
+/*MODEL*/
+ check(typeof Intl.Segmenter==='function','需要支持 Intl.Segmenter 的浏览器。')
+ const docs=v.docs.split(/[|｜]/).map(s=>s.trim())
+ check(docs.length<=6&&docs.every(s=>s&&s.length<=20),'请提供 1 至 6 篇非空文档，每篇至多 20 个码元。')
+ const query=v.q.normalize('NFKC').toLowerCase().trim()
+ check(query&&query.length<=14,'请输入一个有效的查询词。')
+ // @source
+function inverted(docs:string[], query:string) {
+  const seg=new Intl.Segmenter('zh',{granularity:'word'})
+  const index=new Map<string,number[]>()
+  //~const show=(l,m,id=-1,t='')=>emit(l,m,{'文档数':docs.length,'已收录词':index.size,'命中':index.get(query)?.length||0},row('原始文档',docs,[id],[],[],true)+grid(['词项','文档 ID'],[...index].map(([k,a])=>[k,a.join(' · ')]),[[[...index.keys()].indexOf(t),0]]))
+  //>'先用 NFKC 归一化并转为小写，文档 ID 从 0 开始。'
+  docs.forEach((doc,id)=>{
+    const text=doc.normalize('NFKC').toLowerCase()
+    const seen=new Set<string>()
+    for (const t of seg.segment(text)) {
+      if (!t.isWordLike) continue
+      const word=t.segment
+      //~if(seen.has(word))show(10,'同一篇已经记录过“'+word+'”，跳过。',id,word)
+      if (seen.has(word)) continue
+      seen.add(word)
+      if (!index.has(word)) index.set(word,[])
+      index.get(word)!.push(id)
+      //>'将文档 '+id+' 追加到“'+word+'”的倒排列表。',id,word
+    }
+  })
+  //>'查询“'+query+'”，命中文档 '+(index.get(query)?.join('、')||'∅')+'。',-1,query
+  return index.get(query) ?? []
+}
+// @call
+inverted(docs,query)
+/*END*/})
+add({id:'edit',sec:'04.3',title:'Levenshtein 编辑距离',summary:'逐格比较插入、删除与替换。橙色是当前格，青绿色是可用的前驱。',fields:[['a','原字符串','算法手册','最多 10 个码点，可为空'],['b','目标串','算术册','最多 10 个码点，可为空']],alt:['kitten','sitting'],time:'O(mn + m + n)',space:'O(mn + m + n)',note:'本演示保留完整矩阵，便于检查转移。正文中的滚动数组把 DP 工作区缩至一行。m、n 按 Unicode 码点计算。',
+/*MODEL*/
+ check(Array.from(v.a).length<=10&&Array.from(v.b).length<=10,'每个字符串最多 10 个码点。')
+ // @source
+function distance(x:string,y:string) {
+  const a=Array.from(x), b=Array.from(y)
+  const d=Array.from({length:a.length+1},()=>
+    new Array<number>(b.length+1))
+  for(let i=0;i<=a.length;i++) d[i][0]=i
+  for(let j=0;j<=b.length;j++) d[0][j]=j
+  //~let ticks=0
+  //~const show=(l,m,i=0,j=0)=>emit(l,m,{'行 i':i,'列 j':j,'已转移':ticks},grid(['','∅',...b],d.map((r,k)=>[k?a[k-1]:'∅',...Array.from(r,z=>z??'')]),[[i,j+1]],i*j?[[i-1,j],[i-1,j+1],[i,j]]:[]))
+  //>'首行是插入代价，首列是删除代价。'
+  for(let i=1;i<=a.length;i++) {
+    for(let j=1;j<=b.length;j++) {
+      const cost=Number(a[i-1]!==b[j-1])
+      const del=d[i-1][j]+1, ins=d[i][j-1]+1
+      const diag=d[i-1][j-1]+cost
+      d[i][j]=Math.min(del,ins,diag)
+      //~ticks++
+      //>'删除 '+del+'，插入 '+ins+'，'+(cost?'替换 ':'保留 ')+diag+'。最小值为 '+d[i][j]+'。',i,j
+    }
+  }
+  //>'最少需要 '+d[a.length][b.length]+' 次编辑。',a.length,b.length
+  return d[a.length][b.length]
+}
+// @call
+distance(v.a,v.b)
+/*END*/})
+

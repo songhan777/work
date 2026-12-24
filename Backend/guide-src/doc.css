@@ -228,6 +228,13 @@ mark{background:#fbe696;color:#243042;border-radius:3px}
 .authlab output strong{white-space:nowrap;flex:none;font:700 22px var(--mono);color:var(--accent)}
 .authlab output[data-result="deny"]{background:var(--warm)}
 .authlab output[data-result="deny"] strong{color:var(--warn)}
+.reviewlab .gauges{margin:16px 0 0}
+.reviewlab .gauges div{border:1px solid var(--line)}
+.reviewlab output strong{font:700 18px var(--font)}
+#ch19 .bar b{min-width:0;overflow-wrap:anywhere}
+#ch19 pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:680px){.reviewlab output{align-items:flex-start;flex-direction:column;gap:5px}.reviewlab .gauges div:first-child{grid-column:auto}.reviewlab .gauges div:last-child{grid-column:span 2}}
+@media(max-width:420px){#ch19 pre code{font-size:12px}#ch19 .bar b{text-wrap:balance}}
 @media(max-width:600px){.authlab .budgetInputs{grid-template-columns:minmax(0,1fr)}.authlab label:first-child{grid-column:auto}}
 @media print{
  .authlab{display:none}

@@ -1,0 +1,220 @@
+// 第 04 章。只用公开输入输出做对照，不依赖 DOM 和第三方库。
+{
+  let total = 0
+  function check(
+    name: string, input: unknown, expected: unknown, run: () => unknown
+  ) {
+    let got: unknown
+    try {
+      got = run()
+    } catch (error) {
+      if (expected === "RangeError" && error instanceof RangeError) {
+        total++
+        return
+      }
+      throw new Error(name + " 意外抛错，输入 " + JSON.stringify(input),
+        { cause: error })
+    }
+    if (expected === "RangeError" ||
+        JSON.stringify(expected) !== JSON.stringify(got)) {
+      throw new Error(
+        name + " 失败，输入 " + JSON.stringify(input) +
+        "，预期 " + JSON.stringify(expected) +
+        "，实际 " + JSON.stringify(got)
+      )
+    }
+    total++
+  }
+  let last = 0
+  function report(topic: string) {
+    console.log(topic + "通过，共 " + (total - last) + " 组")
+    last = total
+  }
+  let seed = 20260404
+  function pick(n: number) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return Math.floor((seed / 2 ** 32) * n)
+  }
+
+  // 固定行高。用逐行求交集的慢方法，核对常数时间的窗口公式。
+  type WindowArgs = [number, number, number, number, number]
+  const cases: [WindowArgs, [number, number, number] | "RangeError"][] = [
+    [[10, 40, 85, 100, 1], [1, 6, 40]],
+    [[100000, 40, 200, 800, 5], [0, 30, 0]],
+    [[1000000, 40, 40000000, 80, 0], [999998, 1000000, 39999920]],
+    [[6, 40, -1, 40, 0], [0, 1, 0]],
+    [[6, 40, 40, 40, 0], [1, 2, 40]],
+    [[2, 40, 40, 180, 0], [0, 2, 0]],
+    [[0, 40, 0, 100, 2], [0, 0, 0]],
+    [[4, 40, 9, 0, 3], [0, 0, 0]],
+    [[4, 0, 0, 50, 1], "RangeError"]
+  ]
+  for (const [args, v] of cases) {
+    const expected = v === "RangeError" ? v : {
+      start: v[0], end: v[1], top: v[2]
+    }
+    check("rowWindow", args, expected, () => rowWindow(...args))
+  }
+  for (let round = 0; round < 1024; round++) {
+    // 以四分之一像素为单位，排除浮点表示本身的舍入差异。
+    const n = 1 + pick(50), h = (1 + pick(160)) / 4
+    const y = pick(n * h * 4 + 100) / 4 - 10
+    const height = (1 + pick(500)) / 4, b = pick(8)
+    const pos = Math.max(0, Math.min(y, n * h - height))
+    const ids: number[] = []
+    for (let i = 0; i < n; i++) {
+      if (i * h < pos + height && (i + 1) * h > pos) ids.push(i)
+    }
+    const start = Math.max(0, ids[0] - b)
+    const end = Math.min(n, ids[ids.length - 1] + 1 + b)
+    const args: WindowArgs = [n, h, y, height, b]
+    check("rowWindow", args, { start, end, top: start * h },
+      () => rowWindow(...args))
+  }
+  report("固定行高窗口")
+
+  // 树状数组。prefix 仅接收 0 到 n 的整数，更新后每行仍为正高。
+  const example = new Heights([20, 35, 25, 40])
+  check("Heights.prefix", [20, 35, 25, 40], [0, 20, 55, 80, 120],
+    () => [0, 1, 2, 3, 4].map(i => example.prefix(i)))
+  const offsets = [0, 19, 20, 54, 55, 80, 120, 121]
+  check("Heights.locate", offsets, [0, 0, 1, 1, 2, 3, 4, 4],
+    () => offsets.map(y => example.locate(y)))
+  example.add(0, 6)
+  example.add(1, 9)
+  check("滚动锚定", [26, 44, 25, 40], [70, 2],
+    () => [example.prefix(2), example.locate(70)])
+  for (const i of [-1, 0.5, 4]) {
+    check("Heights.add", [i, 1], "RangeError", () => example.add(i, 1))
+  }
+  const empty = new Heights([])
+  check("空高度表", [], [0, 0], () => [empty.prefix(0), empty.locate(0)])
+  for (let round = 0; round < 128; round++) {
+    const a = Array.from({ length: 1 + pick(32) }, () => 1 + pick(40))
+    const initial = [...a], changes: number[][] = []
+    const tree = new Heights([...a])
+    for (let step = 0; step < 8; step++) {
+      const i = pick(a.length), delta = 1 + pick(40) - a[i]
+      const input = { initial, changes }
+      changes.push([i, delta])
+      a[i] += delta
+      const prefix = [0]
+      for (const h of a) prefix.push(prefix[prefix.length - 1] + h)
+      check("Heights.add / prefix", input, prefix, () => {
+        tree.add(i, delta)
+        return prefix.map((_, j) => tree.prefix(j))
+      })
+      // 一组中检查每个边界和前一行的最后半个像素，外加越过总高。
+      const ys = [0], expected = [0]
+      for (let j = 1; j < prefix.length; j++) {
+        ys.push(prefix[j] - 0.5, prefix[j])
+        expected.push(j - 1, j)
+      }
+      ys.push(prefix[a.length] + 1)
+      expected.push(a.length)
+      check("Heights.locate", { ...input, ys }, expected,
+        () => ys.map(y => tree.locate(y)))
+    }
+  }
+  report("变高行与滚动锚定")
+
+  // 词边界用空格显式隔开，不要求所有 ICU 版本采用同一中文词典。
+  const sample = "ＡＰＩ api API，广 广 １２ 12"
+  check("terms", sample, ["api", "广", "12"], () => terms(sample))
+  check("terms", "，。！", [], () => terms("，。！"))
+  check("invert", [], [], () => [...invert([])])
+  const names = ["ＡＰＩ API", "", "api CAT", "CAT"]
+  check("invert", names, [["api", [0, 2]], ["cat", [2, 3]]],
+    () => [...invert(names)])
+  const words = [
+    ["ＡＰＩ", "api"], ["Api", "api"], ["广", "广"],
+    ["ＣＡＴ", "cat"], ["12", "12"], ["１２", "12"]
+  ]
+  for (let round = 0; round < 256; round++) {
+    const docs = Array.from({ length: pick(14) }, () =>
+      Array.from({ length: pick(8) }, () => words[pick(words.length)]))
+    const raw = docs.map(doc => doc.map(pair => pair[0]).join(" "))
+    const keys = [...new Set(docs.flat().map(pair => pair[1]))]
+    // 朴素反查每个词出现在哪些文档，重复词每篇只计一次。
+    const oracle = keys.map(key => [key, docs.flatMap((doc, id) =>
+      doc.some(pair => pair[1] === key) ? [id] : [])])
+    check("terms + invert", raw, oracle, () => [...invert(raw)])
+  }
+  report("分词规范化与倒排索引")
+
+  // 码点级编辑距离。对短串穷举，从开头递归尝试删除、插入、替换。
+  const pairs: [string, string, number][] = [
+    ["上诲", "上海", 1], ["kitten", "sitting", 3],
+    ["", "🌱", 1], ["ab", "ba", 2], ["e\u0301", "é", 2]
+  ]
+  for (const [x, y, d] of pairs) {
+    check("editDistance", [x, y], d, () => editDistance(x, y))
+  }
+  function brute(x: string[], y: string[], i = 0, j = 0): number {
+    if (i === x.length) return y.length - j
+    if (j === y.length) return x.length - i
+    if (x[i] === y[j]) return brute(x, y, i + 1, j + 1)
+    return 1 + Math.min(
+      brute(x, y, i + 1, j),
+      brute(x, y, i, j + 1),
+      brute(x, y, i + 1, j + 1)
+    )
+  }
+  const strings: string[] = []
+  function enumerate(prefix: string, left: number) {
+    strings.push(prefix)
+    if (left === 0) return
+    for (const c of ["中", "A", "🌱"]) enumerate(prefix + c, left - 1)
+  }
+  enumerate("", 4)
+  for (const x of strings) {
+    for (const y of strings) {
+      check("editDistance", [x, y], brute([...x], [...y]),
+        () => editDistance(x, y))
+    }
+  }
+  report("编辑距离")
+
+  // 仅生成经过校验的有序森林，折叠祖先应隐藏所有后代。
+  const kids = new Map([["A", ["B", "C"]], ["B", ["D", "E"]]])
+  check("visibleTree", "空树", [],
+    () => visibleTree([], new Map(), new Set()))
+  check("visibleTree", "只展开 B", [{ id: "A", depth: 0 }],
+    () => visibleTree(["A"], kids, new Set(["B"])))
+  check("visibleTree", "展开 A、B，另有根 F", [
+    { id: "A", depth: 0 }, { id: "B", depth: 1 },
+    { id: "D", depth: 2 }, { id: "E", depth: 2 },
+    { id: "C", depth: 1 }, { id: "F", depth: 0 }
+  ], () => visibleTree(["A", "F"], kids, new Set(["A", "B"])))
+  for (let round = 0; round < 512; round++) {
+    const roots: string[] = [], children = new Map<string, string[]>()
+    const open = new Set<string>(), n = pick(48)
+    for (let i = 0; i < n; i++) {
+      const id = String(i), parent = pick(i + 1)
+      if (parent === i) roots.push(id)
+      else children.get(String(parent))!.push(id)
+      children.set(id, [])
+      if (pick(3) !== 0) open.add(id)
+    }
+    const expected: { id: string, depth: number }[] = []
+    function walk(ids: string[], depth: number) {
+      for (const id of ids) {
+        expected.push({ id, depth })
+        if (open.has(id)) walk(children.get(id)!, depth + 1)
+      }
+    }
+    walk(roots, 0)
+    check("visibleTree", { roots, children: [...children], open: [...open] },
+      expected, () => visibleTree(roots, children, open))
+  }
+  const depth = 12000
+  const chain = new Map<string, string[]>()
+  for (let i = 0; i < depth - 1; i++) chain.set(String(i), [String(i + 1)])
+  check("visibleTree", { chainLength: depth }, [depth, -1], () => {
+    const rows = visibleTree(["0"], chain, new Set(chain.keys()))
+    return [rows.length, rows.findIndex((r, i) =>
+      r.id !== String(i) || r.depth !== i)]
+  })
+  report("可见树与万层链")
+  console.log("第 04 章自检全部通过，合计 " + total + " 组")
+}

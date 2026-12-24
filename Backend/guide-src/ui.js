@@ -130,16 +130,33 @@ function showOrderAccess(){
 }
 $('#authlab').addEventListener('change',showOrderAccess)
 showOrderAccess()
+function showEventReview(){
+ const qty=$('#eventQty').value==='fixed'?1:2
+ const deep=$('#eventTest').value==='payload'
+ const [label,detail]=qty!==2
+   ?deep?['已拦截','断言失败。预期 2 件，事件只写了 1 件。把事件数量改为按订单写入，再做复验。']
+        :['漏检','测试通过，但事件只写了 1 件。切换断言，检查事件内容。']
+   :deep?['通过','本例中，事件条数和购买内容都正确。再切回固定写入 1 件，确认错误能被拦截。']
+        :['覆盖不足','当前数量正确，但测试只数事件。即使把数量改成 1 件，测试也会通过。']
+ $('#payloadQty').textContent=qty+' 件'
+ const panel=$('#reviewlab output')
+ panel.dataset.result=qty===2&&deep?'ok':'deny'
+ $('strong',panel).textContent=label
+ $('span',panel).textContent=detail
+}
+$('#reviewlab').addEventListener('change',showEventReview)
+showEventReview()
 const clean=s=>s.replace(/\s+/g,' ').trim()
 const records=sections.map(s=>{
  const a=s.closest('article')
  const heading=clean($('h2',a).firstChild.textContent+'  '+$('h2',a).lastChild.textContent+'  /  '+title(s))
  const text=clean((s===$('section',a)?$('.lead',a).textContent+' ':'')+s.textContent)
  const samples=$$('.sample',s).map(n=>{
-   const text=clean(n.textContent)
-   return {id:n.id,text,lower:text.toLowerCase()}
+   const file=clean($('.bar b',n).textContent)
+   const text=clean(file+' '+$('pre code',n).textContent)
+   return {id:n.id,file:file.toLowerCase(),text,lower:text.toLowerCase()}
  })
- return {id:s.id,heading,text,all:(heading+' '+text).toLowerCase(),samples}
+ return {id:s.id,heading,topic:title(s).toLowerCase(),text,all:(heading+' '+text).toLowerCase(),samples}
 })
 records.push({id:'refs',heading:'官方参考资料',text:$('#refs').textContent,all:$('#refs').textContent.toLowerCase()})
 function mark(str,key){
@@ -151,14 +168,17 @@ function mark(str,key){
 }
 function search(){
  const keys=clean(q.value.toLowerCase()).split(' ').filter(Boolean),key=keys[0]||''
- const found=key?records.filter(r=>keys.every(k=>r.all.includes(k))).sort((a,b)=>Number(b.heading.toLowerCase().includes(key))-Number(a.heading.toLowerCase().includes(key))):records.filter(r=>['s3-1','s4-1','s8-2','s11-3','s13-3','s15-4','s16-4','s16-7','s17-1','s17-2','s17-3','s17-4','s17-5','s17-6','s18-2','s18-4','s18-5'].includes(r.id))
+ const fileHit=s=>keys.some(k=>s.file===k||s.file.endsWith('/'+k))
+ const rank=r=>r.samples?.some(fileHit)?3:keys.every(k=>r.topic?.includes(k))?2:Number(r.heading.toLowerCase().includes(key))
+ const found=key?records.filter(r=>keys.every(k=>r.all.includes(k))).sort((a,b)=>rank(b)-rank(a)):records.filter(r=>['s3-1','s4-1','s8-2','s11-3','s13-3','s15-4','s16-4','s16-7','s17-1','s17-2','s17-3','s17-4','s17-5','s17-6','s18-2','s18-4','s18-5','s19-3','s19-4','s19-8'].includes(r.id))
  const meta=document.createElement('small')
  meta.textContent=key?(found.length?'找到 '+found.length+' 个相关小节':'没有匹配的小节，请尝试更短的词。'):'常用章节'
  matches.replaceChildren(meta)
  for(const {heading,text,id,samples=[]} of found){
    const headingLower=heading.toLowerCase()
    const terms=keys.filter(k=>!headingLower.includes(k))
-   const codeMatch=terms.length?samples.find(s=>terms.every(k=>s.lower.includes(k))):null
+   const candidates=terms.length?samples.filter(s=>terms.every(k=>s.lower.includes(k))):[]
+   const codeMatch=candidates.find(fileHit)??candidates[0]
    const snippet=codeMatch?.text??text,term=terms[0]||key
    const p=Math.max(0,snippet.toLowerCase().indexOf(term)-32)
    const a=document.createElement('a'),sub=document.createElement('small')
@@ -194,6 +214,11 @@ async function copy(btn){
  $('span',btn).textContent='已复制';setTimeout(()=>$('span',btn).textContent='复制',1700)
  }
 }
+function sizeDiagram(drawing){
+ drawing.style.width=(scale*100)+'%'
+ drawing.style.minWidth=(scale*Number(drawing.dataset.baseMin))+'px'
+ drawing.style.marginInline='auto'
+}
 function enlarge(fig){
  const clone=$('.drawing',fig).cloneNode(true)
  const marker=$('marker',clone)
@@ -204,9 +229,11 @@ function enlarge(fig){
  zoom.showModal()
  const art=$('#art')
  const usable=art.clientWidth-2*parseFloat(getComputedStyle(art).paddingLeft)
+ const baseMin=parseFloat(getComputedStyle(clone).minWidth)||0
+ clone.dataset.baseMin=String(baseMin)
  const view=clone.viewBox.baseVal
- scale=Math.max(.5,Math.min(1,Math.max(620,(innerHeight*.72-40)*view.width/view.height)/Math.max(usable,620)))
- clone.style.width=(scale*100)+'%';clone.style.marginInline='auto'
+ scale=Math.max(.5,Math.min(1,Math.max(baseMin,(innerHeight*.72-40)*view.width/view.height)/Math.max(usable,baseMin)))
+ sizeDiagram(clone)
  art.scrollTop=art.scrollLeft=0
 }
 let sold=0
@@ -249,7 +276,7 @@ document.addEventListener('click',e=>{
  }
  if(op==='larger'||op==='smaller'){
    scale=Math.min(3,Math.max(.5,scale+(op==='larger'?.25:-.25)))
-   const d=$('.drawing',zoom);d.style.width=scale*100+'%';d.style.minWidth=scale*620+'px'
+   sizeDiagram($('.drawing',zoom))
  }
  if(['new','replay','alter','reset'].includes(op))simulate(op)
 })

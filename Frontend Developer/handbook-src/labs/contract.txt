@@ -1,0 +1,26 @@
+本文件由构建器包在独立函数内执行，无需 import、export，不接触 DOM。用以下 API 定义多个演示
+
+add({
+ id:'binary', sec:'01.2', title:'下界二分', summary:'在非降序数组中定位第一个不小于目标的值。', // 简明，标题不含章节
+ fields:[['a','有序数组','1, 3, 4','升序，最多 14 个数'],['x','目标','3','整数']], // 2~4 为宜，1也可。所有值为字符串，提示会展示
+ alt:['1 1 2 4','2'], // 必填，第二组有教育意义的有效参数，与 fields 顺序对应 
+ time:'O(log n)', space:'O(1)', note:'每次舍弃约一半区间，只保存三个下标。', // 解释复杂度假设、符号，时间空间各尽量<=25字 
+ code:`function ... {
+  ...
+}`, // 多行可复制的完整 TypeScript 实现，不用外部库，尽量小于 54 列，长行会自动换行，函数名英文。同算法一致，可用教学子集并准确注释 
+ run(v,emit) {
+   const a=nums(v.a,14,-99,99), x=int(v.x,-99,99,'目标')
+   check(a.every((n,i)=>!i||n>=a[i-1]),'数组需要非降序')
+   emit(1,'文字描述当前步骤',{'左端':0,'右端':a.length},row('原数组',a,[0],[],[],true))
+   // 每步调用 emit(line, msg, stats, html) 。line 是代码行号1开始（code.trim后）或行号数组，msg 是纯文字，stats 是 2~4 个动态计数或变量（短键短值，自动转义），html 是字符串。首帧非空、末帧明确结果；不要给全体帧相同代码行号。限制输入和帧数避免超限（每演示≤450帧，典型10~35帧），校验无效数据。 
+ }
+})
+共享函数（直接调用）：
+esc(s) HTML转义，任何进入 html 和 SVG 的用户数据必须转义；避免用户可控 URL、属性、eval。
+check(condition,'中文错误信息') 若为假抛出 Error
+int(s,min,max,label='数值') 严格带符号整数，自动 trim，含边界
+nums(s,maxLen=16,min=-99,max=99,allowEmpty=false) 逗号(中英)、空白分隔的整数列表，自动校验
+row(label,values,hot=[],done=[],dim=[],indexed=false) 返回 HTML 字符串。标题为 label（可空），values 是数字或字符串数组，自带转义，hot/done/dim 是高亮的0基下标数组，优先级 hot(橙)>done(青绿)>dim(淡)，indexed 开启下标。空列表显示 ∅。多行可用 + 拼接。 
+grid(cols,rows,hot=[],done=[]) HTML 小矩阵，cols 为表头数组，rows 为行二维数组(不含表头)，高亮参数各为 [[r,c],...] 坐标，0基不含表头，均自动转义。
+svg(width,height,body,label='算法示意图') 返回自适应 SVG 字符串，viewBox 0 0 width height；body 内容手写，默认文字深蓝 #163349，默认文字居中 14px，推荐 480×180~230，青绿 #08766b、珊瑚橙 #c0542b、浅青 #d8f2eb、灰蓝 #e4ebf1。可用 row/grid 做说明。容器桌面宽约 500~650px，最小窄屏可滚动。
+自定义帮助函数仅本文件内有效，避免定义名为 add/row/grid/esc/check/nums/int/svg。手册正文里的三组旧演示仍保留简版，请首个下界二分演示 id 用 binary。禁止 JSX、第三方库、脚本标签。后续主编会写 shared.js 供测试。

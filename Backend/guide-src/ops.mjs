@@ -5,6 +5,13 @@ const fig = id => ({type:'fig',id})
 const check = (...items) => ({type:'check',items})
 const list = (...items) => ({type:'list',ordered:true,items})
 
+// 发布工作流和独立 PR 工作流对就绪状态使用相同的验收条件。
+export const ciReady=String.raw`          status=$(curl -fsS --retry 8 --retry-delay 1 --retry-connrefused \
+            --max-time 3 -o "$RUNNER_TEMP/ready.json" -w '%{http_code}' \
+            http://127.0.0.1:3000/health/ready)
+          test "$status" = 200
+          jq -e -s 'length == 1 and .[0].ok == true' "$RUNNER_TEMP/ready.json"`
+
 const tests = {
   id:10, title:'测试与质量保障',
   lead:'把“不会多扣一件货”写成能反复运行的断言。先测业务规则，再把数据库、身份校验和真实网络逐层加回来。',
@@ -34,24 +41,26 @@ const tests = {
     code('ts','test/amount.spec.ts',`import { expect, test } from '@jest/globals'
 import { amountCents } from '../src/amount'
 
-test('两盒茶的金额以分记录', () => {
-  expect(amountCents(2500, 2)).toBe(5000)
-})
-test.each([[2500, 0], [2500, 1.5], [-1, 2], [2_000_000_000, 2]])(
+test.each([[2500, 1, 2500], [2500, 2, 5000], [40_000_000, 50, 2_000_000_000]])(
+  '按分计算单价 %i、数量 %i 的总额',
+  (price, qty, total) => expect(amountCents(price, qty)).toBe(total)
+)
+test.each([[2500, 0], [2500, 51], [2500, 1.5], [-1, 2], [40_000_001, 1], [2_000_000_000, 2]])(
   '拒绝不合法的单价 %i 或数量 %f',
   (price, qty) => expect(() => amountCents(price, qty)).toThrow(RangeError)
 )`),
     code('js','jest.config.cjs',`module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
-  testMatch: ['<rootDir>/test/**/*.spec.ts'],
+  roots: ['<rootDir>/src', '<rootDir>/test'],
+  testMatch: ['**/test/**/*.spec.ts'],
   transform: { '^.+[.]tsx?$': ['ts-jest', {
     tsconfig: { rootDir: '.', module: 'CommonJS', esModuleInterop: true }
   }] },
   collectCoverageFrom: ['src/amount.ts'],
   coverageThreshold: { global: { lines: 90, branches: 75 } }
 }`),
-    '执行 `npx jest test/amount.spec.ts --coverage`，应有 5 个用例通过。覆盖率门槛只针对提取的函数，是演示值。把计价公式故意改错一次，确认测试能发现，再恢复原实现。如果测试仍通过，先修正断言。参考 [Jest 配置](https://jestjs.io/docs/configuration)。'
+    '执行 `npx jest test/amount.spec.ts --coverage`，应有 9 个用例通过，含 3 组合法输入与 6 组拒绝路径。覆盖率门槛只针对提取的函数，是演示值。把计价公式故意改错一次，确认测试能发现，再恢复原实现。如果测试仍通过，先修正断言。参考 [Jest 配置](https://jestjs.io/docs/configuration)。'
   ]},
   {title:'用真实请求验证幂等与事务',blocks:[
     '这里让 Supertest 访问本机正在运行的服务，用同一个用户和同一个键同时下单。用 `npm run seed` 初始化实验用户。每次测试新建一个单价 2 500 分、库存 10 的规格，保留本轮订单便于复核。确保 API 与断言连接同一个独立本地库。',
@@ -173,6 +182,7 @@ run().finally(() => db.$disconnect())`),
     '测新单写入时，改用每次迭代唯一的键、多用户和多种商品，预置足量库存。分别记录热销单品和均匀流量两组结果。逐级加压时，一旦触及约定错误预算或资源上限就停，记录恢复时间和未完成请求数。'
   ]},
   {title:'代码评审与上线准入',blocks:[
+    '准备评审一笔具体变更时，可先做[两件商品的漏检实验](#s19-1)，再逐项核对[人工评审清单](#s19-3)。[AI 评审提示词](#s19-4)和[合并门禁模板](#s19-8)可以直接复制。',
     check('评审者能从需求追到测试断言，越权、重复提交和库存不足均有反例。','数据库约束已在真实 PostgreSQL 验证，旧服务仍能读写迁移后的表。','在干净环境重建依赖并通过类型检查、构建、冒烟和本次变更相关的回归测试。','压测报告注明机器规格、数据量、预热过程、错误率、P95 与 P99，附上一版本对照。','已指定发布值守人，写明触发回滚的条件和回滚后的复验方法。')
   ]}]
 }
@@ -492,10 +502,12 @@ GRANT SELECT, INSERT ON TABLE public."Order", public."Outbox" TO shop_api;`),
     '配置依据可查阅 [GitHub 环境保护](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) 和 [镜像发布指南](https://docs.github.com/en/actions/how-tos/use-cases-and-examples/publishing-packages/publishing-docker-images)。'
   ]},
   {title:'GitHub Actions 完整工作流',blocks:[
+    '如果暂时只做 PR 检查，可选用[第 19 章的独立工作流](#s19-8)。它要求先配置 lint 和格式检查，不含镜像推送或部署任务。',
     '示例假定 main 为发布分支，执行器与目标均使用 Linux amd64。PR 任务的仓库令牌只授予读取内容的权限。主分支的发布工作流串行执行，[默认并发策略](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)可能由更新的提交替换仍在排队的任务。临时数据库服务使用一次性测试参数，真实环境的连接串由集群保管。',
     code('yaml','.github/workflows/release.yml',`name: shop-api
 on:
   pull_request:
+  merge_group:
   push:
     branches: [main]
 permissions:
@@ -547,7 +559,7 @@ jobs:
           node dist/main.js &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
-          curl -fsS --retry 8 --retry-delay 1 --retry-connrefused http://127.0.0.1:3000/health/ready
+${ciReady}
           npm test
           npm run test:security
           node scripts/race.mjs

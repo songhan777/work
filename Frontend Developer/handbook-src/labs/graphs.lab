@@ -1,0 +1,249 @@
+// 统一解析有向图与权重，绘制正向和反向边。
+const base=['edges','有向边','AB AC BD CD CE DE','如 AB 表示 A→B，单字母表示孤点，最多 8 点']
+const start=['start','起点','A','一个英文字母，须在图中']
+function parse(v,weighted=false){
+  const adj=new Map(), links=[]
+  for(const raw of v.edges.trim().toUpperCase().split(/[\s,，]+/)){
+    const m=raw.match(weighted?/^([A-Z])(?:>?([A-Z]):(\d{1,2}))?$/:/^([A-Z])(?:>?([A-Z]))?$/)
+    check(m,weighted?'带权边请用 AB:4，权重为 0 至 99。':'有向边请用 AB 或 A>B，边之间用空格隔开。')
+    const [,a,b,w]=m
+    for(const n of [a,b])if(n&&!adj.has(n))adj.set(n,[])
+    if(!b)continue
+    check(!links.some(e=>e[0]===a&&e[1]===b),'请去掉重复边 '+a+b)
+    adj.get(a).push(weighted?[b,+w]:b)
+    links.push([a,b,w])
+  }
+  check(adj.size<=8&&links.length<=16,'最多 8 个节点和 16 条边。')
+  const names=[...adj.keys()], src=(v.start||'').trim().toUpperCase()
+  if('start'in v)check(adj.has(src),'起点必须是图中的节点。')
+  const xy=names.map((_,i)=>{
+    const a=2*Math.PI*i/names.length
+    return names.length===1?[228,116]:[230-162*Math.cos(a),119-85*Math.sin(a)]
+  })
+  function draw(hot,done=[],edge='',labels={},pending=[]){
+    const pos=n=>xy[names.indexOf(n)]
+    const paths=links.map(([a,b,w])=>{
+      const [x,y]=pos(a), [u,t]=pos(b)
+      const active=edge===a+b
+      const color=active?'#c0542b':done.includes(a)?'#68aaa1':'#8ca4b6'
+      const len=Math.hypot(t-y,u-x)||1,dx=(u-x)/len,dy=(t-y)/len
+      const m=links.some(e=>e[0]===b&&e[1]===a)?29:3
+      const cx=(x+u)/2-dy*m,cy=(y+t)/2+dx*m
+      const loop=a===b, sign=x>230?1:-1
+      const theta=loop?(sign>0?Math.PI*.8:Math.PI*.2):Math.atan2(t-cy,u-cx)
+      const ex=loop?x+sign*16:u-20*Math.cos(theta),ey=loop?y-9:t-20*Math.sin(theta)
+      const path=loop?`M${x} ${y}c${50*sign} 30 ${54*sign} -63 ${16*sign} -9`:`M${x} ${y} Q${cx} ${cy} ${ex} ${ey}`
+      const mx=loop?x+36*sign:(x+2*cx+u)/4,my=loop?y-20:(y+2*cy+t)/4
+      return `<path d="${path}" fill="none" stroke="${color}" stroke-width="${active?3:1.6}"/><path d="M0 0 L-9 4 L-9 -4Z" transform="translate(${ex} ${ey}) rotate(${theta*180/Math.PI})" fill="${color}"/>`+
+        (w?`<circle cx="${mx}" cy="${my}" r="10" fill="#fff"/><text x="${mx}" y="${my+4}" font-size="13">${+w}</text>`:'')
+    })
+    const nodes=names.map((n,i)=>{
+      const [x,y]=xy[i],c=hot===n?'#bf5027':done.includes(n)?'#08766b':pending.includes(n)?'#d5eee9':'#f0f5f9'
+      return `<circle cx="${x}" cy="${y}" r="18" fill="${c}" stroke="${hot===n||done.includes(n)?c:'#8aabb5'}"/><text x="${x}" y="${y+5}" font-weight="bold" fill="${hot===n||done.includes(n)?'white':'#17374b'}">${n}</text>`+(labels[n]!==undefined?`<rect x="${x+12}" y="${y-27}" width="32" height="18" rx="5" fill="#17374b"/><text x="${x+28}" y="${y-14}" font-size="12" fill="white">${esc(labels[n])}</text>`:'')
+    })
+    return svg(460,238,paths.join('')+nodes.join(''),'有向图，橙色为当前节点，深绿为已处理节点')
+  }
+  return {adj,src,draw,names,links}
+}
+const treeCost='邻接表含 V 个顶点、E 条边。每点至多发现一次，每条可达边检查一次。空间不计输入图。'
+add({id:'bfs',sec:'01.6',title:'广度优先搜索 BFS',summary:'沿有向边按层扩展，角标是起点到各节点的最少边数。',fields:[base,start],alt:['AB BC CA CD E','B'],time:'O(V + E)',space:'O(V)',note:treeCost,
+/*MODEL*/
+ const {adj,src,draw}=parse(v)
+ // @source
+function bfs(g: Map<string,string[]>, s: string) {
+  const q = [s], dist = new Map([[s, 0]])
+  //~let head=0, scans=0
+  //~const show=(l,msg,node='',edge='')=>emit(l,msg,{'已发现':dist.size,'检查边':scans,'待出队':q.length-head},draw(node,q.slice(0,head),edge,Object.fromEntries(dist),q)+row('队首 → 队尾',q.slice(head))+row('出队顺序',q.slice(0,head)))
+  //>'起点 '+s+' 入队，距离为 0。',s
+  for (let i = 0; i < q.length; i++) {
+    const a = q[i]
+    //~head=i+1
+    //>'取出 '+a+'，依次检查出边。',a
+    for (const b of g.get(a)!) {
+      //~scans++
+      //~if(dist.has(b))show(6,b+' 已经发现，跳过重复入队。',a,a+b)
+      if (dist.has(b)) continue
+      dist.set(b, dist.get(a)! + 1)
+      q.push(b)
+      //>b+' 第一次被发现，距离 '+dist.get(b)+'，加入队尾。',b,a+b
+    }
+  }
+  //> '遍历结束。出队顺序为 '+q.join(' → ')+'，未标距离的节点不可达。'
+  return dist
+}
+// @call
+bfs(adj,src)
+/*END*/})
+add({id:'dfs',sec:'01.6',title:'深度优先搜索 DFS',summary:'沿当前分支深入，走到尽头后按调用栈回退。',fields:[base,start],alt:['AB BC CA CD E','C'],time:'O(V + E)',space:'O(V)',note:treeCost+'递归栈最深为 V 层。大型深树宜用显式栈。结果给出先序与后序。局部数组存储均计入线性空间。',
+/*MODEL*/
+ const {adj,src,draw}=parse(v)
+ // @source
+function dfs(g: Map<string,string[]>, s: string) {
+  const seen = new Set<string>()
+  const post: string[] = []
+  //~const stack=[]
+  //~const show=(l,msg,node='',edge='')=>emit(l,msg,{'深度':stack.length,'发现':seen.size,'退出':post.length},draw(node,post,edge,Object.fromEntries([...seen].map((x,i)=>[x,i+1])),stack)+row('调用栈 · 右侧为栈顶',stack)+row('后序',post))
+  function visit(a: string) {
+    seen.add(a)
+    //~stack.push(a)
+    //>'进入 '+a+'。角标记录第几次发现新节点。',a
+    for (const b of g.get(a)!) {
+      //>^seen.has(b)?b+' 已访问，避免沿环反复递归。':'准备从 '+a+' 深入 '+b+'。',a,a+b
+      if (!seen.has(b)) visit(b)
+    }
+    post.push(a)
+    //~stack.pop()
+    //>'退出 '+a+'，'+(stack.length?'回到 '+stack.at(-1)+'。':'栈已清空。')
+  }
+  //>^'从 '+s+' 开始，只走起点可达的节点。',s
+  visit(s)
+  //>'先序 '+[...seen].join(' → ')+'。后序 '+post.join(' → ')+'。'
+  return { pre: [...seen], post }
+}
+// @call
+dfs(adj,src)
+/*END*/})
+add({id:'dijkstra',sec:'01.6',title:'Dijkstra 非负权最短路',summary:'每轮确定距离最小的未定节点，观察松弛如何改写暂定距离。',fields:[['edges','带权有向边','AB:2 AC:9 BC:3 BD:7 CD:1 DE:2','AB:2 代表 A→B 权重 2，最多 8 点'],start],alt:['AB:8 AC:2 CB:2 BD:0 ED:2','A'],time:'O(V² + E)',space:'O(V)',note:'演示用线性扫描选最小值，最多 V 轮，每轮检查 V 个点。只支持非负权。手册的索引堆实现可将选取和改键降至对数级。',
+/*MODEL*/
+ const {adj,src,draw,names}=parse(v,true)
+ const fmt=n=>n===Infinity?'∞':n
+ // @source
+function shortest(
+  g: Map<string,[string,number][]>, s: string
+) {
+  const d = new Map<string,number>()
+  const fixed = new Set<string>()
+  for (const v of g.keys()) d.set(v, Infinity)
+  d.set(s, 0)
+  //~let count=0
+  //~const show=(l,msg,node='',edge='')=>emit(l,msg,{'已确定':fixed.size,'松弛成功':count},draw(node,[...fixed],edge,Object.fromEntries([...d].map(([k,v])=>[k,fmt(v)])))+row('暂定距离',names.map(x=>x+' · '+fmt(d.get(x))),[names.indexOf(node)],names.map((x,i)=>fixed.has(x)?i:-1)))
+  //>'除起点外，所有暂定距离都是无穷大。',s
+  while (true) {
+    let u = '', best = Infinity
+    for (const [v,x] of d)
+      if (!fixed.has(v) && x < best) {
+        u = v
+        best = x
+      }
+    if (!u) break
+    fixed.add(u)
+    //>'确定 '+u+' 的最短距离 '+best+'。',u
+    for (const [v,w] of g.get(u)!) {
+      const cand = best + w
+      //>best+' + '+w+' = '+cand+'，'+(cand<d.get(v)?'找到更短路径。':'无法改善 '+v+'。'),u,u+v
+      if (cand < d.get(v)!) {
+        d.set(v, cand)
+        //~count++
+        //>'更新 '+v+' 的暂定距离为 '+cand+'。',v,u+v
+      }
+    }
+  }
+  //>'已确定 '+fixed.size+' 个可达点。'+(d.size-fixed.size)+' 个点不可达。'
+  return d
+}
+// @call
+shortest(adj,src)
+/*END*/})
+add({id:'graph',sec:'06.3',title:'Kahn 拓扑重算',summary:'先找受影响的子图，再按入度执行。切换示例可观察循环引用与下游阻塞。',fields:[['edges','依赖边','AB AC BD CD DE','AB 表示 B 依赖 A，最多 8 个单字母节点'],['start','发生变化','A','从这个节点向下游传播']],alt:['AB AC BD CD DE DB','A'],time:'O(Vd + Ed)',space:'O(Vd)',note:'Vd、Ed 是受影响的节点与出边数量。可达性、计数、出队各扫一遍。残留点可能只在环的下游，可通过强连通分量细分。',
+/*MODEL*/
+ const {adj,src,draw}=parse(v)
+ // @source
+function plan(g: Map<string,string[]>, s: string) {
+  const dirty = new Set([s])
+  //~let i=0
+  //~const show=(l,msg,node='',edge='',q=[],need=new Map())=>emit(l,msg,{'受影响':dirty.size,'已出队':i,'就绪':q.length-i},draw(node,q.slice(0,i),edge,Object.fromEntries(need),[...dirty])+row('待执行',q.slice(i))+row('执行顺序',q.slice(0,i)))
+  //>'只重算 '+s+' 和沿出边可达的节点。',s
+  for (const a of dirty)
+    for (const b of g.get(a)!) {
+      dirty.add(b)
+      //>a+' 影响 '+b+'，加入待重算集合。',b,a+b
+    }
+  const need = new Map<string,number>()
+  for (const a of dirty) need.set(a, 0)
+  for (const a of dirty)
+    for (const b of g.get(a)!)
+      need.set(b, need.get(b)! + 1)
+  const q = [...dirty].filter(a => !need.get(a))
+  //>'角标为子图内入度。入度为零的节点可以执行。','','',q,need
+  for (let j = 0; j < q.length; j++) {
+    const a = q[j]
+    //~i=j+1
+    //>a+' 出队，逐一解除后继的依赖。',a,'',q,need
+    for (const b of g.get(a)!) {
+      need.set(b, need.get(b)! - 1)
+      if (!need.get(b)) q.push(b)
+      //>b+' 剩余 '+need.get(b)+' 项依赖。'+(!need.get(b)?'加入队尾。':''),b,a+b,q,need
+    }
+  }
+  const blocked = [...dirty].filter(a => need.get(a))
+  //>blocked.length?'受阻节点 '+blocked.join('、')+'，其中可能包含环外下游。':'重算顺序 '+q.join(' → ')+'。','','',q,need
+  return { order: q, blocked }
+}
+// @call
+plan(adj,src)
+/*END*/})
+add({id:'scc',sec:'06.3',title:'Kosaraju 强连通分量',summary:'两遍深搜分出相互可达的点，找出真正处在环中的节点。',fields:[['edges','依赖边','AB AC BD CD DE DB','空格分隔，AA 表示自环，最多 8 个节点']],alt:['AB BA BC CD DE EC AF FF'],time:'O(V + E)',space:'O(V + E)',note:'每条边在转置和两遍搜索中各处理常数次。反向邻接表占 O(V+E)，递归栈和访问集合各占 O(V)。',
+/*MODEL*/
+ const {adj,draw,links}=parse(v)
+ const rev={edges:links.map(([a,b])=>b+a).concat([...adj.keys()]).join(' ')}
+ const reversed=parse(rev)
+ // @source
+function scc(g: Map<string,string[]>) {
+  const rev = new Map<string,string[]>()
+  for (const a of g.keys()) rev.set(a, [])
+  for (const [a,list] of g)
+    for (const b of list) rev.get(b)!.push(a)
+  const seen = new Set<string>()
+  const order: string[] = [], parts: string[][] = []
+  //~let second=false
+  //~const show=(l,msg,node='')=>emit(l,msg,{'遍次':second?2:1,'已访问':seen.size,'分量数':parts.length},(second?reversed.draw:draw)(node,[...seen],'',Object.fromEntries(parts.flatMap((a,i)=>a.map(x=>[x,i+1]))))+row('退出序列 · 从右向左取点',order)+row('强连通分量',parts.map(a=>a.join('·'))))
+  //>'构建反向图。第一遍先沿原图记录退出顺序。'
+  function walk(a:string, back:boolean) {
+    seen.add(a)
+    if (back) parts[parts.length-1].push(a)
+    //>back?'沿反向边将 '+a+' 加入当前分量。':'访问 '+a+'。',a
+    for (const b of (back ? rev : g).get(a)!)
+      if (!seen.has(b)) walk(b,back)
+    if (!back) order.push(a)
+    //~if(!back)show(13,a+' 搜索完毕，记入退出序列。',a)
+  }
+  for (const a of g.keys()) if (!seen.has(a)) walk(a,false)
+  seen.clear()
+  //~second=true
+  //>'翻转边的方向，按退出顺序的逆序重新搜索。'
+  for (const a of [...order].reverse()) {
+    if (seen.has(a)) continue
+    parts.push([])
+    walk(a,true)
+  }
+  //~const cyclic=parts.filter(a=>a.length>1||g.get(a[0]).includes(a[0]))
+  //>cyclic.length?'环内节点分组为 '+cyclic.map(x=>x.join('·')).join('，')+'。':'全部是无自环单点，不存在环。'
+  return parts
+}
+// @call
+scc(adj)
+/*END*/})
+add({id:'shaking',sec:'07.1',title:'模块图与可达性剪枝',summary:'从入口和必要副作用模块开始标记，找出可以剔除的不可达模块。',fields:[['edges','必要的静态引用','AB AC BE CD FG','AB 表示 A 使用 B，孤立模块可写单字母'],['roots','入口与必留模块','A G','以空格分隔，均需在图内']],alt:['AB BC CA CD EF G','A'],time:'O(V + E)',space:'O(V)',note:'每点最多标记一次。图已按使用关系简化，必留副作用模块显式列入根。真实构建还需绑定分析、动态导入和插件处理。',
+/*MODEL*/
+ const {adj,draw,names}=parse(v)
+ const roots=[...new Set(v.roots.trim().toUpperCase().split(/[\s,，]+/))]
+ check(roots.every(r=>adj.has(r)),'入口与必留模块须出现在图内。')
+ // @source
+function shake(g: Map<string,string[]>, roots:string[]) {
+  const keep = new Set(roots)
+  //~const show=(l,msg,a='',edge='')=>emit(l,msg,{'模块':g.size,'已标记':keep.size},draw(a,[...keep],edge)+row('已保留',[...keep])+row('未标记',names.filter(n=>!keep.has(n))))
+  //>'先保留所有入口与显式副作用模块。'
+  for (const a of keep) {
+    for (const b of g.get(a)!) {
+      keep.add(b)
+      //>a+' 使用 '+b+'，保留 '+b+' 并继续追踪。',b,a+b
+    }
+  }
+  const drop = [...g.keys()].filter(x => !keep.has(x))
+  //>drop.length?'可剔除 '+drop.join('、')+'。':'所有模块都必须保留。'
+  return { keep, drop }
+}
+// @call
+shake(adj,roots)
+/*END*/})
+

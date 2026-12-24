@@ -31,5 +31,11 @@
     "@types/node": "^24.0.0",
     "prisma": "6.19.3",
     "typescript": "~5.9.3"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.0",
+      "effect": "3.22.1"
+    }
   }
 }

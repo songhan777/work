@@ -1,0 +1,83 @@
+{
+  // 将本段接在第 05 章的六段 TypeScript 代码之后运行。
+  let passed = 0
+  function checkGeometry(ok: boolean, label: string) {
+    if (!ok) throw new Error("几何与可视化验证失败，" + label)
+    passed++
+  }
+
+  const guides = [100]
+  checkGeometry(snapAxis(97, guides, 2) === 100, "进入吸附范围")
+  checkGeometry(snapAxis(104, guides, 2, 100) === 100, "保持吸附")
+  checkGeometry(snapAxis(106, guides, 2, 100) === undefined,
+                "解除吸附后回到原始坐标")
+  checkGeometry(snapAxis(97, [100, 94], 2) === 94, "等距取较小值")
+  checkGeometry(snapAxis(0, [], 2, 0) === undefined, "移除参考线")
+  checkGeometry(snapAxis(3, [0], 2) === 0, "零坐标也能吸附")
+
+  const view = visibleBox(800, 600, 2, -200, 0, 0)
+  checkGeometry(view.minX === 100 && view.maxX === 500 &&
+                view.minY === 0 && view.maxY === 300, "视口逆变换")
+  const card = { minX: 500, maxX: 530, minY: 0, maxY: 1 }
+  checkGeometry(!overlaps(view, card), "贴边允许")
+  checkGeometry(overlaps(view, { ...card, minX: 499 }), "相交拦截")
+  checkGeometry(overlaps(visibleBox(800, 600, 2, -200, 0), card),
+                "扩展视口覆盖邻近卡片")
+
+  const line = Float32Array.of(0, 1, 0)
+  const blurred = blurLine(line)
+  checkGeometry(blurred.join(",") === "0.25,0.5,0.25", "卷积脉冲")
+  checkGeometry(line[1] === 1, "保留原图")
+  checkGeometry(blurLine(Float32Array.of(3))[0] === 3, "单像素边缘")
+
+  let state = { x: 0, v: 0 }
+  for (let i = 0; i < 240; i++) {
+    state = springStep(state.x, state.v, 200)
+  }
+  checkGeometry(Math.abs(state.x - 200) < 0.01 &&
+                Math.abs(state.v) < 0.01, "弹簧在目标处趋于静止")
+
+  const spike: Sample[] = [[1, 10], [2, 610], [3, 5], [4, -9]]
+  const extrema = envelope(spike, 1, 4, 1)
+  checkGeometry(extrema.length === 2 && extrema[0] === spike[1] &&
+                extrema[1] === spike[2], "先峰后谷且排除右端点")
+  checkGeometry(envelope([], 0, 4, 5).length === 0, "空数据")
+  const boundary: Sample[] = [[28, 3], [29, 4], [29, 1]]
+  checkGeometry(envelope(boundary, 0, 100, 100).length === 3,
+                "浮点边界 29 不应落入 28 桶")
+  let invalidWindow = false
+  try {
+    envelope([], 0, 0, 5)
+  } catch (err) {
+    invalidWindow = err instanceof RangeError
+  }
+  checkGeometry(invalidWindow, "拒绝零宽窗口")
+
+  // 每个桶重新扫描全量数据，和一次扫描实现比较。
+  // 时间戳有重复，最值平局时保留输入中较早出现的样本。
+  for (let trial = 1; trial <= 500; trial++) {
+    const cols = trial % 25 + 1
+    const data: Sample[] = []
+    for (let i = 0; i < trial; i++) {
+      data.push([Math.floor(i / 2), (i * trial) % 59])
+    }
+    const actual = envelope(data, 5, 171, cols)
+    const expected: Sample[] = []
+    for (let c = 0; c < cols; c++) {
+      const bucket = data.filter(([t]) => {
+        const offset = (t - 5) * cols
+        return offset >= 166 * c && offset < 166 * (c + 1)
+      })
+      if (!bucket.length) continue
+      const values = bucket.map(p => p[1])
+      const lo = values.indexOf(Math.min(...values))
+      const hi = values.indexOf(Math.max(...values))
+      expected.push(bucket[Math.min(lo, hi)]!)
+      if (hi !== lo) expected.push(bucket[Math.max(lo, hi)]!)
+    }
+    checkGeometry(actual.length === expected.length &&
+      actual.every((p, i) => p === expected[i]),
+      "逐桶对照第 " + trial + " 组")
+  }
+  console.log("几何与可视化自检通过，共 " + passed + " 项")
+}

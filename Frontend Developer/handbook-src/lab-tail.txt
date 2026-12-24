@@ -1,0 +1,154 @@
+// 自检只核对结果和异常。浏览器里的耗时、绘制与交互延迟需要另外测量。
+{
+  let checks = 0
+  function check(
+    name: string, input: unknown, expected: unknown, run: () => unknown
+  ) {
+    let got: unknown
+    try {
+      got = run()
+    } catch (error) {
+      if (expected === "RangeError" && error instanceof RangeError) {
+        checks++
+        return
+      }
+      throw new Error(
+        name + " 意外抛错，输入 " + JSON.stringify(input),
+        { cause: error }
+      )
+    }
+    if (expected === "RangeError" ||
+        JSON.stringify(got) !== JSON.stringify(expected)) {
+      throw new Error(
+        name + " 失败，输入 " + JSON.stringify(input) +
+        "，预期 " + JSON.stringify(expected) +
+        "，实际 " + JSON.stringify(got)
+      )
+    }
+    checks++
+  }
+
+  // 先对照正文的手算结果，再检查空输入、重复值和无效参数。
+  const sorted = [10, 20, 20, 40]
+  for (const [x, position] of [[5, 0], [20, 1], [25, 3], [50, 4]]) {
+    check("lowerBound", [sorted, x], position, () => lowerBound(sorted, x))
+  }
+  check("lowerBound", [[], 0], 0, () => lowerBound([], 0))
+
+  const scores = [5, 2, 7, 1, 6]
+  check("largest", [scores, 3], [7, 6, 5], () => largest(scores, 3))
+  check("largest", [scores, 0], [], () => largest(scores, 0))
+  check("largest", [[], 4], [], () => largest([], 4))
+  const debt = [-4, -1, -1]
+  check("largest", [debt, 5], [-1, -1, -4], () => largest(debt, 5))
+  for (const k of [-1, 1.5]) {
+    check("largest", [scores, k], "RangeError", () => largest(scores, k))
+  }
+
+  const samples = [3, 1, 2, 5, 4]
+  check("peaks", [samples, 3], [3, 5, 5], () => peaks(samples, 3))
+  check("peaks", [samples, 1], samples, () => peaks([...samples], 1))
+  check("peaks", [samples, 5], [5], () => peaks(samples, 5))
+  check("peaks", [samples, 6], [], () => peaks(samples, 6))
+  check("peaks", [[], 1], [], () => peaks([], 1))
+  for (const w of [-1, 0, 1.5]) {
+    check("peaks", [samples, w], "RangeError", () => peaks(samples, w))
+  }
+
+  // 代理对可跨块。返回值与 String.indexOf 一致，单位是 UTF-16 码元。
+  const texts: [string[], string, number][] = [
+    [["xxaba", "b!"], "abab", 2],
+    [["aaaa", "", "ab"], "aaab", 2],
+    [["ab", "a"], "abab", -1],
+    [[], "", 0],
+    [[], "a", -1],
+    [["前\uD83C", "\uDF31端"], "🌱端", 1],
+    [["🌱前", "端"], "前端", 2]
+  ]
+  for (const [chunks, p, pos] of texts) {
+    check("findChunks", [chunks, p], pos, () => findChunks(chunks, p))
+  }
+  const order = [4, 1, 2, 3]
+  check("stablePositions", order, [1, 2, 3], () => stablePositions(order))
+  check("stablePositions", [0, 0], [], () => stablePositions([0, 0]))
+  console.log("手算与边界用例通过，共 " + checks + " 组")
+
+  // 固定种子的线性同余生成器，便于重现同一组小规模输入。
+  let seed = 20261224
+  function pick(limit: number) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return Math.floor((seed / 2 ** 32) * limit)
+  }
+  const alphabet = ["a", "a", "b", "中", "🌱"]
+  function word(n: number) {
+    return Array.from({ length: n }, () => alphabet[pick(alphabet.length)])
+      .join("")
+  }
+  const beforeRandom = checks
+  for (let round = 0; round < 1024; round++) {
+    const a = Array.from({ length: pick(65) }, () => pick(19) - 9)
+    const b = [...a].sort((x, y) => x - y)
+    const x = pick(25) - 12
+    const first = b.findIndex(v => v >= x)
+    check("lowerBound", [b, x], first < 0 ? b.length : first,
+      () => lowerBound(b, x))
+
+    const k = pick(a.length + 4)
+    const top = [...a].sort((u, v) => v - u).slice(0, k)
+    check("largest", [a, k], top, () => largest(a.values(), k))
+
+    const w = 1 + pick(a.length + 2)
+    const maxima: number[] = []
+    for (let i = 0; i + w <= a.length; i++) {
+      maxima.push(Math.max(...a.slice(i, i + w)))
+    }
+    check("peaks", [a, w], maxima, () => peaks([...a], w))
+
+    const text = word(pick(56))
+    const start = pick(text.length + 1)
+    const p = round % 2 ? word(pick(10)) : text.slice(start, start + 1 + pick(12))
+    const chunks: string[] = []
+    for (let i = 0; i < text.length;) {
+      if (pick(4) === 0) chunks.push("")
+      const end = i + 1 + pick(6)
+      chunks.push(text.slice(i, end))
+      i = end
+    }
+    check("findChunks", [chunks, p], text.indexOf(p),
+      () => findChunks(chunks.values(), p))
+  }
+  console.log("固定种子对照通过，共 " + (checks - beforeRandom) + " 组")
+
+  // LIS 可有多个正确答案。用 O(n²) 动态规划核对长度，再检查位置和值。
+  // 零代表尚未挂载的新节点，不得计入子序列。
+  function visit(a: number[]) {
+    const dp: number[] = []
+    for (let i = 0; i < a.length; i++) {
+      dp[i] = a[i] === 0 ? 0 : 1
+      for (let j = 0; j < i; j++) {
+        if (a[j] > 0 && a[j] < a[i]) dp[i] = Math.max(dp[i], dp[j] + 1)
+      }
+    }
+    const length = Math.max(0, ...dp)
+    check("stablePositions", a, { length, valid: true }, () => {
+      const ids = stablePositions([...a])
+      let prev = -1
+      for (const i of ids) {
+        if (!Number.isInteger(i) || i <= prev || i >= a.length ||
+            a[i] === 0 || (prev >= 0 && a[prev] >= a[i])) {
+          return { length: ids.length, valid: false, ids }
+        }
+        prev = i
+      }
+      if (ids.length !== length) return { length: ids.length, ids }
+      return { length: ids.length, valid: true }
+    })
+    if (a.length < 7) {
+      for (let v = 0; v <= 4; v++) visit([...a, v])
+    }
+  }
+  const beforeLIS = checks
+  visit([])
+  console.log("LIS 穷举通过，共 " + (checks - beforeLIS) + " 组")
+  console.log("五个函数自检全部通过，合计 " + checks + " 组")
+}

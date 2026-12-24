@@ -26,7 +26,7 @@ npm run race
 npm run test:security
 ```
 
-重复请求应返回同一订单。并发抢最后一件应得到一个 201 和一个 409，最终库存为 0。
+重复请求应返回同一订单。冒烟测试核对两件商品的订单只有一条 OrderCreated，且事件中的订单号、商品与数量都正确。并发抢最后一件应得到一个 201 和一个 409，最终库存为 0。
 前两组测试保留随机测试数据。安全回归创建两名独立用户，逐项核对 4 种身份与 4 类订单的 16 个组合，并检查拒绝请求、幂等键、返回字段、缓存头及库存和事件数量，结束时清理本轮记录。请使用独立实验库的建数账号，避免在生产运行或为生产 API 增加清理权限。
 
 `GET /orders/:id` 与下单共用 Bearer 认证。只能查本人的订单，不存在和不属于本人均返回 404。订单成功和失败响应均设置 `Cache-Control: no-store`，两者都不会返回 `userId`。两条健康检查仅用于内部探测。第 18 章配套的 `examples/ops/auth-alert.yml` 及 `auth-alert.test.yml` 依赖第 13 章的指标接入。`examples/ops/security-check.sh` 仅供受控 CI 环境按需接入。
@@ -61,6 +61,8 @@ scripts/local.cjs 要求 NODE_ENV 为 development 或 test，数据库为本机 
 
 ## 其他实验和扩展
 
+- 第 19 章的评审提示词、规则、Git 钩子和独立 PR 检查在 `examples/review/`。按需接入。请先按第 3.4 和 19.8 节补齐 lint、格式检查和锁文件，再启用严格检查。已经使用第 12 章发布模板时，直接补强其 verify 任务。
+- 为修复原锁文件中两项间接依赖的审计告警，`package.json` 对 `@prisma/config` 下的 deepmerge-ts 和 effect 做了版本覆盖。更新 Prisma 时复查是否可以移除覆盖，并重新运行迁移和回归。
 - experiments/ 中三个脚本对应第 5 章，可直接执行 node experiments/order.cjs、node experiments/worker.cjs 和 node experiments/lag.cjs。延迟采样每十秒输出一次，使用 Ctrl+C 结束。
 - examples/ 内含 ESLint 配置、Jest、Supertest 和 k6 示例，先按第 3、10 章安装可选依赖，再将要使用的文件按相对路径放到项目中。不要直接把同名配置覆盖到已有工程。
 - 本地重放实验需安装 k6。将 examples/scripts/replay.cjs 和 examples/test/replay.k6.js 分别放到 scripts/ 和 test/，运行 node scripts/replay.cjs。每轮创建独立商品，约 30 秒后核对库存、订单和事件。仅在已完成初始化的独立实验库中运行。
