@@ -1,6 +1,7 @@
 import core from './core.mjs'
 import security from './security.mjs'
 import review from './review.mjs'
+import perf,{addPerformance,renderPerformance} from './performance.mjs'
 import {templates as reviewTemplates} from './review-assets.mjs'
 import plan from './plan.mjs'
 import business from './business.mjs'
@@ -17,9 +18,9 @@ import assert from 'node:assert/strict'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const req=createRequire(import.meta.url)
 const JSZip=req(req.resolve('jszip',{paths:[path.resolve(process.execPath,'../..'),process.cwd()]}))
-const chapters=[...core,...plan,...business,...ops,...reliability,...faults,...security,...review].sort((a,b)=>a.id-b.id)
+const chapters=[...core,...plan,...business,...ops,...reliability,...faults,...security,...review,...perf].sort((a,b)=>a.id-b.id)
 const blocks=chapters.flatMap(ch=>ch.sections.flatMap(s=>s.blocks))
-assert.deepEqual(chapters.map(c=>c.id),Array.from({length:19},(_,i)=>i+1))
+assert.deepEqual(chapters.map(c=>c.id),Array.from({length:20},(_,i)=>i+1))
 for(const {sections} of chapters)for(const section of sections){
  assert(section.title && section.blocks.length)
  for(const block of section.blocks)if(block.type==='table')assert(block.rows.every(r=>r.length===block.heads.length),section.title)
@@ -47,6 +48,7 @@ for(const b of reviewTemplates){
  add('examples/review/'+b.file,b.text+'\n')
 }
 addRunbooks(add)
+addPerformance(add)
 add('examples/runbooks/history-lab.sql',fs.readFileSync('history-lab.sql'))
 add('examples/ops/queue-snapshot.cjs',blocks.find(b=>b.file?.startsWith('queue-snapshot.cjs')).text.trimEnd()+'\n')
 for(const name of ['order','lag','worker','cpu-sample','sku-lookup','gc-watch','cache-growth']){
@@ -80,6 +82,7 @@ function highlight(text,lang){
 function render(b){
  if(typeof b==='string')return '<p>'+inline(b)+'</p>'
  const {type,items,heads,rows,title,tone,file}=b
+ if(type==='performance')return renderPerformance(b,esc,nc+1)
  if(type==='reviewDemo')return `<div class="budget authlab reviewlab" id="reviewlab">
  <div class="row"><strong>这条测试能发现错误吗？</strong><small>本地模拟 · 不运行代码</small></div>
  <div class="budgetInputs"><label>写入事件的数量<select id="eventQty"><option value="fixed">固定写入 1 件</option><option value="actual">按订单写入 2 件</option></select></label>
@@ -108,14 +111,22 @@ function render(b){
  if(type==='code'){
  nc++
  let long=b.text.split('\n').length>20||b.lang==='mermaid'
- return `<div class="sample${long?' folded long':''}" id="example-${nc}"><div class="bar"><span class="lang">${esc(b.lang.toUpperCase())}</span><b>${esc(file)}</b><button data-op="fold" aria-controls="pre-${nc}" aria-expanded="${!long}">${ico('caret',14)}<span>${long?'展开':'折叠'}</span></button><button data-op="copy">${ico('copy',15)}<span>复制</span></button></div><pre id="pre-${nc}" tabindex="${long?-1:0}"><code>${highlight(b.text,b.lang)}</code></pre></div>`
+ let body=highlight(b.text,b.lang)
+ if(b.focus){
+   const lines=body.split('\n')
+   const i=b.text.split('\n').findIndex(s=>s.includes(b.focus))
+   assert(i>=0,'找不到对照位置 '+file)
+   lines[i]='<span class="code-focus" id="edit-'+nc+'">'+lines[i]+'</span>'
+   body=lines.join('\n')
+ }
+ return `<div class="sample${long?' folded long':''}" id="example-${nc}"><div class="bar"><span class="lang">${esc(b.lang.toUpperCase())}</span><b>${esc(file)}</b><button data-op="fold" aria-controls="pre-${nc}" aria-expanded="${!long}">${ico('caret',14)}<span>${long?'展开':'折叠'}</span></button><button data-op="copy">${ico('copy',15)}<span>复制</span></button></div><pre id="pre-${nc}" tabindex="${long?-1:0}"><code>${body}</code></pre></div>`
  }
  if(type==='fig'){
  const {title,svg}=diagram(b.id),id='fig-'+b.id,txt='图 '+num(figures.length+1)+'　'+title
  figures.push({id,title:txt})
  return `<figure id="${id}"><figcaption><span>图 ${num(figures.length)}</span>${title}<button data-op="zoom" aria-label="放大${title}">${ico('expand',16)} 放大</button></figcaption><div class="graph">${svg}</div></figure>`
  }
- if(type==='download')return `<div class="download">${ico('zip',28)}<div><strong>shop-api.zip</strong><small>基础项目 · 实验脚本 · 部署模板 · 故障排查单 · 评审模板</small></div><button class="primary" data-op="get">${ico('download',16)} 下载示例</button></div>`
+ if(type==='download')return `<div class="download">${ico('zip',28)}<div><strong>shop-api.zip</strong><small>基础项目 · 实验脚本 · 部署模板 · 故障排查单 · 评审模板 · 性能压测与原始数据</small></div><button class="primary" data-op="get">${ico('download',16)} 下载示例</button></div>`
  if(type==='sim')return `<div id="simulator" class="sim"><div class="row"><strong>下单实验</strong> <small>本地模拟 · TEA-01</small><button data-op="reset">重置</button></div><div class="gauges"><div>剩余库存<b id="left">3</b></div><div>订单数<b id="count">0</b></div><div>发件箱事件<b id="events">0</b></div></div><div class="actions"><button class="primary" data-op="new">新键下单</button><button data-op="replay" disabled>原键重试</button><button data-op="alter" disabled>同键改为 2 件</button></div><output aria-live="polite">点击「新键下单」，购买 1 件商品。</output></div>`
  throw Error('未知内容 '+JSON.stringify(b))
 }
@@ -132,7 +143,7 @@ const refs=[
 
 const html=`<!DOCTYPE html><html lang="zh-CN"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="从一笔订单出发，学习 Node.js 生产架构、开发、测试、代码检查、人工与 AI 评审、部署、监控及故障处理。">
+<meta name="description" content="从一笔订单出发，学习 Node.js 生产架构、开发、测试、代码评审、部署、监控、故障处理和后端性能优化实战。">
 <title>Node.js 后端生产指南 · 从架构设计到上线运维</title>
 <style>${read('doc.css')}</style>
 </head><body>
@@ -149,7 +160,7 @@ const html=`<!DOCTYPE html><html lang="zh-CN"><head>
 <h1>Node.js 后端生产指南</h1>
 <p>从一笔订单出发，读懂架构设计、开发、部署与运维。</p>
 <div class="stats"><span>${ico('book',16)} ${chapters.length} 章</span><span>${ico('chart',16)} ${figures.length} 张图解</span><span>${ico('code',17)} ${nc} 段示例</span></div></div></div>
-<div class="sre-entry"><a href="#ch16">${ico('monitor',18)} 稳定性实战</a><a href="#s13-3">监控告警</a><a href="#s16-4">故障处置</a><a href="#s16-6">优化验证</a><a href="#s16-7">本地演练</a><a href="#ch17">故障案例</a><a href="#ch18">${ico('lock',16)} 后端安全</a><a href="#ch19">${ico('code',16)} 代码评审</a></div>
+<div class="sre-entry"><a href="#ch16">${ico('monitor',18)} 稳定性实战</a><a href="#s13-3">监控告警</a><a href="#s16-4">故障处置</a><a href="#s16-6">优化验证</a><a href="#s16-7">本地演练</a><a href="#ch17">故障案例</a><a href="#ch18">${ico('lock',16)} 后端安全</a><a href="#ch19">${ico('code',16)} 代码评审</a><a href="#ch20">${ico('chart',16)} 性能优化实战</a></div>
 ${article}<footer id="refs"><h2>官方参考资料</h2><p>文档和示例压缩包已内嵌。以下链接需要网络，查阅时请切换到项目对应的版本。</p>${refs}<a href="#top">返回手册首页 ↑</a></footer></main>
 <aside class="rail"><div class="railTitle">${ico('list',16)} 本章目录</div><div id="outline"></div>
 <div class="quick"><b>快捷入口</b><button data-op="figlist">${ico('chart',16)} 图表索引</button><a href="#s3-1">${ico('code',16)} 运行示例项目</a><a href="#simulator">${ico('layers',16)} 下单实验</a><a href="#s15-4">${ico('check',16)} 发布检查清单</a><a href="#ch16">${ico('monitor',16)} 稳定性实战</a><a href="#ch17">${ico('warn',16)} 故障案例</a></div>

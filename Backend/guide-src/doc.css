@@ -231,12 +231,64 @@ mark{background:#fbe696;color:#243042;border-radius:3px}
 .reviewlab .gauges{margin:16px 0 0}
 .reviewlab .gauges div{border:1px solid var(--line)}
 .reviewlab output strong{font:700 18px var(--font)}
-#ch19 .bar b{min-width:0;overflow-wrap:anywhere}
-#ch19 pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#ch19 .bar b,#ch20 .bar b{min-width:0;overflow-wrap:anywhere}
+#ch19 pre,#ch20 pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.code-focus:target{scroll-margin-top:32px;background:#205259;box-shadow:-4px 0 #70dcc2}
+#perf-map{border:1px solid var(--line);border-radius:12px;margin:20px 0;overflow:hidden;font-size:14px}
+.perf-controls,.perf-controls div,.perf-controls label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.perf-controls{padding:14px 15px 0;justify-content:space-between;gap:12px}
+.perf-controls div{background:var(--light);border-radius:8px;padding:3px;gap:2px}
+.perf-controls button{padding:6px 11px;font-size:13px}
+.perf-controls button[aria-pressed=true]{color:var(--accent);background:var(--bg);box-shadow:0 1px 4px #11203621;font-weight:650}
+.perf-controls label{color:var(--dim);font-size:13px}
+.perf-controls select{font:inherit;padding:6px 8px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px}
+#perf-unit{font-size:13px;color:var(--dim);margin:9px 16px 11px}
+.perf-line{display:grid;grid-template-columns:1.55fr repeat(3,1fr);align-items:center;text-align:right;padding:9px 16px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;gap:8px}
+.perf-line b{font-weight:550;text-align:left;color:var(--ink)}
+.perf-line:hover:not(.perf-head){background:var(--light)}
+.perf-line:hover b{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.perf-line .gain{color:var(--accent);font-weight:600}
+.perf-line .cost{color:var(--warn);font-weight:600}
+.perf-head{background:var(--light);font-size:13px;font-weight:600}
+[data-area]>strong{display:block;font-size:13px;background:var(--tint);color:var(--accent);padding:6px 16px}
+[data-metric]{display:none}
+[data-view=p95] [data-metric=p95],[data-view=p50] [data-metric=p50],[data-view=p99] [data-metric=p99],[data-view=rate] [data-metric=rate]{display:inline}
+#ch20 .casebar{grid-template-columns:auto minmax(0,1fr) 112px}
+#ch20 table{font-variant-numeric:tabular-nums}
+#ch20 .tbl:not(.perf-detail .tbl) table{min-width:0}
+#ch20 .casechart+.tbl td:not(:first-child){width:28%}
+#ch20 .casechart+.tbl :is(th,td):not(:first-child){text-align:right}
+#ch20 .casechart+.tbl tr:nth-child(8){background:var(--light)}
+.perf-detail{margin:-8px 0 16px;font-size:14px}
+.perf-detail summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.perf-detail .tbl{margin-top:7px}
+.perf-detail :is(th,td):not(:first-child){text-align:right}
+@media(max-width:640px){
+ #perf-map{font-size:13px}
+ .perf-controls{padding:10px 9px 0;gap:7px}
+ .perf-controls button{padding:6px 5px;font-size:12px}
+ #perf-unit{margin:8px 10px}
+ .perf-line{padding:9px 10px;grid-template-columns:repeat(3,1fr);line-height:1.6;gap:3px}
+ .perf-line b{grid-column:1/-1}
+ .perf-head b{display:none}
+ .perf-line>span:nth-child(2){text-align:left}
+ .perf-line>span:nth-child(3){text-align:center}
+ [data-area]>strong{padding:5px 10px}
+ #ch20 .casebar{grid-template-columns:auto minmax(0,1fr) 96px}
+ #ch20 :is(td,th){padding:8px 6px;font-size:12.5px;min-width:0}
+ #ch20 pre code{font-size:12px}
+}
 @media(max-width:680px){.reviewlab output{align-items:flex-start;flex-direction:column;gap:5px}.reviewlab .gauges div:first-child{grid-column:auto}.reviewlab .gauges div:last-child{grid-column:span 2}}
 @media(max-width:420px){#ch19 pre code{font-size:12px}#ch19 .bar b{text-wrap:balance}}
 @media(max-width:600px){.authlab .budgetInputs{grid-template-columns:minmax(0,1fr)}.authlab label:first-child{grid-column:auto}}
 @media print{
+ .code-focus:target{background:none;box-shadow:none}
+ .perf-controls{display:none}
+ #perf-map [data-area][hidden]{display:block!important}
+ #perf-map,.perf-line{break-inside:auto;overflow:visible;font-size:9pt}
+ .perf-line{break-inside:avoid;padding:5px 10px}
+ [data-area]>strong{break-after:avoid}
+ .perf-detail summary{display:none}
  .authlab{display:none}
  .caselinks,.casenext{display:none}
  .casegrid a{padding:8px}

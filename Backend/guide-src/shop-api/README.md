@@ -1,5 +1,11 @@
 # shop-api · 单 SKU 下单实验
 
+## 单独运行第 20 章性能实验
+
+只需 Node.js 24.24.0。在此目录执行 `node perf/bench.mjs parallel` 复跑第一组，执行 `node perf/bench.mjs` 复跑全部 20 组。无需安装依赖、启动应用或配置数据库。原始记录、独立测试和每个实验的命令见 [perf/README.md](perf/README.md)。
+
+## 运行订单服务
+
 Node.js 24、npm、带 Compose v2 的 Docker。请仅在独立开发环境运行。
 使用全新实验库。第二次迁移把旧版实验的时间列按 UTC 转为 timestamptz(3)。已有数据应先备份，在副本核对写入时区和转换结果。有其他时区的历史数据需单独处理，不能直接套用。
 

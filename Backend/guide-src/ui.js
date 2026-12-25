@@ -52,12 +52,18 @@ function update(){
    const nav=$('nav'),box=controls[i].getBoundingClientRect()
    if(nav.clientHeight&&(box.top<cutoff-40||box.bottom>innerHeight-10))nav.scrollTop+=box.top-innerHeight/2
    $('#outline').replaceChildren(...$$('.subs a',controls[i].parentElement).map(a=>a.cloneNode(true)))
+   $('.rail').scrollTop=0
    active=''
  }
  const here=$$('section',chapters[i]).findLast(s=>s.getBoundingClientRect().top<=cutoff)||$('section',chapters[i])
  if(active!==here.id){
   active=here.id
   $$('.subs a,#outline a').forEach(a=>a.classList.toggle('here',a.hash==='#'+active))
+  const rail=$('.rail'),currentLink=$('#outline .here')
+  if(rail.clientHeight&&currentLink){
+    const link=currentLink.getBoundingClientRect(),bounds=rail.getBoundingClientRect()
+    if(link.bottom>bounds.bottom-24||link.top<bounds.top+12)rail.scrollTop+=link.top-bounds.top-rail.clientHeight/2
+  }
  }
  const pct=Math.min(100,Math.max(0,100*scrollY/Math.max(1,root.scrollHeight-innerHeight)))
  $('#percent').textContent=(atEnd?100:Math.floor(pct))+'%'
@@ -146,6 +152,26 @@ function showEventReview(){
 }
 $('#reviewlab').addEventListener('change',showEventReview)
 showEventReview()
+const perfMap=$('#perf-map'),group=$('#perf-group')
+function refreshPerf(){
+ const key=perfMap.dataset.view,btn=$('[data-show="'+key+'"]',perfMap)
+ for(const b of $$('[data-show]',perfMap))b.setAttribute('aria-pressed',String(b===btn))
+ for(const row of $$('[data-area]',perfMap))row.hidden=group.value!=='all'&&group.value!==row.dataset.area
+ $('#perf-unit').textContent=btn.textContent+(key==='rate'?' · 次/秒，越高越好':' · 毫秒，越低越好')
+ schedule()
+}
+perfMap.addEventListener('click',e=>{
+ const b=e.target.closest('[data-show]')
+ if(b){perfMap.dataset.view=b.dataset.show;refreshPerf()}
+})
+group.addEventListener('change',refreshPerf)
+for(const detail of $$('.perf-detail'))detail.addEventListener('toggle',schedule)
+addEventListener('beforeprint',()=>{
+ for(const box of $$('.perf-detail:not([open])')){box.dataset.print='1';box.open=true}
+})
+addEventListener('afterprint',()=>{
+ for(const box of $$('.perf-detail[data-print]')){box.open=false;delete box.dataset.print}
+})
 const clean=s=>s.replace(/\s+/g,' ').trim()
 const records=sections.map(s=>{
  const a=s.closest('article')
@@ -286,7 +312,8 @@ document.addEventListener('keydown',e=>{
 })
 function reveal(hash){
  const el=document.getElementById(hash.slice(1))
- if(el?.matches('.sample.folded'))fold(el,false)
+ const box=el?.closest('.sample.folded')
+ if(box)fold(box,false)
 }
 addEventListener('hashchange',()=>reveal(location.hash))
 reveal(location.hash)
