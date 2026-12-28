@@ -1,0 +1,16 @@
+services:
+  api:
+    image: beichen-api:lab
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?请生成至少 32 字节的实验密钥}
+    volumes:
+      - beichen:/data
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+volumes:
+  beichen: {}

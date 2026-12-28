@@ -1,0 +1,6 @@
+# 可选的生产适配器，离线流程与 HTTP 均无需本文件。
+-r requirements.txt
+openai==2.54.0
+mcp==1.30.0
+psycopg[binary]==3.3.11
+redis==8.2.1

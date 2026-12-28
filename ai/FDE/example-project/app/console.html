@@ -1,0 +1,136 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>北辰制造 · 知识与工单</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;background:#f2f7f6;color:#173b39;margin:0}
+main{max-width:1040px;margin:auto;padding:36px 5%}h1{font-size:1.75rem}h2{font-size:1.13rem;margin:0 0 14px}p{margin:8px 0}
+article,header{background:white;padding:22px;border:1px solid #dae6e2;border-radius:15px;min-width:0}
+small,label{display:block;font-size:13px;color:#496762}
+.cols{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin:16px 0}
+input,textarea,button{font:inherit;border:1px solid #adc6bf;border-radius:8px;padding:8px 12px;max-width:100%}
+input,textarea{width:100%;margin:6px 0 8px;background:#fcfefd;color:inherit}textarea{resize:vertical}
+button{background:#006c59;color:white;cursor:pointer;margin:4px 6px 4px 0;border-color:#006c59}
+button.secondary{background:white;color:#006c59}button:disabled{opacity:.45;cursor:default}
+section{margin:12px 0;border-top:1px solid #deebe7;padding-top:12px;overflow-wrap:anywhere}
+#status,output{color:#155a4f;white-space:pre-wrap;overflow-wrap:anywhere;display:block}
+#status{position:sticky;top:0;background:#e0f4ed;padding:10px 15px;margin:12px 0;border-radius:8px;z-index:1}
+#status.error{background:#ffece6;color:#873013}output{margin:7px 0}
+@media(max-width:700px){.cols{display:block}article{margin:14px 0}main{padding-top:10px}}
+</style></head>
+<body><main>
+<small>北辰制造　 /　 本地演练环境</small><h1>知识与工单</h1>
+<header><label>本地实验令牌<input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴命令行生成的 JWT，不含 Bearer"></label>
+<button id="connect">使用此身份</button><button class="secondary" id="logout">清空身份</button>
+<small>令牌仅存于当前页面内存。换身份前先清空。请只使用虚构资料。</small></header>
+<div id="status" role="status">先在项目目录运行 python -m app.issue lin 取得令牌。</div>
+<div class="cols"><article>
+<h2>查制度</h2>
+<label>提问<input id="question" maxlength="500" value="差旅报销需要哪些材料？"></label>
+<button id="ask">发送</button><button class="secondary" id="reset">新会话</button>
+<div id="history"></div>
+<div id="vote" hidden><button id="yes">有帮助</button><button class="secondary" id="no">没帮助</button></div>
+</article>
+<article><h2>申请人工协助</h2>
+<label>工单摘要<textarea id="summary" maxlength="200" rows="3">核实电子行程单是否可用</textarea></label>
+<button id="request">提交申请</button><button class="secondary" id="reload">刷新列表</button>
+<small>相同内容重试沿用原申请键。审核员能看部门申请，不能自审。</small><div id="requests"></div>
+</article></div>
+<article id="admin" hidden><h2>审核员工作台</h2>
+<button class="secondary" id="metrics">刷新部门统计</button><output id="numbers"></output>
+<label>制度标题<input id="subject" maxlength="100"></label>
+<label>选择 UTF-8 纯文本文件，或直接输入正文<input type="file" id="file" accept="text/plain,.txt"></label>
+<label>正文<textarea rows="4" id="body" maxlength="20000"></textarea></label>
+<small>提交会立即发布，同名文件生成下一版。请在发版前检查所属部门和内容。</small><button id="publish">发布到本部门</button>
+</article></main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+let token='',session=null,turn=null,epoch=0,keys=new Map();
+function say(msg,err=false){el('status').textContent=msg;el('status').className=err?'error':''}
+function bind(id,fn){el(id).onclick=async e=>{
+  const btn=e.currentTarget,k=epoch;
+  btn.disabled=true;
+  try{await fn()}catch(ex){if(k===epoch)say(ex.message,true)}
+  finally{btn.disabled=false}
+}}
+async function call(url,body){
+  if(!token)throw Error('请先选择身份');
+  const k=epoch;
+  const r=await fetch(url,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+    body:body?JSON.stringify(body):undefined,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
+  const data=await r.json();
+  if(k!==epoch)throw Error('身份已改变，请重试');
+  if(!r.ok)throw Object.assign(Error(r.status+' · '+data.detail),{code:r.status});
+  return data;
+}
+function clearChat(){session=turn=null;el('vote').hidden=true;el('history').replaceChildren()}
+function clearAll(){
+  epoch++;token='';keys.clear();clearChat();
+  for(const id of ['token','subject','file','body','question','summary'])el(id).value='';
+  el('admin').hidden=true;el('numbers').textContent='';el('requests').replaceChildren()
+}
+function row(id,text,hint){
+  const box=document.createElement('section'),desc=document.createElement('small');
+  desc.textContent=hint;box.textContent=text;box.append(desc);el(id).prepend(box);return box
+}
+async function list(){
+  const records=await call('/requests');el('requests').replaceChildren();
+  for(const r of records.slice().reverse()){
+    const node=row('requests','#'+r.id+'　'+r.summary,r.owner+' · '+r.status+(r.ticket_id?' · 工单 '+r.ticket_id:''));
+    if(!el('admin').hidden && r.status==='pending'){
+      for(const [op,title] of [['approve','批准并建单'],['reject','拒绝']]){
+        const b=document.createElement('button');b.textContent=title;b.id=op+r.id;node.append(b);
+        bind(b.id,async()=>{if(!confirm('确认'+title+' #'+r.id+'？'))return;
+          const d=await call('/requests/'+r.id+'/'+op,{});say('处理结果 · '+d.status);await list();await stats()})
+      }
+    }
+  }
+}
+async function stats(){
+  const data=await call('/metrics');el('admin').hidden=false;
+  el('numbers').textContent=Object.entries(data).map(([k,v])=>k+' × '+v).join('　')||'暂无记录'
+}
+bind('connect',async()=>{
+  const value=el('token').value.trim();clearAll();token=value;
+  const k=epoch;
+  try{
+    const user=await call('/me');
+    if(user.role==='reviewer')await stats();
+    await list();el('question').value='差旅报销需要哪些材料？';el('summary').value='核实电子行程单是否可用';
+    say(el('admin').hidden?'已连接 · 员工':'已连接 · 审核员')
+  }catch(e){if(k===epoch){clearAll();say(e.message,true)}}
+});
+bind('logout',()=>{clearAll();say('已清空身份与页面记录')});
+bind('reset',()=>{clearChat();say('将开始新会话')});
+bind('ask',async()=>{
+  const q=el('question').value;el('reset').disabled=true;
+  try{
+    const data=await call('/ask',{question:q,session_id:session});
+    session=data.session_id;turn=data.turn_id;
+    row('history',data.answer,q+' · '+(data.sources.map(d=>d.title+' v'+d.version+' / 片段 '+d.chunk).join('、')||'无引用'));
+    el('vote').hidden=false;say('已返回第 '+turn+' 条回答，可对最新回答反馈')
+  }finally{el('reset').disabled=false}
+});
+for(const id of ['yes','no'])bind(id,async()=>{await call('/feedback',{turn_id:turn,helpful:id==='yes'});say('反馈已保存')});
+bind('request',async()=>{
+  const text=el('summary').value.trim();if(!keys.has(text))keys.set(text,crypto.randomUUID());
+  const data=await call('/requests',{summary:text,key:keys.get(text)});say('申请 #'+data.id+' · '+data.status);await list()
+});
+bind('reload',async()=>{await list();say('申请列表已刷新')});
+bind('metrics',async()=>{await stats();say('统计已刷新')});
+el('file').onchange=async()=>{
+  const f=el('file').files[0],k=epoch;if(!f)return;
+  if(f.size>80000)return say('文件过大，请拆分后再试',true);
+  try{
+    const value=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
+    if(k!==epoch)return;
+    if(value.length>20000)return say('正文超出两万字，请拆分',true);
+    el('body').value=value;el('subject').value=f.name.replace(/\.txt$/i,'')
+  }catch{if(k===epoch)say('请确认文件为 UTF-8 文本',true)}
+};
+bind('publish',async()=>{
+  if(!confirm('确认将这份资料发布到当前部门？'))return;
+  const data=await call('/documents',{title:el('subject').value,text:el('body').value});say('已发布 '+data.title+' v'+data.version+' · '+data.chunks+' 个片段');await stats()
+});
+</script></body></html>

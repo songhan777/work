@@ -1,0 +1,21 @@
+{
+  "passed": [
+    "Uvicorn loopback health",
+    "invalid token 401 shown, login resets",
+    "lin answer and reference",
+    "positive feedback",
+    "follow-up and new session",
+    "repeat and distinct requests",
+    "logout, sales isolation and negative feedback",
+    "reviewer approves one and rejects another",
+    "UTF-8 upload and update to v2",
+    "finance metrics exclude sales events",
+    "mobile 360px, v2 access, approval visible, sales isolation"
+  ],
+  "unexpected": [],
+  "expected403": 0,
+  "dialogs": 4,
+  "expected401": true,
+  "ok": true,
+  "cleanExit": true
+}

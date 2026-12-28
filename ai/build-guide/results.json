@@ -1,0 +1,35 @@
+{
+  "chrome": "159.0.8154.113",
+  "errors": [],
+  "overflows": [],
+  "svg": [],
+  "checks": [
+    "internal links & unique IDs",
+    "role switch, nav, scrollspy",
+    "all diagrams zoom/fit/close",
+    "night mode saved, budget inputs and reset",
+    "empty query, source search & jump, copy handler for code/template with mock clipboard",
+    "project download",
+    "templates download and byte equivalence",
+    "mobile menu, search, back to top",
+    "A4 PDF & restoration",
+    "progress 100%"
+  ],
+  "downloads": [],
+  "stats": {
+    "bad": [],
+    "duplicated": [],
+    "svg": 12,
+    "tables": 26,
+    "steps": 15,
+    "templates": 14,
+    "sources": 26,
+    "pre": 48,
+    "copy": 48,
+    "headings": 59,
+    "refs": 61,
+    "han": 29702,
+    "chars": 48796,
+    "empty": 0
+  }
+}
