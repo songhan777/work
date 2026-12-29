@@ -97,7 +97,8 @@ refs+=['## 示例项目适配依据','\n'.join(f'- [{n}]({u})' for n,u in re.fin
 library.md('references.md','\n\n'.join(refs))
 chapters[34]='<div class="introtools">'+download('references.md','参考资料与源码位置')+'</div>'+chapters[34]
 nav=f'<div class="nrow active"><a href="#start">{ic("home")}<span class="ntitle">导读</span></a></div>'
-content=cover.cover()
+import edition31 as ed
+content=ed.opening()
 for n in range(1,35):
     body=chapters[n]
     for key,code in figs.figs.items():
@@ -122,27 +123,30 @@ logo='''<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden=
 css=ops.ops_css+'\n'+(base/'ui.css').read_text(encoding='utf-8')+practices.practices_css+(base/'v2.css').read_text('utf8')+(base/'v3.css').read_text('utf8')
 mini=[{k:p[k] for k in ['id','name','score','topic','stage','stack','license','lesson','limitation','difficulty','criteria','stars','forks','pushed_at']} for p in library.projects]
 script=(base/'app.js').read_text(encoding='utf-8')+'\nconst repoData='+json.dumps(mini,ensure_ascii=False).replace('<',r'\u003c')+';\n'+(base/'v2.js').read_text('utf8')
+logo=ed.logo
+css+='\n'+ed.source(ed.STYLES,'css')
 out=f'''<!DOCTYPE html>
 <html lang="zh-CN" data-mode="day"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="FDE 生产环境全流程技术架构与项目实战指南。包含架构、交付、评测、预算、源码和工作模板。">
 <meta name="referrer" content="no-referrer">
-<title>FDE 生产环境实战指南 V3.0 · 从客户调研到生产运维</title>
+<title>FDE 生产环境实战指南 V3.1 · 从客户调研到生产运维</title>
 <link rel="icon" href="data:image/svg+xml;base64,{lab.base64.b64encode(logo.encode()).decode()}">
 <style>{css}</style></head><body>{defs}
 <div id="shade"></div><aside id="toc">
-<a href="#start" class="brand">{logo}<span>FDE 工程手册<small>FIELD GUIDE　/　V3.0</small></span></a>
+<a href="#start" class="brand">{logo}<span>FDE 工程手册<small>FIELD GUIDE　/　V3.1</small></span></a>
 <button class="searchbtn" data-search>{ic('search')}搜索全文<kbd>Ctrl K</kbd></button>
-<div class="v3dock"><a href="#ch17">架构</a><a href="#ch18">源码</a><a href="#ch26">部署</a><a href="#ch31">实战</a></div>
+{ed.dock()}
 <div class="navtitle">目录<button id="expand">展开全部</button></div>
 <nav aria-label="章节导航">{nav}</nav>
 <div class="footnav"><span><i class="dot"></i>离线可用</span><span class="stamp">2026.12</span></div></aside>
-<div class="mast"><div>{ib('menu','打开导航','menu','mobile','aria-controls="toc" aria-expanded="false"')}<a class="desktop" href="#start">工程手册</a><span class="desktop">{ic('arrow')}</span><span id="crumb">导读</span></div>
-<div><span id="pct">0%</span>{ib('search','搜索全文','','mobile','data-search')}{ib('moon','切换深色','theme')}{ib('print','打印或导出 PDF','print')}</div><span id="progress"></span></div>
+<div class="mast"><div>{ib('menu','打开导航','menu','mobile','aria-controls="toc" aria-expanded="false"')}{ed.button('panel31','panel','收起侧栏','desktop')}<a class="desktop" href="#start">工程手册</a><span class="desktop">{ic('arrow')}</span><span id="crumb">导读</span></div>
+<div><span id="pct">0%</span>{ib('search','搜索全文','','mobile','data-search')}{ed.mast()}{ib('moon','切换深色','theme')}{ib('print','打印或导出 PDF','print')}</div><span id="progress"></span></div>
 <main><div class="read">{content}<footer>FDE 工程手册　·　2026.12　/　<a href="#start">返回导读 ↑</a></footer></div></main>
 <dialog id="search" aria-label="搜索手册"><div class="subbar">{ic('search')}<input id="q" aria-label="搜索关键词" type="search" placeholder="搜索流程、指标、接口或代码" autocomplete="off">{ib('close','关闭搜索','','close')}</div><div id="found" aria-live="polite"></div><div id="list"></div></dialog>
 <dialog id="zoom" aria-labelledby="zcaption"><div class="modalbar"><b id="zcaption"></b><button id="zout" aria-label="缩小">－</button><button id="fit">适应</button><button id="zin" aria-label="放大">＋</button>{ib('close','关闭图表','','close')}</div><div id="plane"></div></dialog>
 <div id="toast" hidden role="status"></div><a id="back" aria-label="返回顶部" class="iconbtn" href="#start" hidden>{ic("up")}</a>
-<script>{script}</script></body></html>'''
+{ed.extras()}
+<script>{script}</script>{ed.scripts()}</body></html>'''
 (root/'fde-production-guide.html').write_text(out,encoding='utf-8')
 print(len(out),len(figs.figs),len(re.findall('<h3 ',out)),out.count('<table>'),out.count('<pre>'))

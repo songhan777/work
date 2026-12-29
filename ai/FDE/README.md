@@ -1,6 +1,23 @@
-# FDE 生产环境实战指南 · V3.0
+# FDE 生产环境实战指南 · V3.1
 
 先打开 [离线 HTML 手册](fde-production-guide.html)。正文、图、检索、源码和下载在本机可用。GitHub 及官方资料链接需要网络。运行应用需要单独启动服务。
+
+## 试用新版
+
+1. 点击首屏的 **交互实验**，以财务部身份运行一次差旅查询，再切换到销售部，检查引用为何消失。其余实验可在窗口左侧或手机下拉菜单切换。
+2. 跳到 [第 17 章](fde-production-guide.html#ch17)，在图右上角选 **演示**。点击节点、调整速度或用方向键切换步骤。图下方可跳转源码和对应章节。
+3. 按 Ctrl / ⌘ + K，输入 `>项目源码`，查看项目目录、搜索和版本对比。输入一般文字则搜索正文与代码。按 B 收藏当前位置，按 F 进入专注模式，按左右方括号切换章节。
+4. 顶栏的 T 图标可调整字号、行距、栏宽及页面动效。进度和书签按浏览器与页面地址保存在本机，禁用本地存储或移动文件后可能无法继续使用原记录。
+
+V3.1 是手册版本。V3 部署工程和 V2 教学工程都保留原版本，页面实验使用合成数据，命令演示不会运行终端指令。查看 [设计规范](design-system.md)、[交互与动画](animation-guide.md)、[页面性能](performance-report.md)、[新版测试](quality-report.md) 和 [原应用测试](quality-v3.md)。
+
+| 预览 | 原版 | 新版 |
+| --- | --- | --- |
+| 桌面 | [V3.0](previews/v30-desktop.png) | [V3.1](previews/v31-desktop.png) · [夜间](previews/v31-night.png) |
+| 手机 | [V3.0](previews/v30-mobile.png) | [V3.1](previews/v31-mobile.png) |
+| 交互 | [第 17 章](previews/v31-chapter.png) | [架构演示](previews/v31-diagram.png) · [检索实验](previews/v31-rag.png) · [源码阅读器](previews/v31-code.png) |
+
+## 工程资料
 
 | 要完成的事 | 从哪里开始 | 完成标志 |
 | --- | --- | --- |

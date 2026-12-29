@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-CN" data-k="C">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Path 设计提案 · 交互实验室</title>
+<style>
+:root{--bg:#f1f5f6;--panel:#fff;--ink:#11273b;--text:#526a74;--edge:#dce5e8;--primary:#006f60;--soft:#ddf5ee;--light:#78ffda;--hero:#081931;--heroText:#f0fff9;--r:22px;font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);font-synthesis:none}
+:root[data-k=A]{--bg:#eff4ff;--ink:#142451;--text:#536990;--edge:#dce4f2;--primary:#315fd0;--soft:#e6eeff;--light:#254fbf;--hero:#d8ebff;--heroText:#102b55;--r:25px}
+:root[data-k=B]{--bg:#0e0f15;--panel:#181922;--ink:#f6f6ff;--text:#b6b9d2;--edge:#343442;--primary:#c7bdff;--soft:#302d50;--light:#c7bdff;--hero:#10101d;--heroText:#f2f1ff;--r:12px;color-scheme:dark}
+:root[data-k=D]{--bg:#f8f3e7;--panel:#fffaf0;--ink:#231f1c;--text:#695141;--edge:#a99b88;--primary:#aa3312;--soft:#ffe1c9;--light:#161616;--hero:#ff6632;--heroText:#161616;--r:2px}
+*{box-sizing:border-box}
+body{margin:0}
+button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none;transition:background .17s,transform .17s,box-shadow .17s}
+button{border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+button:active{transform:scale(.98)}
+header{background:var(--panel);border-bottom:1px solid var(--edge)}
+.width{width:min(1440px,92%);margin:auto}
+header .width,.brand,.go,.hero-top,.tabs,.title,.controls,.windowbar,.meta,.end,.animate,.arrows{display:flex;align-items:center}
+header .width,.hero-top,.title,.controls,.windowbar,.meta,.end{justify-content:space-between}
+header .width{height:70px}
+.brand{gap:10px;font-weight:750;letter-spacing:-.95px;font-size:24px}
+.brand svg{width:33px;fill:var(--primary)}
+.brand em{border-left:1px solid var(--edge);padding-left:18px;margin-left:9px;color:var(--text);font:500 14px/1.5 "Microsoft YaHei";letter-spacing:0}
+.go{gap:12px;font-size:14px;color:var(--primary);font-weight:600}
+.go:hover{text-decoration:underline}
+.hero-top{margin:34px 0 21px;gap:22px}
+.eyebrow,.label{font-size:11px;letter-spacing:1.8px;line-height:1.4;font-weight:650;text-transform:uppercase;color:var(--primary)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(25px,2.65vw,38px);letter-spacing:-.06em;line-height:1.4;margin-top:5px}
+[data-k=D] h1,[data-k=D] h2{font-family:Georgia,"SimSun",serif;font-weight:900}
+.hero-top p{font-size:14px;color:var(--text);margin-top:7px;line-height:1.7}
+.flag{background:var(--soft);color:var(--primary);padding:9px 14px;font-size:13px;font-weight:600;border-radius:30px;white-space:nowrap}
+.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:21px}
+.choices button{border-radius:calc(var(--r) * .7);background:var(--panel);border:1px solid var(--edge);display:flex;align-items:center;text-align:left;padding:14px 15px;gap:13px;position:relative;min-width:0}
+.choices button[aria-pressed=true]{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary),0 5px 15px -11px var(--primary)}
+.choices button:hover{transform:translateY(-2px)}
+.choices i{width:46px;aspect-ratio:1;border-radius:12px;color:var(--color);display:grid;place-items:center;font:700 20px/1 "Segoe UI";background:var(--swatch);flex:none}
+.choices b{font-size:15px;display:block;font-weight:650}
+.choices small{display:block;color:var(--text);font-size:12px;margin-top:3px}
+.stage{display:grid;grid-template-columns:minmax(0,2fr) minmax(314px,.85fr);gap:20px;align-items:stretch}
+.panel{border-radius:var(--r);border:1px solid var(--edge);background:var(--panel);overflow:hidden;box-shadow:0 10px 32px -27px #122b3533;min-width:0}
+.windowbar{padding:12px 17px;gap:10px}
+.tabs,.arrows,.animate{gap:5px}
+.tabs button,.tool,.ctrl button,.step,.arrows button,.tiny{font-size:13px;border-radius:10px;padding:8px 12px;font-weight:500}
+.tabs button[aria-pressed=true],.tabs button:hover,.tool:hover,.arrows button:hover,.tiny:hover{color:var(--primary);background:var(--soft)}
+.tabs button[aria-pressed=true]{font-weight:650}
+.tool,.tiny,.arrows button{border:1px solid var(--edge);display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.tool svg{height:14px;width:14px;stroke:currentColor;fill:none;stroke-width:1.7}
+.screen{display:block;position:relative;width:100%;aspect-ratio:1440/990;border-block:1px solid var(--edge);cursor:zoom-in;overflow:hidden;background:var(--bg)}
+.screen img{width:100%;height:auto;display:block}
+.meta{padding:14px 22px;font-size:13px;line-height:1.7;color:var(--text);gap:15px}
+.meta b{font:650 12px/1.4 "Segoe UI";color:var(--primary);white-space:nowrap;letter-spacing:.8px}
+.side{display:flex;flex-direction:column}
+.scene{position:relative;isolation:isolate;background:radial-gradient(ellipse at 54% 49%,#0376816b,transparent 64%),linear-gradient(#74def111 1px,transparent 1px) 0 0/23px 23px,linear-gradient(90deg,#74def111 1px,transparent 1px) 0 0/23px 23px,var(--hero);color:var(--heroText);padding:17px 20px 6px}
+[data-k=B] .scene{background:radial-gradient(ellipse at 53% 40%,#3f287666,transparent 72%),var(--hero)}
+[data-k=A] .scene{background:linear-gradient(130deg,#f6faff,#c9d9ff 58%,#b9eef0)}
+[data-k=D] .scene{background:var(--hero)}
+.scene .label{color:var(--light);font-size:11px;letter-spacing:1.1px}
+.scene .label:before{content:"";display:inline-block;background:currentColor;width:6px;height:6px;vertical-align:2px;margin-right:8px;border-radius:50%}
+.motion{width:100%;touch-action:pan-y}
+.concept-figure{width:100%;height:100%;max-height:280px;display:block;transform:translate(var(--x,0),var(--y,0));transition:transform .28s ease-out}
+.step{border:1px solid currentColor;padding:5px 11px;font-size:12px}
+.body{padding:22px;flex:1;display:flex;flex-direction:column;gap:15px}
+.body h2{font-size:22px;letter-spacing:-.5px;line-height:1.5}
+.body p,.spec p,.end{font-size:13px;color:var(--text);line-height:1.8}
+.stepper{border-top:1px solid var(--edge);padding-top:15px}
+.pace{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:13px;font-weight:600;margin-block:auto 1px}
+.pace div{display:flex;align-items:center;gap:3px;border:1px solid var(--edge);border-radius:11px;padding:3px}
+.pace button{padding:5px 9px;border-radius:8px;color:var(--text);font-variant-numeric:tabular-nums;font-size:12px}
+.pace button[aria-pressed=true]{background:var(--soft);color:var(--primary)}
+.pace button:hover{color:var(--primary)}
+@media(prefers-reduced-motion:reduce){.pace{display:none}}
+.stepper label{font-size:13px;font-weight:600}
+#ticks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:13px 0 9px}
+#ticks button{padding:7px 3px;border-radius:8px;background:var(--bg);font-size:12px}
+#ticks button[aria-pressed=true]{color:var(--primary);background:var(--soft);font-weight:650;box-shadow:inset 0 0 0 1px var(--primary)}
+#desc{font-size:13px;line-height:1.75;min-height:46px}
+.controls{gap:13px;margin:10px 0}
+#strength{width:100%;min-width:0;accent-color:var(--primary);cursor:pointer}
+.controls output{font-size:13px;color:var(--primary);font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.tiny{padding:6px 10px;font-size:12px}
+.specs{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:17px;margin-top:20px}
+.spec{padding:21px 23px}
+.spec h3{font-size:16px;margin-bottom:10px}
+.spec .colors{display:flex;gap:8px;margin:12px 0 6px}
+.colors span{border-radius:9px;min-width:0;flex:1;height:27px;background:var(--tone);border:1px solid #8883}
+.end{margin:23px auto 40px;gap:14px}
+.end a{color:var(--primary);font-weight:600;white-space:nowrap}
+dialog{position:fixed;inset:0;width:min(96vw,1650px);max-width:96vw;max-height:96dvh;padding:0;border:1px solid var(--edge);border-radius:var(--r);background:var(--panel);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#050e19dc;backdrop-filter:blur(10px)}
+dialog .windowbar{position:sticky;top:0;background:var(--panel);z-index:1}
+dialog img{display:block;margin:auto;max-width:100%;max-height:calc(92dvh - 58px)}
+dialog .zoom img{width:1440px;max-width:none;max-height:none}
+#fullscreen{width:100%;overflow:auto;max-height:calc(96dvh - 64px)}
+#fullTitle{font-size:15px}
+.petAL,.petal,.heart,.field,.chip-top,.chip-base,.chip-mid{transform-box:fill-box;transform-origin:center}
+.petal{animation:rotate 25s linear infinite}
+.heart{animation:float 3.2s ease-in-out infinite alternate}
+.field{animation:field 3.6s ease-in-out infinite alternate}
+.chip-top{animation:expand 3.2s ease-in-out infinite alternate}
+.chip-base{animation:sink 3.2s ease-in-out infinite alternate}
+#story.stop *{animation-play-state:paused!important;transition:none!important}
+@keyframes sink{to{transform:translateY(7px)}}
+@keyframes expand{to{transform:translateY(-6px)}}
+@keyframes field{to{transform:translateY(5px) scaleY(.72)}}
+@keyframes rotate{to{transform:rotate(360deg)}}
+@keyframes float{to{transform:translateY(-9px) scale(.95)}}
+@media(max-width:1120px){
+ .width{width:94%}.stage{grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);gap:13px}.body{padding:17px;gap:10px}.screen{border-bottom:1px solid var(--edge)}.choices button{gap:9px;padding:13px}.choices i{width:36px}.choices b{font-size:14px}.choices small{font-size:11px}.windowbar{padding:10px 12px}.tabs button,.tool{padding:8px 10px}.specs{gap:12px}
+}
+@media(max-width:920px){
+ .stage{grid-template-columns:minmax(0,1fr)}.side{display:grid;grid-template-columns:.89fr 1fr}.scene{display:flex;flex-direction:column}.motion{margin:auto}.choices{grid-template-columns:repeat(2,minmax(0,1fr))}.specs{grid-template-columns:1fr 1fr}.spec:first-child{grid-column:1/-1}.hero-top{margin:20px 0}.meta{padding:14px}.choices button{padding:10px}.spec{padding:18px}.brand em{padding-left:10px}.end{flex-wrap:wrap}
+}
+@media(max-width:650px){
+ .width{width:93%}.side{display:flex}.scene{padding:16px 17px 3px}.concept-figure{max-height:222px}.brand em,.flag,.tool span,.choices small{display:none}.brand{font-size:20px}.brand svg{width:28px}.go{font-size:13px}.choices{gap:8px;margin-bottom:12px}.choices button{padding:10px 9px;gap:7px}.choices i{width:30px;border-radius:8px;font-size:15px}.choices b{font-size:13px}.tabs{gap:1px}.windowbar{padding:8px;gap:5px}.tabs button{font-size:12px;padding:9px 8px}.tool{padding:8px}.specs{grid-template-columns:1fr;gap:10px;margin-top:12px}.meta{font-size:12px}.meta b{display:none}header .width{height:58px}.arrows{gap:4px}.arrows button{padding:6px 9px}.end{font-size:12px}#fullTitle{font-size:13px}
+}
+@media(max-width:370px){.choices b{font-size:12px}.choices i{width:25px}.choices button{padding:8px 5px}.tabs button{padding-inline:5px}.brand{gap:5px}.hero-top p{font-size:13px}.body{padding:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="width"><a href="../index.html" class="brand"><svg viewBox="0 0 40 40"><path d="M20 1 2 30l10 6L26 11Z"/><path d="M27 14 14 36l6 3 12-18z" opacity=".75"/><path d="m22 38 11-15 5 8z" opacity=".52"/></svg>AI Path<em>交互设计提案</em></a><a href="../index.html" class="go">打开学习工作台 ↗</a></div></header>
+<main class="width">
+<section class="hero-top"><div><div class="eyebrow">AI Path　 /　 Design Studies　 03</div><h1>让抽象的知识动起来</h1><p>切换四套方案，对照同一门课的首页、路线、阅读器与视频页。交互动效样机可单独试用。</p></div><span class="flag">推荐方案 C　·　晶体轨道</span></section>
+<nav class="choices" aria-label="设计方案">
+<button data-k="A"><i style="--swatch:linear-gradient(145deg,#d9f9ff,#9ca4fc);--color:#223d8c">A</i><span><b>冰透玻璃</b><small>浅蓝 · 折射与柔光</small></span></button>
+<button data-k="B"><i style="--swatch:linear-gradient(140deg,#171727,#413967);--color:#d5c6ff">B</i><span><b>暗夜波谱</b><small>暮紫 · 波形与频率</small></span></button>
+<button data-k="C"><i style="--swatch:linear-gradient(130deg,#092443,#125c65);--color:#87ffd8">C</i><span><b>晶体轨道</b><small>深海 · 晶体与极光</small></span></button>
+<button data-k="D"><i style="--swatch:#ff6e38;--color:#1c1d1f">D</i><span><b>橙色画报</b><small>纸白 · 撞色与留白</small></span></button>
+</nav>
+<div class="stage">
+<section class="panel">
+<div class="windowbar"><div class="tabs" role="group" aria-label="当前界面"><button data-v="0">首页</button><button data-v="1">学习路线</button><button data-v="2">阅读器</button><button data-v="3">视频页</button></div>
+<button id="enlarge" class="tool" aria-label="放大设计稿"><svg viewBox="0 0 20 20"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg><span>放大</span></button></div>
+<button class="screen" id="screen" aria-label="放大当前设计稿"><img id="image" alt="方案预览"></button>
+<div class="meta"><span id="caption"></span><b id="number"></b></div></section>
+<section class="panel side">
+<div class="scene"><div class="title"><span class="label">交互动效样机</span><button class="step" id="play">暂停</button></div><div id="story" class="motion"></div></div>
+<div class="body"><div class="title"><h2 id="name"></h2><button id="reset" class="tiny">复位</button></div><p id="intent"></p>
+<div class="pace"><span>动画速度</span><div role="group" aria-label="动画速度"><button data-speed=".5">0.5×</button><button data-speed="1" aria-pressed="true">1×</button><button data-speed="1.5">1.5×</button><button data-speed="2">2×</button></div></div>
+<div class="stepper"><div class="title"><label for="strength" id="axis">分层间距</label></div><div class="controls"><input id="strength" type="range" min="0" max="100" value="50"><output id="strengthText"></output></div>
+<div id="ticks"><button>01</button><button>02</button><button>03</button><button>04</button></div><p id="desc" aria-live="polite"></p></div></div>
+</section></div>
+<div class="specs"><section class="panel spec"><h3>为什么选择 C</h3><p>蓝绿发光晶体将注意力引向下一课与实验入口。课程路线提供小型实验标识，阅读区把交互入口放在概念解释旁。进入正文后，低饱和背景有助于长时间阅读。</p></section>
+<section class="panel spec"><h3>颜色与排版</h3><p id="type"></p><div class="colors"></div><p id="palette"></p></section>
+<section class="panel spec"><h3>交互规范</h3><p id="timing"></p></section></div>
+<footer class="end"><span>16 张初稿均基于本地课程生成。进度为示例，样机操作不写入学习记录。以正式工作台为准。</span><a href="../index.html">体验正式版 →</a></footer>
+</main>
+<dialog id="dialog"><div class="windowbar"><strong id="fullTitle"></strong><div class="arrows"><button id="prev" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button><button id="scale">原图</button><button id="close" aria-label="关闭">✕</button></div></div><div id="fullscreen"><img id="big" alt="放大设计稿"></div></dialog>
+<script>
+
+function art(k){
+ const rep=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+ const grad=(id,colors,v=false)=>`<linearGradient id="${k}-${id}" x1=".12" y1=".1" x2=".84" y2="${v?1:.39}">${colors.split(' ').map((c,i,a)=>`<stop offset="${i/(a.length-1)}" stop-color="#${c}"/>`).join('')}</linearGradient>`
+ const radial=(id,colors)=>`<radialGradient id="${k}-${id}" cx=".33" cy=".27" r=".78">${colors.split(' ').map((c,i,a)=>`<stop offset="${i/(a.length-1)}" stop-color="#${c}"/>`).join('')}</radialGradient>`
+ const url=n=>`url(#${k}-${n})`
+ const stars=(n,c)=>`<g fill="${c}">${rep(n,i=>`<circle cx="${(i*i*41+77*i+15)%463+14}" cy="${(i*i*43+61*i+23)%310+7}" r="${i%7===0?1.48:.72}" opacity="${.3+Math.sin(i)*.26}"/>`)}</g>`
+ const a=`<defs>${grad('water','ffffff 95cafc 6274e8 96cbf0 ffffff',true)}${grad('iris','dbe6ff 97bef3 739eee 4056e1 9d87ef 99e4fa')}${radial('sea','ffffff d8faff a8c5ff 4a72e5 3157cb b2a8ff dfffff')}</defs>
+  <circle cx="252" cy="165" r="146" fill="none" stroke="#fff" opacity=".9"/><path d="M35 165H449 M252 19V311" stroke="#6681da" opacity=".28" stroke-dasharray="2 5"/>
+  <g transform="translate(252 166) rotate(-31)">
+   <g class="petal">${rep(28,i=>`<ellipse ry="${115+Math.cos(i*.17)*14}" rx="63" cx="${25*Math.cos(i*.224)}" cy="${27*Math.sin(i*.224)}" fill="${url(i%4?'water':'iris')}" fill-opacity="${.12+Math.sin(i*.224)*.09}" stroke="${i%2?'white':url('iris')}" stroke-width="${i%2?1:1.6}" transform="rotate(${i*6.43})"/>`)}</g>
+   <circle class="heart" r="54" fill="${url('sea')}" stroke="white"/><path d="M-109 11C-148 -16-128-20-93-33C-31-58 128-51 143-6C154 37-55 45-109 11" stroke="${url('iris')}" stroke-width="9" fill="none" opacity=".52"/><ellipse rx="169" ry="40" fill="none" stroke="white" stroke-width="1.5" transform="rotate(13)"/>
+   <circle cx="150" cy="49" r="15" fill="${url('sea')}" stroke="white"/><circle cx="-150" cy="-52" r="9" fill="${url('sea')}" stroke="white"/>
+  </g>
+  <g fill="none" stroke="#6982c1" opacity=".7"><path d="M49 99h53l34 28m238 75 24 22h49"/><circle r="3" cx="136" cy="127"/><circle r="3" cx="374" cy="202"/></g><text x="46" y="88" font-size="11" fill="#5474bc" font-family="Consolas">INPUT</text><text x="406" y="243" font-size="11" fill="#5474bc" font-family="Consolas">OUTPUT</text>`
+ const b=`<defs>${grad('vio','566deb b292ff cba3ff feecfe 9695fc 5842b2')}${grad('bar','292640 6861c7 c4b2ff f5dfef',true)}${radial('neon','ffffff b898ff 6741f9 573eec b69aff')}</defs>
+  <g stroke="#978bff" fill="none" stroke-dasharray="1 8" opacity=".38">${rep(5,i=>`<path d="M20 ${i*60+42}H460"/>`)}${rep(8,i=>`<path d="M${i*60+31} 22V293"/>`)}</g>
+  <g class="field" stroke="${url('vio')}" stroke-width="1.35">${rep(42,i=>`<path d="M5 ${151+i*2.5}C126 ${2+i*1.37} 115 ${296+i*1.4} 224 ${136+i*1.92}S311 ${25+i*4.8} 468 ${168-i*.77}" opacity="${i%9===0?.98:.38}"/>`)}</g>
+  ${rep(4,i=>`<g transform="translate(${74+[0,69,167,280][i]} ${[106,175,118,106][i]})"><circle r="10" fill="#a086fe26"/><circle class="heart" r="4" fill="${url('neon')}"/><path d="M0 -8V-35H24" stroke="#aa9eff"/><text x="28" y="-31" fill="#e4d5ff" font-size="12" font-family="Consolas">${[.13,.06,.31,.50][i].toFixed(2)}</text></g>`)}
+  <g opacity=".78" fill="${url('bar')}">${rep(46,i=>`<rect x="${23+i*9.5}" y="${291-(4+Math.pow(Math.sin(i*.175),6)*19)}" width="4.3" height="${4+Math.pow(Math.sin(i*.175),6)*19}" rx="1"/>`)}</g>`
+ const c=`<defs>${grad('ice','19cde2 7fe6fd eaffff 5bfee1 27eaba 2cc1fb')}${grad('metal','4297b8 123758 169ca0 73fffb 125f85 0a3253 598da5')}${grad('face','4de1e1 0d5381 0d4c61 14c298',true)}${radial('light','f4fffe 9dfbe6 55fbdf 24b3d8 23296c')}
+ <radialGradient id="C-aura"><stop stop-color="#8bfff0" stop-opacity=".95"/><stop offset=".5" stop-color="#13ecbf" stop-opacity=".4"/><stop offset="1" stop-color="#26dbc1" stop-opacity="0"/></radialGradient>
+ <g id="C-chip">
+ <path d="M-138 0v12q0 4 5 7L-9 80Q0 85 9 80L133 19q5-3 5-7V0Z" fill="${url('metal')}" stroke="${url('ice')}"/>
+ <path d="M-133-6L-9-68Q0-73 9-68L133-6Q145 0 133 6L9 68Q0 73-9 68L-133 6Q-145 0-133-6Z" fill="${url('face')}" stroke="${url('ice')}" stroke-width="1.7"/>
+ <g transform="matrix(.88 .44 -.88 .44 0 0)" fill="none" stroke="#99fce5">
+ <rect x="-72" y="-72" width="144" height="144" rx="8" fill="#052547" opacity=".79"/>
+ ${rep(4,j=>`<g transform="rotate(${90*j})" opacity=".65">${rep(7,i=>`<path d="M${i*10-31} -68v${i%2?16:11}l${i<=3?7:-7} 9v11" stroke-width=".85"/><circle cx="${i*10-31}" cy="-68" r="1.5" fill="#ffeeaf" stroke="none"/>`)}</g>`)}
+ <rect x="-32" y="-32" width="64" height="64" rx="4" stroke="#ffffd0" fill="#157580"/><rect x="-26" y="-26" width="52" height="52" rx="4" fill="#063e65"/></g></g>
+ </defs>
+ ${stars(93,'#bbf9ff')}
+ <g transform="translate(246 163)">
+ <g transform="rotate(-18)"><ellipse rx="228" ry="83" stroke="#80d8ef" opacity=".54"/><ellipse rx="221" ry="77" opacity=".52" stroke-dasharray="2 6" stroke="#d8fff7"/><circle cx="206" cy="-35" r="6" fill="${url('light')}"/><circle cx="-212" cy="31" r="11" fill="${url('light')}"/></g>
+ <g class="chip-base"><use href="#C-chip" y="57"/></g><g class="chip-mid"><use href="#C-chip" y="26"/></g><g class="chip-top"><use href="#C-chip" y="-6"/></g>
+ <ellipse cy="-29" rx="157" ry="117" fill="url(#C-aura)"/>
+ <g class="heart" stroke="#dffffe" stroke-width="1"><path d="M0-148L-47-80 0-13 47-80Z" fill="${url('ice')}"/>
+ <path d="M0-148L-47-80 0-59Z" fill="#c6fff7"/><path d="M0-59L-47-80 0-13Z" fill="#1bc8cc"/><path d="M0-148L47-80 0-59Z" fill="#72ffd5" fill-opacity=".76"/><path d="M0-59L47-80 0-13Z" fill="#418fec" fill-opacity=".72"/><path d="M-47-80L0-99 47-80M0-99V-13" opacity=".7"/></g>
+ <path d="M-201 101A228 83 -18 0 0 226 -57" stroke="${url('ice')}" opacity=".85"/>
+ <g stroke="#a5fff1" opacity=".78"><path d="M-127-37l-38-27h-51M107 71l38 28h68"/><circle r="3" cx="-127" cy="-37" fill="#92ffdd"/><circle r="3" cx="107" cy="71" fill="#92ffdd"/></g>
+ <g fill="#a3ecd9" font-size="10" font-family="Consolas"><text x="-216" y="-73">01 · DATA</text><text x="145" y="115">02 · MODEL</text></g>
+ </g>`
+ const d=`<g transform="translate(247 163)">
+ <g fill="none" stroke="#1a1b1b"><circle r="143" stroke-width="1"/><path d="M-205 0H210M0-155V153" stroke-dasharray="3 4"/></g>
+ <g class="petal" fill="#161b1e">${rep(21,i=>`<path transform="rotate(${i*17.143})" d="M-4-42C-3-64 7-107 24-135L-2-120C-12-95-15-69-14-43Z"/>`)}</g>
+ <circle r="50" fill="#fff1da" stroke="#201d18" stroke-width="1.5"/><path d="M-24-24L24 24M24-24-24 24" stroke="#ff4916" stroke-width="14"/>
+ <g fill="#fff1da" stroke="#1a1c1d" stroke-width="1.6"><circle cx="143" r="7"/><circle cx="-143" r="7"/></g>
+ <g font-family="Georgia" fill="#1b1d1e" font-size="30" font-style="italic"><text x="-208" y="-82">01.</text><text x="160" y="116">08.</text></g></g>`
+ return `<svg viewBox="0 0 480 330" class="concept-figure" xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true">${({A:a,B:b,C:c,D:d})[k]}</svg>`
+}
+
+
+ const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],designs='ABCD',mobile=matchMedia('(prefers-reduced-motion: reduce)'),dialog=$('#dialog'),story=$('#story')
+ const data={
+ A:['冰透玻璃','半透明玻璃与蓝色光晕叠加，整组轨道围绕中心球体展开。调整轨道倾角，观察层叠次序的变化。','轨道倾角',['#EFF4FF','#D8EBFF','#315FD0','#142451'],'柔和光泽配合圆角。正文使用微软雅黑，标题加粗，卡片外圆角 27 px。','动画以缓慢旋转为主，单圈 25 秒。按钮和卡片用 170 毫秒响应，不旋转正文。'],
+ B:['暗夜波谱','暗色侧栏让课程位置保持可见。细线波形与大字号标题形成对比。调整振幅，比较波峰与标记的相对位置。','曲线振幅',['#0E0F15','#181922','#7868DC','#C7BDFF'],'低亮度背景配合紫色高亮。标题 40 px，小型面板圆角 12 px。','波形逐渐收缩和展开，单程 3.6 秒。选中状态采用填色，切换不打断阅读。'],
+ C:['晶体轨道','将晶体、芯片与轨道分层。控制间距，观察层与层之间的关系。首页突出实验入口，阅读区保留课程和代码并排布局。','芯片间距',['#081931','#0C3C5D','#88FFD7','#EFF4FA'],'深海蓝与薄荷绿配色。标题 47 px，字号层次清楚。卡片圆角 20 px，间距 20 px。','晶体和芯片的浮动单程 3.2 秒。鼠标跟随用 280 毫秒缓动。页面不可见时暂停循环，跟随系统减少动画。'],
+ D:['橙色画报','方角、橙色版块与衬线标题形成纸质画报的节奏。调整叶片数量，观察负空间与视觉密度。','叶片数量',['#F8F3E7','#FF6838','#251F1A','#A63918'],'中文选用宋体标题，西文使用 Georgia。边框 1 px，留白分隔章节。','叶片组缓慢转动，用户调整数量后即时重绘。强色块只用于引导，不覆盖长文正文。']
+ }
+ const views=['首页','学习路线','阅读器','视频'],captions=['聚焦继续学习和实验入口，进度与课程阶段同步呈现。','把可用的实验标在知识点旁，侧边栏显示各阶段进度。','知识讲解、实验入口和代码示例同屏对照。','讲义、转写和播放入口按实际课程排序。']
+ let k='C',v=0,paused=mobile.matches,visible=true
+ const current=()=>designs.indexOf(k)*4+v
+ function pick(key,vv){
+  const change=k!==key||!story.firstChild
+  k=key;v=vv
+  document.documentElement.dataset.k=k
+  const d=data[k],src='初稿/'+k+'-'+views[v]+'.png',title=k+' · '+d[0]+' / '+views[v]
+  all('button[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)))
+  all('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===v)))
+  $('#image').src=src;$('#image').alt=title
+  $('#screen').setAttribute('aria-label','放大 '+title)
+  $('#caption').textContent=captions[v]
+  $('#number').textContent=String(current()+1).padStart(2,'0')+' / 16'
+  if(dialog.open){$('#big').src=src;$('#big').alt=title;$('#fullTitle').textContent=title;$('#fullscreen').scrollTo(0,0)}
+  if(!mobile.matches)$('#image').animate([{opacity:.78},{opacity:1}],{duration:170})
+  if(!change)return
+  $('#name').textContent=d[0];$('#intent').textContent=d[1];$('#axis').textContent=d[2]
+  $('#type').textContent=d[4];$('#timing').textContent=d[5]
+  $('.colors').innerHTML=d[3].map(c=>`<span style="--tone:${c}" title="${c}"></span>`).join('')
+  $('#palette').textContent=d[3].slice(1,3).join('　·　')
+  render()
+ }
+ function render(){
+  story.innerHTML=art(k)
+  if(k==='D'){
+   const rosette=story.querySelector('.petal'),blade=rosette.firstElementChild
+   rosette.replaceChildren()
+   for(let j=0;j<36;j++)rosette.append(blade.cloneNode())
+  }
+  $('#strength').value=50
+  tune();motion();speed(1)
+ }
+ function speed(rate){
+  for(const b of all('[data-speed]'))b.setAttribute('aria-pressed',String(+b.dataset.speed===rate))
+  for(const a of story.getAnimations({subtree:true}))if(a instanceof CSSAnimation)a.playbackRate=rate
+ }
+ for(const b of all('[data-speed]'))b.onclick=()=>speed(+b.dataset.speed)
+ function tune(){
+  const n=+$('#strength').value,x=n/100
+  const presets=[0,25,50,100],desc={
+   A:['沿水平轴排列，中心球体最清晰。','轻微倾斜，让光线层次逐渐展开。','倾角过半，轨道的弧度更加清晰。','倾角最大，弧线展示不同的交叉点。'],
+   B:['压低波幅，适合静态状态。','波形轻轻起伏，标记仍然突出。','提高振幅，曲线的起落逐渐拉开。','波幅达到最大，用于强调关键节点。'],
+   C:['芯片收拢，便于查看整体轮廓。','稍微拉开边缘，露出下一层电路。','分层展开，观察芯片与发光晶体的位置。','层间距最大，适合逐层观察。'],
+   D:['减少叶片，保留较多橙色底纹。','叶片之间的缝隙逐渐缩小。','保留清晰节奏，呈现旋转放射感。','高密度放射，强调圆心的十字标志。']
+  }
+  let value=''
+  const nodes=story.querySelectorAll('.petal ellipse')
+  if(k==='A'){const angle=Math.round(95*x);nodes.forEach((el,i)=>el.setAttribute('transform',`rotate(${i*angle/14})`));value=angle+'°'}
+  if(k==='B'){const y=.2+.9*x;story.querySelectorAll('.field path').forEach(el=>el.setAttribute('transform',`translate(0 ${160*(1-y)}) scale(1 ${y})`));value=Math.round(100*y)+'%'}
+  if(k==='C'){const gap=Math.round(5+x*44);$('.chip-top use').setAttribute('y',26-gap);$('.chip-base use').setAttribute('y',26+gap);value=gap+' px'}
+  if(k==='D'){const count=Math.floor(8+28*x);all('#story .petal path').forEach((el,i)=>{el.style.display=i<count?'':'none';el.setAttribute('transform',`rotate(${360*i/count})`)});value=count+' 枚'}
+  let nearest=presets.reduce((a,v,i)=>Math.abs(v-n)<Math.abs(presets[a]-n)?i:a,0)
+  $('#strengthText').textContent=value
+  $('#strength').setAttribute('aria-valuetext',value)
+  all('#ticks button').forEach((b,i)=>{b.setAttribute('aria-pressed',String(n===presets[i]));b.title=data[k][2]+' · '+presets[i]+'%';b.onclick=()=>{$('#strength').value=presets[i];tune()}})
+  $('#desc').textContent=desc[k][nearest]
+ }
+ function motion(){
+  story.classList.toggle('stop',paused||document.hidden||!visible||dialog.open||mobile.matches)
+  $('#play').disabled=mobile.matches
+  $('#play').textContent=mobile.matches?'已减少动效':paused?'播放':'暂停'
+  if(story.classList.contains('stop'))story.style.cssText=''
+ }
+ for(const b of all('[data-v]'))b.onclick=()=>pick(k,+b.dataset.v)
+ for(const b of all('button[data-k]'))b.onclick=()=>pick(b.dataset.k,v)
+ $('#strength').oninput=tune
+ $('#play').onclick=()=>{paused=!paused;motion()}
+ $('#reset').onclick=()=>{paused=mobile.matches;render()}
+ story.onpointermove=e=>{
+  if(story.classList.contains('stop')||e.pointerType!=='mouse')return
+  const b=story.getBoundingClientRect()
+  story.style.setProperty('--x',`${((e.clientX-b.left)/b.width-.5)*16}px`)
+  story.style.setProperty('--y',`${((e.clientY-b.top)/b.height-.5)*10}px`)
+ }
+ story.onpointerleave=()=>story.style.cssText=''
+ function cycle(inc){const i=(current()+16+inc)%16;pick(designs[Math.floor(i/4)],i%4)}
+ $('#enlarge').onclick=$('#screen').onclick=()=>{dialog.showModal();pick(k,v);motion()}
+ $('#close').onclick=()=>dialog.close()
+ $('#prev').onclick=()=>cycle(-1);$('#next').onclick=()=>cycle(1)
+ $('#scale').onclick=()=>{$('#scale').textContent=$('#fullscreen').classList.toggle('zoom')?'适应':'原图'}
+ dialog.onclose=()=>{$('#scale').textContent='原图';$('#fullscreen').classList.remove('zoom');motion()}
+ dialog.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();cycle(e.key==='ArrowRight'?1:-1)}}
+ document.addEventListener('visibilitychange',motion)
+ mobile.addEventListener('change',()=>{paused=mobile.matches;motion()})
+ if(window.IntersectionObserver)new IntersectionObserver(([el])=>{visible=el.isIntersecting;motion()}).observe(story)
+ pick('C',0)
+
+</script></body></html>

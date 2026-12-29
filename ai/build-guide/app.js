@@ -48,10 +48,14 @@ function tick(){
  const max=Math.max(1,root.scrollHeight-innerHeight);
  const ratio=Math.max(0,Math.min(100,scrollY/max*100));
  $('#pct').textContent=Math.round(ratio)+'%';$('#progress').style.width=ratio+'%';$('#back').hidden=scrollY<480;
- let active=heads[0];
- for(const e of heads){if(e.getBoundingClientRect().top>110)break;active=e}
+ let lo=0,hi=heads.length;
+ while(lo+1<hi){
+  const mid=(lo+hi)>>1;
+  if(heads[mid].getBoundingClientRect().top<=110)lo=mid;else hi=mid
+ }
+ let active=heads[lo];
  if(max-scrollY<3)active=heads.at(-1);
- if(active.id===oldId)return;
+ if(active.id===oldId){window.fdeProgress?.();return}
  oldId=active.id;
  const chapter=active.closest('section')?.id||'start', link=anchors.get(chapter);
  if(!link)return;
@@ -69,6 +73,7 @@ function tick(){
  a.classList.add('here');a.setAttribute('aria-current','location');
  const pos=a.getBoundingClientRect(), nr=nav.getBoundingClientRect();
  if(pos.height&&(pos.top<nr.top||pos.bottom>nr.bottom))nav.scrollTop+=pos.top-nr.top-70
+ window.fdeSection?.(oldChapter,oldId);
 }
 function later(){if(!busy){requestAnimationFrame(tick);busy=true}}
 window.addEventListener('scroll',later,{passive:true});window.addEventListener('resize',later);
@@ -79,6 +84,7 @@ all('[data-dept]').forEach(btn=>btn.onclick=()=>{
  const fin=btn.dataset.dept==='fin';
  $('#demoans span').textContent=fin?'差旅报销需要发票、行程单和审批单。':'未找到有权访问的相关资料，请补充关键词或申请人工协助。';
  $('#demoans small').textContent=fin?'《差旅报销办法》v1 · 片段 1':'无可用引用';
+ resetIndex();
 });
 function compute(){
  const ins=all('.planner input');
@@ -130,19 +136,37 @@ all('dialog').forEach(d=>{
  d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})
 });
 const search=$('#search'),q=$('#q'),list=$('#list');
-let index=[];
-function indexDocument(){
+let index=[],walkerTask=null,indexComplete=false,scheduled=false;
+function* indexDocument(){
  const walker=document.createTreeWalker($('main'),NodeFilter.SHOW_TEXT);
- let node,prev,heading='导读';
+ let node,prev,heading='导读',batch=0;
  while(node=walker.nextNode()){
+  if(++batch===450){batch=0;yield}
   const el=node.parentElement;
   if((!node.textContent.trim()&&!el.closest('pre'))||el.closest('button, .codebar, .coverart, output, select, #taskstats, #ctable, #rcount, #nohits'))continue;
   const item=el.closest('h1,h2,h3,h4,p,li,td,th,dd,dt,summary,pre,figcaption,figure,.note,.warn,.card')||el.closest('div')||el;
   if(item.matches('h1,h2,h3'))heading=item.textContent;
-  if(!prev||prev.item!==item){prev={item,heading,txt:'',nodes:[]};index.push(prev)}
+  if(!prev||prev.item!==item){if(prev)prev.key=prev.txt.toLowerCase();prev={item,heading,txt:'',nodes:[]};index.push(prev)}
   prev.nodes.push([node,prev.txt.length]);prev.txt+=node.data
  }
+ if(prev)prev.key=prev.txt.toLowerCase();
 }
+// Build the text index once in short idle slices. A query can finish it synchronously.
+function advanceIndex(){
+ if(indexComplete)return;
+ walkerTask ||= indexDocument();
+ if(walkerTask.next().done){walkerTask=null;indexComplete=true}
+}
+function idleIndex(){
+ if(scheduled||indexComplete||document.hidden)return;
+ scheduled=true;
+ const frame=()=>{scheduled=false;advanceIndex();idleIndex()};
+ if('requestIdleCallback' in window)requestIdleCallback(frame,{timeout:400});
+ else setTimeout(frame,28)
+}
+function resetIndex(){index=[];indexComplete=false;walkerTask=null;idleIndex()}
+setTimeout(idleIndex,1300);
+document.addEventListener('visibilitychange',idleIndex);
 function jump(row,n,term){
  search.close();
  const el=row.item;
@@ -167,10 +191,11 @@ function jump(row,n,term){
 }
 function results(){
  list.replaceChildren();let term=q.value.trim().toLowerCase(),hits=0;
+ if(window.fdeCommands && (!term || term.startsWith('>'))){window.fdeCommands(term);return}
  if(!term){$('#found').textContent='输入关键词，检索正文、图表、模板与源码。按 Enter 跳到首个结果。';return}
- if(!index.length)indexDocument();
+ while(!indexComplete)advanceIndex();
  for(const row of index){
-  const n=row.txt.toLowerCase().indexOf(term);if(n<0)continue;
+  const n=row.key.indexOf(term);if(n<0)continue;
   hits++;if(hits>120)continue;
   const b=document.createElement('button'),title=document.createElement('b'),mark=document.createElement('mark');
   title.textContent=row.heading;mark.textContent=row.txt.slice(n,n+term.length);
@@ -181,12 +206,13 @@ function results(){
  list.scrollTop=0
 }
 q.oninput=results;
-function openSearch(){sidebar(false);search.showModal();q.focus();q.select();index=[];results()}
+function openSearch(){sidebar(false);search.showModal();q.focus();q.select();idleIndex();results()}
 all('[data-search]').forEach(e=>e.onclick=openSearch);
 document.addEventListener('keydown',e=>{
- if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!zoom.open){e.preventDefault();if(!search.open)openSearch();else q.select()}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]:not(#search)')){e.preventDefault();if(!search.open)openSearch();else q.select()}
  if(e.key==='Escape'&&!search.open&&!zoom.open)sidebar(false);
  if(search.open&&!e.isComposing){
+ if(e.key==='Escape'){e.preventDefault();search.close();return}
  if(e.target===q &&e.key==='Enter'){e.preventDefault();list.querySelector('button')?.click()}
  if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();const choices=[q,...all('button',list)],i=choices.indexOf(e.target);choices[(i+(e.key==='ArrowDown'?1:-1)+choices.length)%choices.length].focus()}
  }

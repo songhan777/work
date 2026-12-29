@@ -1,0 +1,14 @@
+{
+  "chrome": "159.0.8154.113",
+  "checks": [
+    "GSAP and ScrollTrigger, counters, pause, resume, experiment, offscreen pause",
+    "reading resume, bookmarks, chapter shortcuts and right outline",
+    "focus, sidebar, typography and motion preferences persist and reset",
+    "command palette, keyboard commands and full text search",
+    "18 responsive viewports 320 to 2560",
+    "mobile settings, night mode, authorization simulator and outline",
+    "vendor-free fallback still supports access, diagrams and experiments"
+  ],
+  "network": [],
+  "errors": []
+}

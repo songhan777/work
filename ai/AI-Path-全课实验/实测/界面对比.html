@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全课实验 · 界面对比与实测截图 · AI Path</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#102443;--muted:#4e617c;--brand:#175784;--mint:#88f2db;--line:#dbe4ed;--bg:#f3f7fc;--paper:#fff;--soft:#dcf8ee;--stage:#e8eef6}
+body,h1,h2,h3,p{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.65 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button,a,select{transition:color .12s,background-color .12s,border-color .12s,box-shadow .12s}
+button{border:0;padding:0;background:none}
+a{color:inherit;text-decoration:none}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid #12a07c;outline-offset:3px}
+.wrap{width:min(1432px,94%);margin:auto}
+.row,.logo,.launch,.edit,.tools,.btn,.legend,.tag,.caps,.bar,.find,.switch,.bottom,.return,.nav,.info{display:flex;align-items:center;gap:8px}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.row{min-height:68px;gap:22px}
+.logo{font-size:22px;letter-spacing:-.7px;font-weight:800}
+.logo svg{width:34px;height:34px;stroke:none}
+.edit{margin-left:auto;color:var(--muted)}
+.edit:hover,.bottom a:hover{color:var(--brand);text-decoration:underline;text-underline-offset:4px}
+.launch{background:var(--brand);color:white;font-weight:600;padding:8px 16px;border-radius:12px}
+.launch:hover{background:#065c46}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,23vw,340px);gap:28px;margin:28px 0 0}
+.board{min-width:0;display:flex;flex-direction:column;gap:16px}
+.bar{justify-content:space-between;gap:16px;min-height:48px}
+h1{font-size:clamp(23px,1.85vw,30px);font-weight:750;letter-spacing:-.5px;line-height:1.3}
+h2{font-size:19px;line-height:1.35}
+.info{margin-top:4px;font-size:13px;color:var(--muted)}
+.tools{gap:8px;flex:none}
+.btn,.return{white-space:nowrap;justify-content:center;border-radius:10px;font-weight:600}
+.btn{background:var(--paper);min-width:38px;height:38px;border:1px solid var(--line)}
+.btn:hover,.return:hover{background:var(--soft);border-color:#b9d9ca;color:#075d48}
+.btn.txt,.return{padding:0 12px}
+.return{background:var(--soft);color:var(--brand);height:38px}
+.return[aria-pressed=true]{background:var(--brand);color:white}
+.canvas{position:relative;min-width:0;display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr);aspect-ratio:1440/980;overflow:hidden;background-color:var(--stage);background-image:radial-gradient(#24473822 .85px,transparent 1px);background-size:14px 14px;border:1px solid #cad8e6;border-radius:16px;box-shadow:0 8px 24px  #10294912}
+.canvas:not(.paired){cursor:zoom-in}
+.plate{position:relative;display:block;width:100%;aspect-ratio:1440/980;user-select:none;-webkit-user-select:none;touch-action:pan-y pinch-zoom}
+.plate img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.plate #before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.plate.phone{height:calc(100% - 32px);width:auto;aspect-ratio:390/844;background:white;border-radius:14px;overflow:hidden;box-shadow:0 6px 24px #12372b1c,0 0 0 1px #11392c20}
+.divider{position:absolute;left:var(--split);top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 0 1px #0b624a,0 0 10px #063c2e68;transform:translateX(-50%);pointer-events:none}
+.grip{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:3px solid white;background:var(--brand);color:white;box-shadow:0 3px 16px #10282136;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.grip svg{width:27px;height:27px}
+.slider{position:absolute;z-index:1;inset:0;display:block;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.plate:has(.slider:focus-visible){outline:4px solid #10a582;outline-offset:-4px}
+.plate:has(.slider:focus-visible) .grip{outline:3px solid #123e33;outline-offset:2px}
+.legend{justify-content:space-between;font-size:13px;color:var(--muted)}
+.tag{background:var(--paper);border:1px solid var(--line);border-radius:30px;padding:6px 12px;color:var(--ink);gap:6px;font-size:13px}
+.tag:hover{border-color:var(--brand)}
+.tag:before{content:"";width:8px;height:8px;background:#76858f;border-radius:50%}
+.tag:last-child:before{background:var(--brand)}
+.tag svg{width:14px;height:14px}
+.legend strong{font-family:Consolas,monospace;font-weight:400}
+.caps{justify-content:center}
+.caps svg{color:var(--brand)}
+.note{font-size:14px;color:var(--muted)}
+.gallery{position:relative;min-width:0;min-height:0}
+.catalog{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:16px}
+.find{justify-content:space-between;padding:16px;border-bottom:1px solid var(--line)}
+.find span{font-size:13px;font-weight:500;color:var(--muted)}
+.find select{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:13px}
+#list{padding:0 16px 16px;overflow:auto;scrollbar-width:thin;scrollbar-color:#b3c5da transparent;overscroll-behavior:contain}
+.collection{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.collection h3{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--muted);margin-top:16px}
+.thumb{text-align:left;line-height:1.4;font-size:13px;min-width:0;border-radius:9px}
+.thumb .tile{position:relative;display:block;aspect-ratio:1440/980;background:#e9f0f8;border:1px solid var(--line);overflow:hidden;border-radius:9px;margin-bottom:6px}
+.thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.thumb:hover .tile,.thumb[aria-current=true] .tile{border-color:var(--brand);box-shadow:0 0 0 2px #13af8f44}
+.thumb[aria-current=true]{color:var(--brand);font-weight:700}
+.thumb[aria-current=true] .tile:after{content:"✓";position:absolute;right:5px;bottom:5px;font:bold 13px/20px sans-serif;width:20px;height:20px;background:var(--brand);border-radius:50%;color:white;text-align:center;box-shadow:0 0 0 1px white}
+.bottom{margin:24px auto;justify-content:space-between;color:var(--muted);font-size:13px}
+dialog{padding:0;margin:auto;border:0;width:100vw;height:100dvh;max-height:none;max-width:none;background:#0b172d;color:white;--muted:#bed2ed;--paper:#192f50;--line:#39527a;--ink:#fff;--stage:#111e36}
+dialog::backdrop{background:#0b172d}
+body:has(dialog[open]){overflow:hidden}
+dialog .board{height:100%;padding:12px 20px;gap:12px}
+dialog h1{font-size:20px}
+dialog .canvas{flex:1;min-height:0;aspect-ratio:auto;overflow:auto;overscroll-behavior:contain;border:0;border-radius:0;box-shadow:none;container-type:size}
+dialog .plate{width:min(100cqw,146.93878cqh)}
+dialog .plate.phone{width:min(100cqw,46.20853cqh);height:auto}
+dialog .return:not([aria-pressed=true]){background:#183f34;color:#bbffe8}
+dialog .canvas.actual{cursor:zoom-out;display:flex}
+dialog .canvas.actual .plate{width:1440px;height:980px;margin:auto;flex-shrink:0}
+dialog .canvas.actual .plate.phone{width:390px;height:844px}
+dialog .note{align-self:center}
+dialog .tag:hover{background:#2b5549}
+dialog .caps svg{color:var(--mint)}
+.fallback{position:absolute;inset:0;background:var(--stage);display:grid;place-content:center;text-align:center;gap:12px;padding:16px}
+.fallback button{justify-self:center}
+.swap{animation:appear .16s ease-out}
+[hidden]{display:none!important}
+@keyframes appear{from{opacity:.65}}
+@media(max-width:1120px){
+ .layout{gap:20px;grid-template-columns:minmax(0,1fr) 258px}
+ .find,#list{padding-inline:12px}
+ .collection{gap:10px}
+ .bar{gap:8px}
+ .tools{gap:5px}
+ .btn.txt,.return{padding:0 9px}
+}
+@media(max-width:960px){
+ .layout{display:block}
+ .gallery{margin-top:24px}
+ .catalog{position:relative}
+ .collection{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+ .canvas:has(.phone){height:min(75dvh,844px);aspect-ratio:auto}
+ .canvas:has(.phone) .phone{max-width:100%;height:auto;width:min(100%,calc((min(75dvh,844px) - 28px)*.462))}
+ dialog .canvas:has(.phone){height:auto}
+ dialog .canvas:has(.phone) .phone{max-width:none;width:min(100cqw,46.20853cqh)}
+ dialog .canvas.actual:has(.phone) .phone{width:390px}
+}
+@media(max-width:720px){
+ .wrap{width:92%}
+ .row{gap:12px;min-height:60px}
+ .logo{font-size:18px;gap:5px}
+ .logo svg{width:26px}
+ .launch,.edit{font-size:13px}
+ .edit svg,.edit .optional,.launch .optional{display:none}
+ .launch{padding:7px 10px;gap:5px;border-radius:10px}
+ .launch svg{width:16px}
+ .layout{margin-top:20px}
+ .board{gap:12px}
+ .bar{flex-wrap:wrap;gap:12px}
+ .bar>div:first-child{width:100%}
+ .tools{width:100%;gap:8px}
+ .return{margin-right:auto}
+ .info{font-size:12px;margin-top:3px}
+ .collection{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ .legend{font-size:12px}
+ .tag{padding:5px 9px;font-size:12px}
+ .legend .optional,.legend .caps svg{display:none}
+ .canvas{border-radius:12px}
+ .grip{width:38px;height:38px;border-width:2px}
+ .grip svg{width:21px;height:21px}
+ .bottom{margin-block:16px;font-size:12px;flex-wrap:wrap}
+ .note{font-size:13px}
+ dialog .board{padding:10px;gap:10px}
+ dialog .bar>div:first-child{display:flex;align-items:center;gap:10px}
+ dialog .info{font-size:11px}
+ dialog h1{font-size:17px}
+ dialog .tools{gap:5px}
+ dialog .btn.txt,dialog .return{font-size:13px;padding-inline:8px}
+ dialog .note{display:none}
+}
+@media(max-width:520px){
+ .collection{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .collection h3{margin-top:12px}
+ .find{padding-block:12px}
+ .thumb .tile{margin-bottom:5px}
+}
+@media(max-width:380px){
+ .row{gap:8px}
+ .launch{padding:7px 8px}
+ .launch svg,.btn.txt svg,.return svg,.tag svg,.tag:before{display:none}
+ .tools{gap:5px}
+ .btn,.return{font-size:13px}
+ .return,.btn.txt{padding:0 7px}
+ .find h2{font-size:17px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ dialog .board{padding:6px 12px;gap:6px}
+ dialog .bar{min-height:40px;flex-wrap:nowrap}
+ dialog h1{font-size:16px}
+ dialog .info,dialog .note,dialog .legend{display:none}
+ dialog .tools,dialog .bar>div:first-child{width:auto}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+body{min-height:100dvh;background:radial-gradient(ellipse at 15% 3%,#d7f6f37d,transparent 46%),radial-gradient(ellipse at 94% 1%,#deebff87,transparent 50%),var(--bg)}
+header{background:linear-gradient(115deg,#0b162b,#18355c 64%,#0b354d);color:white;border:none}
+.scope{font-size:13px;font-weight:500;color:#c3d4ea;border-left:1px solid #476181;padding-left:20px}
+.scope b{padding:0 5px;color:var(--mint)}
+.edit{color:#dce7f8}
+.edit.design{margin-left:0}
+.edit:hover{color:var(--mint)}
+.launch{background:var(--mint);color:#102840;font-weight:700;border-radius:24px}
+.launch:hover{background:#bbffeb}
+.jump{display:flex;align-items:center;gap:6px;margin:20px auto 0;padding:4px;border-bottom:1px solid #bccce274;padding-bottom:14px}
+.jump button,.jump a{font-size:13px;color:#3a5574;white-space:nowrap;border-radius:30px;padding:6px 14px;line-height:1.55}
+.jump button[aria-pressed=true]{background:#16304e;color:var(--mint)}
+.jump button:hover:not([aria-pressed=true]),.jump a:hover{background:#d2e3f8;color:#0d345d}
+.jump a{display:flex;align-items:center;gap:7px;margin-left:auto;color:#125987;font-weight:700}
+.layout{margin-top:18px}
+.catalog,.canvas{border-radius:19px;box-shadow:0 2px 3px #12325405,0 15px 38px -24px #05315c60}
+.catalog{padding-bottom:5px}
+.canvas{background-image:radial-gradient(#30487028 .85px,transparent 1px)}
+.grip,.return[aria-pressed=true]{background:#173655;color:var(--mint)}
+.divider{box-shadow:0 0 0 1px #183851,0 0 15px #05233592}
+.thumb .tile{transition:transform .16s ease,box-shadow .16s ease}
+.thumb:hover .tile{transform:translateY(-2px)}
+.thumb[aria-current=true] .tile{border-color:#108477;box-shadow:0 0 0 2px #83f2db}
+.thumb[aria-current=true] .tile:after{background:#13486a;color:#9effdd}
+.collection h3{display:flex;align-items:center;gap:7px}
+.collection h3:before{content:'';width:5px;height:12px;background:#73d3c0;border-radius:3px}
+.note{min-height:3.3em}
+dialog .note{min-height:0}
+dialog .return[aria-pressed=true]{background:var(--mint);color:#122a46}
+dialog .return:not([aria-pressed=true]){background:#173655}
+dialog .btn:hover{color:#183855}
+dialog .tag:hover{background:#214a74}
+@media(max-width:920px){.scope{display:none}}
+@media(max-width:720px){
+ .jump{margin-top:10px;gap:4px;display:grid;grid-template-columns:repeat(3,1fr);padding:0 0 10px}
+ .jump button,.jump a{font-size:12px;padding:7px 4px;text-align:center}
+ .jump a{justify-content:center;margin:0;gap:4px}
+ .jump a svg{width:15px;height:15px}
+ .edit.design{display:none}
+ .note{min-height:unset}
+ .layout{margin-top:12px}
+ .btn,.return{min-height:40px}
+ .canvas{border-radius:13px}
+}
+@media(max-width:380px){.edit{font-size:12px}.row{gap:6px}.logo{font-size:16px}}
+@media(max-height:510px) and (orientation:landscape){dialog .bar>div:first-child{min-width:0}dialog h1{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="split" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 2v20M6 9h3m-3 3h2m7 3h3m-3-3h3"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+</defs></svg>
+<header><div class="row wrap">
+<a class="logo" href="../../index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#358eb3" d="m1 23 5-2.5 12 6 12-6 5 2.5-17 9z"/><path fill="#41cfb5" d="m1 16 5-2.5 12 6 12-6 5 2.5-17 9z"/><path fill="#8cf7da" d="m1 9 17-8.5L35 9 18 18z"/></svg>AI Path</a><span class="scope">全课实验 <b>/</b> 实测图库</span>
+<a class="edit index" href="../64课实验清单.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2M4 12h2M4 19h2M10 5h10M10 12h10M10 19h10"/></svg><span><span class="optional">64 课</span>实验清单</span></a>
+<a class="edit design" href="../设计方案.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 9v12"/></svg><span>设计方案<span class="optional">与规范</span></span></a>
+<a class="launch" href="../../index.html"><span>打开<span class="optional">学习</span>工作台</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+</div></header>
+<main class="wrap">
+<nav class="jump" aria-label="快速查看"><button type="button" aria-pressed="true" data-fast="-1">对比首页</button><button type="button" aria-pressed="false" data-fast="33">全课实验</button><button type="button" aria-pressed="false" data-fast="34">代码联动</button><button type="button" aria-pressed="false" data-fast="35">参数对比</button><button type="button" aria-pressed="false" data-fast="37">手机界面</button><a href="../交互动效演示.mp4"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path fill="currentColor" stroke="none" d="M10 7.5v9l7-4.5z"/></svg>播放演示</a></nav>
+<div class="layout">
+<div id="host">
+<section class="board" aria-label="截图查看器">
+<div class="bar">
+<div aria-live="polite"><h1>首页前后对比</h1><div class="info" id="meta">桌面端 · 1440 × 980 px</div></div>
+<div class="tools">
+<button class="return" id="pair" aria-pressed="true"><svg aria-hidden="true"><use href="#split"/></svg><span>重置分割线</span></button>
+<button class="btn" id="prev" aria-label="上一张" title="上一张"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+<button class="btn" id="next" aria-label="下一张" title="下一张"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+<button class="btn txt" id="enlarge"><svg aria-hidden="true"><use href="#expand"/></svg>放大查看</button>
+<button class="btn txt" id="scale" hidden>原始尺寸</button>
+<button class="btn" id="close" aria-label="关闭大图" title="关闭大图（Esc）" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+</div>
+</div>
+<div class="canvas paired">
+<div class="plate" style="--split:50%">
+<img id="view" alt="升级后首页" draggable="false">
+<img id="before" alt="升级前首页" draggable="false">
+<div class="divider"><div class="grip"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="m9 8-6 6 6 6m10-12 6 6-6 6M14 6v16"/></svg></div></div>
+<input id="slider" class="slider" type="range" min="0" max="100" value="50" aria-label="拖动分割线调整升级前画面占比">
+</div>
+<div class="fallback" hidden><p>未能载入截图，请确认图片与本文件在同一目录。</p><button class="btn txt" id="retry">重新加载</button></div>
+</div>
+<div class="legend">
+<button class="tag" id="old">升级前<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+<div class="caps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20m-16-4-4 4 4 4m12-8 4 4-4 4M12 4v4m0 8v4"/></svg>左右拖动分割线<span class="optional">或使用方向键</span></div>
+<button class="tag" id="new">升级后<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+</div>
+<p class="note" hidden></p>
+</section>
+</div>
+<aside class="gallery" aria-labelledby="gallery-title"><div class="catalog">
+<div class="find"><h2 id="gallery-title">实测截图 <span id="count"></span></h2><select aria-label="按场景筛选截图" id="filter"><option value="">全部场景</option></select></div>
+<div id="list"></div>
+</div></aside>
+</div>
+<footer class="bottom"><a href="../64课实验清单.html">查看 64 课实验清单 →</a><a href="../设计方案.html">查看四套交互样机 →</a></footer>
+</main>
+<dialog aria-label="放大查看界面截图"></dialog>
+<script>
+const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+const groups=[
+ ['首页与动效',[0,1,2,3,19,20]],
+ ['全课实验',[33,34,35,36,38,39,40]],
+ ['专题实验',[21,22,23,24,25,26,27,28,29,30]],
+ ['阅读与实验',[5,6,7,8]],
+ ['项目与资料',[9,10,11]],
+ ['视频学习',[12,13,14,15]],
+ ['复习与自测',[16,17,32]],
+ ['手机界面',[4,18,31,37]]
+];
+const pages=[
+ ['00-升级前首页','升级前首页','上一版首页以晶体芯片为主视觉，可从首页进入 10 项专题实验。'],
+ ['01-首页','升级后首页','新版首页可进入 64 课配套实验，也可继续学习和浏览原有专题实验。'],
+ ['02-深色首页','深色首页','深色背景下，通过明亮的按钮和选中状态定位下一步操作。'],
+ ['03-护眼首页','护眼首页','低饱和度的暖色背景延续原有布局，可与默认主题对照。'],
+ ['04-手机首页','手机首页','窄屏下查看学习入口、今日目标和课程列表。'],
+ ['05-阅读器','知识点阅读器','拖动中间的分隔条调整讲解与实验区的宽度。用方向键也能微调。'],
+ ['06-逐步执行','逐步执行','以单步方式检查示例代码的执行顺序，追踪每一步的变化。'],
+ ['07-知识图谱','知识图谱','拖动、缩放查看知识点之间的联系。点侧边节点切换中心，点中心节点进入课堂。'],
+ ['08-全局搜索','全局搜索','以 RAG 为例，查看关键词在课程和学习资料中的匹配结果。'],
+ ['09-项目','实战项目','从项目列表中选择一次练习，把学到的知识应用到任务里。'],
+ ['10-资源','资源库','按主题浏览可供延伸学习的参考资料。'],
+ ['11-收藏','我的收藏','在收藏中找回已保存的知识点，继续阅读。'],
+ ['12-视频讲义','视频讲义','先查看本节重点，再打开对应的讲义或视频。'],
+ ['13-完整转写','完整转写','沿时间顺序阅读转写段落，查找需要回听的位置。'],
+ ['14-影院模式','影院模式','放大视频画面，减少周围内容对观看的干扰。'],
+ ['15-影院字幕联动','影院字幕联动','对照视频与当前字幕，在同一视图中核对画面和讲解。'],
+ ['16-复习中心','复习中心','根据复习计划查看当前任务，选择需要回顾的内容。'],
+ ['17-复习闪卡','复习闪卡','揭示答案后，根据回忆情况选择本次复习的掌握程度。'],
+ ['18-手机阅读器','手机阅读器','分开显示讲解和代码，让手机上的正文有足够的宽度。'],
+ ['19-阶段预览','阶段预览','使用主视觉右下角的箭头查看其他阶段，点击中间的编号即可回到学习进度。'],
+ ['20-动效设置','动效设置','通过阅读设置切换极致、沉浸、流畅、专注四档动效。系统减少动态效果设置优先。'],
+ ["21-神经网络","神经网络","调节输入和权重，对照加权和与神经元的输出。"],
+ ["22-Transformer","Transformer","沿着每一步追踪词元的表示如何变化。"],
+ ["23-注意力机制","注意力机制","调节温度，对比热力图上每个词获得的权重。"],
+ ["24-Token分词","Token分词","对照文本片段和示例词表中的编号。"],
+ ["25-文本向量","文本向量","改变向量方向，观察余弦相似度。"],
+ ["26-向量数据库","向量数据库","比较查询与候选记录的距离，查看最近邻的排序。"],
+ ["27-RAG检索","RAG检索","对照检索结果、选中文档和答案所用的证据。"],
+ ["28-AI智能体","AI智能体","跟随智能体作出决策，比较不同工具响应下的走向。"],
+ ["29-MCP通信","MCP通信","观察客户端和工具服务之间的模拟消息。"],
+ ["30-模型训练","模型训练","调节学习率，观察更新后的损失变化。"],
+ ["31-手机实验室","手机实验室","在顶部选择实验，单步查看热力图和权重。"],
+ ["32-学习雷达","学习雷达","用临时测试记录展示各阶段练习情况，选择阶段查看复习建议。"],
+ ["33-全课实验","全课实验","64 个知识点各有配套实验。选择一课，先读案例，再沿着四个步骤观察输入和结果。"],
+ ["34-代码联动","代码联动","查看当前步骤对应的代码和变量，追踪结果如何从上一步得到。"],
+ ["35-参数对比","参数对比","在同一个实验中改变参数，比较各步骤的结果与原来的差异。"],
+ ["36-实验挑战","实验挑战","按题目设置参数，先预测结果，再对照提示与解析检查思路。"],
+ ["37-手机全课实验","手机全课实验","在手机宽度下查看课程实验，分步操作参数并阅读解释。"],
+ ["38-实验检索","实验检索","从检索结果找到实验入口，回到对应知识点。"],
+ ["39-向量演算","向量演算","跟随向量数值变化，核对计算过程和结果。"],
+ ["40-分段时间线","分段时间线","从时间轴观察每一段的起止位置，检查参数如何影响切分。"]
+];
+const canvas=$('.canvas'),plate=$('.plate'),slider=$('#slider'),board=$('.board'),dialog=$('dialog');
+const path=i=>pages[i][0]+'.png';
+const isPhone=i=>i===4||i===18||i===31||i===37;
+const mode=()=>current===-1;
+const narrow=()=>matchMedia('(max-width:960px)').matches;
+let current=-1, opener, candidates=[], expanded=false;
+function split(value){
+ slider.value=Math.min(100,Math.max(0,Math.round(value)));
+ plate.style.setProperty('--split',slider.value+'%');
+ slider.setAttribute('aria-valuetext','升级前 '+slider.value+'%，升级后 '+(100-slider.value)+'%');
+}
+slider.oninput=()=>split(slider.value);
+function point(e){
+ const rect=plate.getBoundingClientRect();
+ split(100*(e.clientX-rect.left)/rect.width);
+}
+slider.onpointerdown=e=>{
+ if(e.button!==0||!e.isPrimary)return;
+ e.preventDefault();slider.focus({preventScroll:true});slider.setPointerCapture(e.pointerId);point(e)
+};
+slider.onpointermove=e=>{if(slider.hasPointerCapture(e.pointerId))point(e)};
+slider.onpointerup=e=>{if(slider.hasPointerCapture(e.pointerId)){point(e);slider.releasePointerCapture(e.pointerId)}};
+split(50);
+function fill(){
+ let items='';
+ candidates=[];
+ for(const [label,indices] of groups){
+  if($('#filter').value&&label!==$('#filter').value)continue;
+  candidates.push(...indices);
+  items+='<section class="collection"><h3>'+label+'</h3>'+indices.map(i=>'<button class="thumb" data-image="'+i+'" aria-current="'+(i===current)+'"><span class="tile"><img src="'+path(i)+'" alt="" loading="lazy"></span>'+pages[i][1]+'</button>').join('')+'</section>';
+ }
+ $('#count').textContent=candidates.length+' 张';
+ $('#list').innerHTML=items;$('#list').scrollTop=0;
+}
+function resetScale(){
+ expanded=false;canvas.classList.remove('actual');canvas.scrollTo(0,0);$('#scale').textContent='原始尺寸';
+}
+function focusThumb(){
+ all('.thumb').forEach(b=>b.setAttribute('aria-current',Number(b.dataset.image)===current));
+ const b=$('.thumb[aria-current=true]');
+ if(b&&!narrow()){
+  const r=b.getBoundingClientRect(),holder=$('#list'),h=holder.getBoundingClientRect();
+  if(r.top<h.top||r.bottom>h.bottom)holder.scrollTop+=r.top-h.top-h.height/2+r.height/2;
+ }
+}
+function display(index){
+ current=index;
+ all("[data-fast]").forEach(el=>el.setAttribute("aria-pressed",Number(el.dataset.fast)===index));
+ const pair=mode(),phone=isPhone(index),i=pair?1:index;
+ resetScale();
+ if(!pair&&!candidates.includes(i)){$('#filter').value='';fill()}
+ $('h1').textContent=pair?'首页前后对比':pages[i][1];
+ $('#meta').textContent=(phone?'手机端 · 390 × 844 px':'桌面端 · 1440 × 980 px')+(pair?'':' · '+(candidates.indexOf(i)+1)+' / '+candidates.length);
+ $('#pair').setAttribute('aria-pressed',pair);
+ $('#pair span').textContent=pair?'重置分割线':'首页对比';
+ canvas.classList.toggle('paired',pair);
+ plate.classList.toggle('phone',phone);
+ for(const part of ['#before','.divider','.slider','.legend'])$(part).hidden=!pair;
+ $('.note').hidden=pair;
+ $('.note').textContent=pages[i][2];
+ $('#scale').hidden=!dialog.open||pair;
+ $('.fallback').hidden=true;
+ $('#view').alt=pages[i][1];
+ $('#view').src=path(i);
+ if(pair)$('#before').src=path(0);
+ if(!pair){plate.classList.remove('swap');void plate.offsetWidth;plate.classList.add('swap')}
+ focusThumb();
+}
+for(const id of ['#view','#before'])$(id).onerror=()=>{
+ if(id==='#view'||mode())$('.fallback').hidden=false;
+};
+$('#retry').onclick=()=>display(current);
+function cycle(n){
+ const list=candidates;
+ const idx=mode()?(list.includes(1)?list.indexOf(n===1?1:0):(n===1?0:list.length-1)):(list.indexOf(current)+n+list.length)%list.length;
+ display(list[idx]);
+}
+function toggleScale(e){
+ if(mode())return;
+ if(expanded){resetScale();return}
+ const r=plate.getBoundingClientRect();
+ const x=e?(e.clientX-r.left)/r.width:.5,y=e?(e.clientY-r.top)/r.height:.5;
+ expanded=true;
+ canvas.classList.add('actual');$('#scale').textContent='适应窗口';
+ canvas.scrollTo(plate.offsetWidth*x-canvas.clientWidth/2,plate.offsetHeight*y-canvas.clientHeight/2);
+}
+function enlarge(){
+ if(dialog.open)return;
+ opener=document.activeElement;
+ dialog.append(board);
+ $('#close').hidden=false;$('#enlarge').hidden=true;$('#scale').hidden=mode();
+ dialog.showModal();
+ if(mode())slider.focus();else $('#close').focus();
+}
+dialog.onclose=()=>{
+ resetScale();$('#host').append(board);
+ $('#close').hidden=true;$('#enlarge').hidden=false;$('#scale').hidden=true;
+ if(opener?.isConnected&&opener!==document.body&&!opener.hidden)opener.focus({preventScroll:true});
+ else $('#enlarge').focus({preventScroll:true});
+ focusThumb();
+};
+canvas.onclick=e=>{
+ if(mode()||e.target.closest('.fallback'))return;
+ if(dialog.open)toggleScale(e.target===plate?e:null);else enlarge()
+};
+$('#enlarge').onclick=enlarge;
+$('#close').onclick=()=>dialog.close();
+$('#scale').onclick=()=>toggleScale();
+$('#pair').onclick=()=>{split(50);display(-1);slider.focus({preventScroll:true})};
+$('#old').onclick=()=>display(0);$('#new').onclick=()=>display(1);
+$('#prev').onclick=()=>cycle(-1);$('#next').onclick=()=>cycle(1);
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||e.target.matches('select,input')||expanded)return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault();
+  const d=e.key==='ArrowRight'?1:-1;
+  if(mode())split(Number(slider.value)+d*5);else cycle(d);
+ }
+});
+for(const [title] of groups)$('#filter').add(new Option(title,title));
+$('#filter').onchange=()=>{
+ fill();
+ if(!mode()&&!candidates.includes(current))display(candidates[0]);
+ else display(current);
+};
+$('#list').onclick=e=>{
+ const b=e.target.closest('.thumb');if(!b)return;
+ display(Number(b.dataset.image));
+ if(narrow())board.scrollIntoView({block:'start',behavior:'instant'});
+};
+$('.jump').onclick=e=>{
+ const b=e.target.closest('button[data-fast]');if(!b)return;
+ const k=Number(b.dataset.fast);
+ if(k===-1)split(50);
+ display(k);
+};
+fill();
+const linkId=/^#(?:[0-9]|[0-3][0-9]|40)$/.test(location.hash)?Number(location.hash.slice(1)):-1;
+display(linkId);
+</script>
+</body>
+</html>
