@@ -1,0 +1,26 @@
+@media screen and (max-width:740px){
+ .hero-copy p .desk-break{display:block}
+ .chapter .plate-space{display:grid;position:absolute;left:-5px;top:-3px;width:53px;margin:0;pointer-events:none}
+ .chapter .chapter-kicker{min-height:39px;padding-left:56px;gap:7px}
+ .chapter .utilities{top:2px}
+ .chapter .ch-head h2{margin-top:10px}
+ .hero-copy p{max-width:100%}
+ .actions .tool,.nav-wrap .mode-tabs .nav-link{touch-action:manipulation}
+ .chapter .utilities button{min-height:36px}
+}
+@media screen and (max-width:359px){
+ .chapter .chapter-kicker{padding-left:44px;font-size:11px;gap:5px;letter-spacing:0}
+ .chapter .chapter-kicker span{font-size:10.5px;letter-spacing:.05em}
+ .chapter .chapter-kicker i{width:9px}
+ .chapter .plate-space{width:43px;top:1px}
+ .hero-copy p{font-size:13.5px;letter-spacing:0}
+ .nav-wrap .brand{font-size:13px;gap:3px}
+ .nav-wrap .brand .logo-mark{width:23px}
+}
+@media print{
+ #ch10 .phase .task{padding:3pt 0;min-height:0}
+ #ch10 .phase{padding:7pt 11pt 4pt;margin:7pt 0}
+ #ch10 .phase h3{margin-bottom:4pt}
+ #ch10 .phase small{top:9pt}
+ #ch10 .phase p{margin-bottom:3pt}
+}

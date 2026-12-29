@@ -1,0 +1,742 @@
+[
+  {
+    "id": 0,
+    "name": "xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
+    "owner": "xdash",
+    "url": "https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer",
+    "branch": "main",
+    "sha": "d733312218653dff819a8c9e1fad49ced2f53266",
+    "pushed_at": "2026-11-02T05:01:15Z",
+    "stars": 5959,
+    "forks": 715,
+    "language": "未识别",
+    "archived": false,
+    "spdx": null,
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "02-第2章-解决正确的问题.md": 191,
+      "04-第4章-激活部署.md": 173,
+      "README.md": 91
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 1,
+    "name": "amitshekhariitbhu/forward-deployed-engineer-roadmap",
+    "owner": "amitshekhariitbhu",
+    "url": "https://github.com/amitshekhariitbhu/forward-deployed-engineer-roadmap",
+    "branch": "main",
+    "sha": "c2a15a55aff62b8c7e73fc4caa486d5a85790eed",
+    "pushed_at": "2026-12-29T02:46:38Z",
+    "stars": 1933,
+    "forks": 294,
+    "language": "Markdown",
+    "archived": false,
+    "spdx": "Apache-2.0",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 444
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 2,
+    "name": "pierpaolo28/Awesome-FDE-Roadmap",
+    "owner": "pierpaolo28",
+    "url": "https://github.com/pierpaolo28/Awesome-FDE-Roadmap",
+    "branch": "main",
+    "sha": "24d652e6fb63b71a418276b91e755161d5c0debf",
+    "pushed_at": "2026-09-13T23:03:28Z",
+    "stars": 1860,
+    "forks": 304,
+    "language": "未识别",
+    "archived": false,
+    "spdx": "MIT",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 639
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 3,
+    "name": "suboss87/FDEOps",
+    "owner": "suboss87",
+    "url": "https://github.com/suboss87/FDEOps",
+    "branch": "Main",
+    "sha": "7ff62aaa8613fc88bed0bcb7a819c111381b49a0",
+    "pushed_at": "2026-12-28T00:53:02Z",
+    "stars": 788,
+    "forks": 93,
+    "language": "JavaScript",
+    "archived": false,
+    "spdx": "MIT",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "package.json": 64,
+      "README.md": 198,
+      "bin/check.js": 815,
+      "bin/fde.js": 7581,
+      "test/handoff-open-work.test.js": 50,
+      "bin/lib/delivery-gaps.js": 38,
+      "skills/handoff/SKILL.md": 90
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 4,
+    "name": "VanGong1999/FDE",
+    "owner": "VanGong1999",
+    "url": "https://github.com/VanGong1999/FDE",
+    "branch": "main",
+    "sha": "5c802f73be61065f19d25ffd2cbd044bddf646e6",
+    "pushed_at": "2026-12-28T03:15:30Z",
+    "stars": 580,
+    "forks": 92,
+    "language": "TypeScript",
+    "archived": false,
+    "spdx": "NOASSERTION",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "LICENSE": 32,
+      "README.md": 143,
+      "docs/02-交付方法论/POC到生产.md": 176,
+      "docs/08-工具箱与清单/POC验收表.md": 59
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 5,
+    "name": "priyankavergadia/fde-cookbook",
+    "owner": "priyankavergadia",
+    "url": "https://github.com/priyankavergadia/fde-cookbook",
+    "branch": "main",
+    "sha": "c155398f0454a848bc5672d2ef97a9035a78e7a2",
+    "pushed_at": "2026-12-28T17:35:49Z",
+    "stars": 484,
+    "forks": 141,
+    "language": "Python",
+    "archived": false,
+    "spdx": null,
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 116,
+      "apps/26-legacy-erp/app.py": 63,
+      "apps/26-legacy-erp/README.md": 33,
+      "apps/26-legacy-erp/step4_request_path.py": 171,
+      "apps/26-legacy-erp/step6_failures.py": 35,
+      "apps/26-legacy-erp/test_app.py": 93
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 6,
+    "name": "global-fde/awesome-fde-resources",
+    "owner": "global-fde",
+    "url": "https://github.com/global-fde/awesome-fde-resources",
+    "branch": "main",
+    "sha": "27e98772e8e5f28c75c1abf5f508c869fb27740d",
+    "pushed_at": "2026-08-04T13:17:53Z",
+    "stars": 394,
+    "forks": 67,
+    "language": "Python",
+    "archived": false,
+    "spdx": "CC-BY-4.0",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 106
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 7,
+    "name": "adityatandon15/Forward-Deployed-Engineer-Full-Course",
+    "owner": "adityatandon15",
+    "url": "https://github.com/adityatandon15/Forward-Deployed-Engineer-Full-Course",
+    "branch": "main",
+    "sha": "ba60fb84eff535e29457076b74b65a3eab8a800a",
+    "pushed_at": "2026-12-17T18:54:25Z",
+    "stars": 260,
+    "forks": 155,
+    "language": "HTML",
+    "archived": false,
+    "spdx": null,
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 3
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 8,
+    "name": "RichardXu001/the-fde-handbook",
+    "owner": "RichardXu001",
+    "url": "https://github.com/RichardXu001/the-fde-handbook",
+    "branch": "master",
+    "sha": "c6da668830478423bcd7880383dcfebb1b9816fd",
+    "pushed_at": "2026-09-10T04:50:09Z",
+    "stars": 159,
+    "forks": 24,
+    "language": "未识别",
+    "archived": false,
+    "spdx": "NOASSERTION",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "LICENSE": 42,
+      "README.md": 247,
+      "zh/二部-从发现到生产/第08章-什么时候可以上线.md": 106,
+      "zh/四部-采用与移交/第15章-上线了为什么没人用.md": 156
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 9,
+    "name": "libaice/Awesome-FDE",
+    "owner": "libaice",
+    "url": "https://github.com/libaice/Awesome-FDE",
+    "branch": "main",
+    "sha": "b9135a9fbc61ef9bdf3faf31dc8dda4a692fa8c7",
+    "pushed_at": "2026-06-08T04:59:17Z",
+    "stars": 135,
+    "forks": 22,
+    "language": "未识别",
+    "archived": false,
+    "spdx": "MIT",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 339
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 10,
+    "name": "yeasy/forward_deployed_engineering_guide",
+    "owner": "yeasy",
+    "url": "https://github.com/yeasy/forward_deployed_engineering_guide",
+    "branch": "main",
+    "sha": "e5efd6e02d84db2c7f3a27f95d485c57e78df396",
+    "pushed_at": "2026-12-28T07:04:17Z",
+    "stars": 68,
+    "forks": 10,
+    "language": "Python",
+    "archived": false,
+    "spdx": null,
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 105,
+      "07_data/7.1_contract.md": 160,
+      "appendix/capstone.md": 154,
+      "appendix/templates.md": 248,
+      "examples/capstone/baseline.py": 469,
+      "examples/capstone/README.md": 66
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 11,
+    "name": "goday-org/FDE-Handbook",
+    "owner": "goday-org",
+    "url": "https://github.com/goday-org/FDE-Handbook",
+    "branch": "main",
+    "sha": "229db7b57e3362f3a66c3b757b1cb0c264e69535",
+    "pushed_at": "2026-05-20T11:10:41Z",
+    "stars": 62,
+    "forks": 20,
+    "language": "Python",
+    "archived": false,
+    "spdx": "MIT",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 89
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 12,
+    "name": "rpraharaj/forward-deployed-engineer",
+    "owner": "rpraharaj",
+    "url": "https://github.com/rpraharaj/forward-deployed-engineer",
+    "branch": "main",
+    "sha": "1e0a2c4b8ba20a3f388fca79db970ae6fabd2344",
+    "pushed_at": "2026-12-23T02:07:44Z",
+    "stars": 53,
+    "forks": 16,
+    "language": "Python",
+    "archived": false,
+    "spdx": "MIT",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 168
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 13,
+    "name": "aws-samples/aws-genai-llm-chatbot",
+    "owner": "aws-samples",
+    "url": "https://github.com/aws-samples/aws-genai-llm-chatbot",
+    "branch": "main",
+    "sha": "b7283c59ecf95dd3f0e7e2f9041b7cac26353ec0",
+    "pushed_at": "2026-06-30T15:46:28Z",
+    "stars": 1396,
+    "forks": 432,
+    "language": "TypeScript",
+    "archived": true,
+    "spdx": "MIT-0",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 63
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 14,
+    "name": "Azure-Samples/azure-search-openai-demo",
+    "owner": "Azure-Samples",
+    "url": "https://github.com/Azure-Samples/azure-search-openai-demo",
+    "branch": "main",
+    "sha": "9e8fe4299478c9d9512028e8483581bc79ab577d",
+    "pushed_at": "2026-12-24T12:52:35Z",
+    "stars": 7814,
+    "forks": 5463,
+    "language": "Python",
+    "archived": false,
+    "spdx": "MIT",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 301,
+      "docs/login_and_acl.md": 501,
+      "app/backend/app.py": 801,
+      "app/backend/approaches/approach.py": 1021,
+      "app/backend/approaches/chatreadretrieveread.py": 503,
+      "app/backend/core/authentication.py": 324
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 15,
+    "name": "DataTalksClub/llm-zoomcamp",
+    "owner": "DataTalksClub",
+    "url": "https://github.com/DataTalksClub/llm-zoomcamp",
+    "branch": "main",
+    "sha": "7388cc29ebdc4a44132b9248d107138c8be32fe4",
+    "pushed_at": "2026-12-27T12:38:53Z",
+    "stars": 8010,
+    "forks": 1487,
+    "language": "Jupyter Notebook",
+    "archived": false,
+    "spdx": null,
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 282
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 16,
+    "name": "vibrantlabsai/ragas",
+    "owner": "vibrantlabsai",
+    "url": "https://github.com/vibrantlabsai/ragas",
+    "branch": "main",
+    "sha": "8c63f10d500c44efbf24fdb9e2920de2104c321c",
+    "pushed_at": "2026-11-14T03:06:20Z",
+    "stars": 16717,
+    "forks": 1996,
+    "language": "Python",
+    "archived": false,
+    "spdx": "Apache-2.0",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "pyproject.toml": 204,
+      "README.md": 194,
+      "src/ragas/metrics/collections/context_precision/metric.py": 330,
+      "src/ragas/metrics/collections/context_recall/metric.py": 129,
+      "src/ragas/metrics/collections/context_recall/util.py": 118
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 17,
+    "name": "the-full-stack/fsdl-text-recognizer-2022-labs",
+    "owner": "the-full-stack",
+    "url": "https://github.com/the-full-stack/fsdl-text-recognizer-2022-labs",
+    "branch": "main",
+    "sha": "485b963cb41d4df178ef6539c97233fed9e14085",
+    "pushed_at": "2024-01-17T02:25:32Z",
+    "stars": 533,
+    "forks": 267,
+    "language": "Jupyter Notebook",
+    "archived": false,
+    "spdx": "MIT",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "readme.md": 43
+    },
+    "readme": "readme.md"
+  },
+  {
+    "id": 18,
+    "name": "GoogleCloudPlatform/generative-ai",
+    "owner": "GoogleCloudPlatform",
+    "url": "https://github.com/GoogleCloudPlatform/generative-ai",
+    "branch": "main",
+    "sha": "69017b795d60521d5e404b2c2d87efc7726e3bce",
+    "pushed_at": "2026-12-28T19:03:17Z",
+    "stars": 18190,
+    "forks": 4575,
+    "language": "Jupyter Notebook",
+    "archived": false,
+    "spdx": "Apache-2.0",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 189
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 19,
+    "name": "huggingface/sentence-transformers",
+    "owner": "huggingface",
+    "url": "https://github.com/huggingface/sentence-transformers",
+    "branch": "main",
+    "sha": "4cb62d426e5d206b9d92fdaf5f330f85618da0d1",
+    "pushed_at": "2026-12-28T18:05:10Z",
+    "stars": 19438,
+    "forks": 3208,
+    "language": "Python",
+    "archived": false,
+    "spdx": "Apache-2.0",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 321
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 20,
+    "name": "langchain-ai/langgraph",
+    "owner": "langchain-ai",
+    "url": "https://github.com/langchain-ai/langgraph",
+    "branch": "main",
+    "sha": "b792412387b682fae4e5468f39e197d6bafccd52",
+    "pushed_at": "2026-12-29T03:56:50Z",
+    "stars": 46930,
+    "forks": 8202,
+    "language": "Python",
+    "archived": false,
+    "spdx": "MIT",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 82,
+      "libs/langgraph/langgraph/types.py": 1171,
+      "libs/langgraph/langgraph/graph/state.py": 1995,
+      "libs/langgraph/langgraph/pregel/main.py": 4638
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 21,
+    "name": "langfuse/langfuse",
+    "owner": "langfuse",
+    "url": "https://github.com/langfuse/langfuse",
+    "branch": "main",
+    "sha": "1d348f0e0abb5664811c7a7120637848194901df",
+    "pushed_at": "2026-12-29T03:35:11Z",
+    "stars": 39163,
+    "forks": 4550,
+    "language": "TypeScript",
+    "archived": false,
+    "spdx": "NOASSERTION",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "LICENSE": 25,
+      "README.md": 416
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 22,
+    "name": "langgenius/dify",
+    "owner": "langgenius",
+    "url": "https://github.com/langgenius/dify",
+    "branch": "main",
+    "sha": "ead7dd517b80af90904a28d786d3d7d6d64bbb4f",
+    "pushed_at": "2026-12-29T04:16:32Z",
+    "stars": 163893,
+    "forks": 26034,
+    "language": "Python",
+    "archived": false,
+    "spdx": "Apache-2.0",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "LICENSE": 201,
+      "README.md": 169
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 23,
+    "name": "microsoft/ai-agents-for-beginners",
+    "owner": "microsoft",
+    "url": "https://github.com/microsoft/ai-agents-for-beginners",
+    "branch": "main",
+    "sha": "f0de570ad689264df1af32b379bc1c1fce498363",
+    "pushed_at": "2026-12-19T16:54:45Z",
+    "stars": 84304,
+    "forks": 27629,
+    "language": "Jupyter Notebook",
+    "archived": false,
+    "spdx": "MIT",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 198
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 24,
+    "name": "modelcontextprotocol/python-sdk",
+    "owner": "modelcontextprotocol",
+    "url": "https://github.com/modelcontextprotocol/python-sdk",
+    "branch": "main",
+    "sha": "528341bdd3b0a60b68823050865b18243e6c49ac",
+    "pushed_at": "2026-12-23T10:42:02Z",
+    "stars": 25311,
+    "forks": 4337,
+    "language": "Python",
+    "archived": false,
+    "spdx": "MIT",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "pyproject.toml": 328,
+      "README.md": 140,
+      "src/mcp/client/session.py": 1642,
+      "src/mcp/server/fastmcp.py": 16,
+      "src/mcp/server/mcpserver/server.py": 1490
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 25,
+    "name": "NVIDIA/GenerativeAIExamples",
+    "owner": "NVIDIA",
+    "url": "https://github.com/NVIDIA/GenerativeAIExamples",
+    "branch": "main",
+    "sha": "20729c2b259be8f6b5425f800528c7a96fa1ccb1",
+    "pushed_at": "2026-12-07T16:39:19Z",
+    "stars": 4262,
+    "forks": 1110,
+    "language": "Jupyter Notebook",
+    "archived": false,
+    "spdx": "Apache-2.0",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 217
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 26,
+    "name": "ollama/ollama",
+    "owner": "ollama",
+    "url": "https://github.com/ollama/ollama",
+    "branch": "main",
+    "sha": "58d821d7b20f41fdc3f53c5e80f0d0eb7f8c4258",
+    "pushed_at": "2026-12-29T03:55:58Z",
+    "stars": 191771,
+    "forks": 19972,
+    "language": "Go",
+    "archived": false,
+    "spdx": "MIT",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 358,
+      "api/client.go": 592,
+      "api/types.go": 1537,
+      "server/routes.go": 3826
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 27,
+    "name": "open-telemetry/opentelemetry-collector",
+    "owner": "open-telemetry",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector",
+    "branch": "main",
+    "sha": "f02144fe4c48417712f37d5659caa0ba657c249e",
+    "pushed_at": "2026-12-29T00:16:58Z",
+    "stars": 7934,
+    "forks": 2446,
+    "language": "Go",
+    "archived": false,
+    "spdx": "Apache-2.0",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 227
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 28,
+    "name": "openai/openai-agents-python",
+    "owner": "openai",
+    "url": "https://github.com/openai/openai-agents-python",
+    "branch": "main",
+    "sha": "3507c80d4158f6bccab3db740eb330ed0e2fb3c8",
+    "pushed_at": "2026-12-29T02:34:06Z",
+    "stars": 31641,
+    "forks": 5323,
+    "language": "Python",
+    "archived": false,
+    "spdx": "MIT",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 192,
+      "src/agents/run.py": 3491,
+      "src/agents/tool.py": 3256,
+      "src/agents/run_internal/approvals.py": 104,
+      "src/agents/run_internal/tool_execution.py": 3138
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 29,
+    "name": "openai/openai-cookbook",
+    "owner": "openai",
+    "url": "https://github.com/openai/openai-cookbook",
+    "branch": "main",
+    "sha": "06910fa712c9149e231940f2225b228e4743ab72",
+    "pushed_at": "2026-12-29T03:36:46Z",
+    "stars": 78808,
+    "forks": 13255,
+    "language": "Python",
+    "archived": false,
+    "spdx": "MIT",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 40
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 30,
+    "name": "palantir/osdk-ts",
+    "owner": "palantir",
+    "url": "https://github.com/palantir/osdk-ts",
+    "branch": "main",
+    "sha": "3f6fba6e59e0660ea1af0c59f2183c85b83453af",
+    "pushed_at": "2026-12-19T15:40:13Z",
+    "stars": 132,
+    "forks": 105,
+    "language": "TypeScript",
+    "archived": false,
+    "spdx": null,
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 164
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 31,
+    "name": "pgvector/pgvector",
+    "owner": "pgvector",
+    "url": "https://github.com/pgvector/pgvector",
+    "branch": "master",
+    "sha": "e0ad4e01eb0177d3f2506463f80a28d244bf8779",
+    "pushed_at": "2026-12-26T17:40:43Z",
+    "stars": 24141,
+    "forks": 1450,
+    "language": "C",
+    "archived": false,
+    "spdx": "NOASSERTION",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "LICENSE": 20,
+      "README.md": 1374,
+      "src/hnswscan.c": 353,
+      "src/vector.c": 1272
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 32,
+    "name": "promptfoo/promptfoo",
+    "owner": "promptfoo",
+    "url": "https://github.com/promptfoo/promptfoo",
+    "branch": "main",
+    "sha": "15b41af8dd509410adedaa17012ab16168fdcf3a",
+    "pushed_at": "2026-12-28T15:04:33Z",
+    "stars": 28973,
+    "forks": 3199,
+    "language": "TypeScript",
+    "archived": false,
+    "spdx": "MIT",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 98
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 33,
+    "name": "qdrant/qdrant",
+    "owner": "qdrant",
+    "url": "https://github.com/qdrant/qdrant",
+    "branch": "master",
+    "sha": "59dc45d1027ff33546093a6448b28a53d719544b",
+    "pushed_at": "2026-12-29T04:11:52Z",
+    "stars": 36215,
+    "forks": 2985,
+    "language": "Rust",
+    "archived": false,
+    "spdx": "Apache-2.0",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 190
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 34,
+    "name": "temporalio/samples-python",
+    "owner": "temporalio",
+    "url": "https://github.com/temporalio/samples-python",
+    "branch": "main",
+    "sha": "54c984d4dc8456d29ced8c65304a61e0e4e6b41d",
+    "pushed_at": "2026-12-22T19:09:12Z",
+    "stars": 384,
+    "forks": 133,
+    "language": "Python",
+    "archived": false,
+    "spdx": "MIT",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 137,
+      "message_passing/safe_message_handlers/README.md": 21,
+      "message_passing/safe_message_handlers/starter.py": 89,
+      "message_passing/safe_message_handlers/worker.py": 47,
+      "message_passing/safe_message_handlers/workflow.py": 265
+    },
+    "readme": "README.md"
+  },
+  {
+    "id": 35,
+    "name": "anthropics/claude-cookbooks",
+    "owner": "anthropics",
+    "url": "https://github.com/anthropics/claude-cookbooks",
+    "branch": "main",
+    "sha": "6456e20168a6041444f863c702f8b742497b27a1",
+    "pushed_at": "2026-12-22T18:36:35Z",
+    "stars": 56967,
+    "forks": 7015,
+    "language": "Jupyter Notebook",
+    "archived": false,
+    "spdx": "MIT",
+    "sampled_at": "2026-12-29",
+    "files_read": {
+      "README.md": 69
+    },
+    "readme": "README.md"
+  }
+]

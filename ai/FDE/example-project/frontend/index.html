@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <title>北辰制造 · 知识与协作</title>
+  <link rel="icon" type="image/svg+xml" href="north.svg">
+  <link rel="stylesheet" href="desk.css">
+  <script defer src="desk.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M8 10h8M8 14h5m8 2a3 3 0 0 1-3 3H9l-6 3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3z"/></symbol>
+    <symbol id="i-docs" viewBox="0 0 24 24"><path d="M4 3h5l3 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm-2 7h19"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4zM14 5v2m0 4v2m0 4v2"/></symbol>
+    <symbol id="i-stats" viewBox="0 0 24 24"><path d="M3 4v16h18M8 15v-4m5 4V4m5 11V8"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1m0-16a4 4 0 0 1 0 8m2 2q4 1 4 6"/></symbol>
+    <symbol id="i-audit" viewBox="0 0 24 24"><path d="M9 4H5v17h14V4h-4M9 2h6v4H9zM8 11h8m-8 5h5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M12 3H4v18h8m4-14 5 5-5 5M9 12h12"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 21V4M5 11l7-7 7 7"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M3 15v5h18v-5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7m1-13v6h-6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5M9 12h6m-6 4h4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V3h11v18M15 9h5v12M2 21h20M8 8h3m-3 4h3m-3 4h3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  </svg>
+  <noscript>请启用 JavaScript 后使用知识工作台。</noscript>
+  <main id="welcome">
+    <section class="splash">
+      <div class="brand"><img src="north.svg" width="39" height="39" alt="">北辰制造</div>
+      <div class="poster">
+        <div class="kicker">KNOWLEDGE WORKSPACE</div>
+        <h1>从制度原文到<br>每一次业务决策<span>。</span></h1>
+        <p>检索部门知识，核对引用，让需要人工确认的问题有迹可循。</p>
+        <img class="blueprint" src="blueprint.svg" alt="文档入库、知识检索与工单确认">
+      </div>
+      <small>北辰制造　/　知识与协作平台　V3.0</small>
+    </section>
+    <section class="signin">
+      <form id="login">
+        <div class="brand small-brand"><img src="north.svg" width="34" height="34" alt="">北辰制造</div>
+        <h2>登录工作台</h2>
+        <p>使用组织分配的账号访问所在部门的资料。</p>
+        <label>租户标识<input id="tenant" name="tenant" value="beichen" autocomplete="organization" minlength="3" maxlength="40" required spellcheck="false" autocapitalize="none"></label>
+        <label>用户名<input id="username" name="username" minlength="3" maxlength="40" autocomplete="username" required spellcheck="false" autocapitalize="none" placeholder="输入用户名"></label>
+        <label>密码<input type="password" id="password" autocomplete="current-password" required maxlength="128" placeholder="输入登录密码"></label>
+        <button class="primary wide" id="connect" type="submit" disabled>登录<svg class="ic"><use href="#i-arrow"/></svg></button>
+        <div id="loginError" role="alert"></div>
+        <small>登录凭证仅保留在当前页面内。刷新页面后需重新登录。</small>
+      </form>
+    </section>
+  </main>
+
+  <div id="workspace" hidden>
+    <button id="shade" aria-label="收起导航" tabindex="-1"></button>
+    <aside id="sidebar">
+      <div class="brand"><img src="north.svg" width="34" height="34" alt="">北辰制造<button class="icon mobile" id="closeMenu" aria-label="关闭菜单"><svg class="ic"><use href="#i-close"/></svg></button></div>
+      <button class="primary" id="new"><svg class="ic"><use href="#i-plus"/></svg>新建会话</button>
+      <nav aria-label="工作台">
+        <button data-page="chat"><svg class="ic"><use href="#i-chat"/></svg>知识问答</button>
+        <button data-page="docs"><svg class="ic"><use href="#i-docs"/></svg>部门文档</button>
+        <button data-page="tickets"><svg class="ic"><use href="#i-ticket"/></svg>协作工单</button>
+        <button data-page="stats"><svg class="ic"><use href="#i-stats"/></svg>运行概览</button>
+        <button data-page="users" data-admin hidden><svg class="ic"><use href="#i-users"/></svg>成员管理</button>
+        <button data-page="audit" data-admin hidden><svg class="ic"><use href="#i-audit"/></svg>审计日志</button>
+      </nav>
+      <div class="rail-title">最近会话<button id="syncSessions" class="icon" aria-label="刷新最近会话"><svg class="ic"><use href="#i-refresh"/></svg></button></div>
+      <div id="recents"></div>
+      <div class="identity">
+        <b id="avatar"></b>
+        <div><strong id="who"></strong><small id="role"></small></div>
+        <button id="logout" class="icon" aria-label="退出登录" title="退出登录"><svg class="ic"><use href="#i-logout"/></svg></button>
+      </div>
+    </aside>
+    <main id="desk">
+      <header class="top">
+        <button id="menu" aria-label="打开菜单" class="icon mobile" aria-expanded="false" aria-controls="sidebar"><svg class="ic"><use href="#i-menu"/></svg></button>
+        <h1 id="crumb"></h1>
+        <div class="org"><svg class="ic"><use href="#i-building"/></svg><span id="org"></span></div>
+      </header>
+      <section id="chat" aria-label="知识问答">
+        <div id="timeline" tabindex="0" aria-label="会话记录">
+          <div class="chat-column">
+            <div id="greeting">
+              <div class="star"><img src="north.svg" width="52" height="52" alt=""></div>
+              <h2>今天想查什么？</h2>
+              <p>我会从你有权查看的部门文档中查找依据。<br>点击问题示例编辑后再发送。</p>
+              <div class="suggestions">
+                <button><svg class="ic"><use href="#i-file"/></svg><span>差旅报销需要哪些材料？</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+                <button><svg class="ic"><use href="#i-ticket"/></svg><span>采购申请和验收分别需要什么？</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+              </div>
+              <button class="text" id="browse">浏览本部门文档<svg class="ic"><use href="#i-arrow"/></svg></button>
+            </div>
+            <div id="messages"></div>
+          </div>
+        </div>
+        <div class="dock chat-column">
+          <form id="composer">
+            <textarea id="question" rows="2" maxlength="1000" aria-label="输入问题" placeholder="输入问题，可在当前会话中追问…" required></textarea>
+            <div class="line">
+              <button id="help" type="button" class="text"><svg class="ic"><use href="#i-ticket"/></svg>申请人工协助</button>
+              <small class="desktop">Enter 发送，Shift + Enter 换行</small>
+              <button type="submit" class="primary icon" id="ask" aria-label="发送问题"><svg class="ic"><use href="#i-send"/></svg></button>
+            </div>
+          </form>
+          <div class="disclaimer">回答仅供参考，请核对制度原文和生效版本。</div>
+        </div>
+      </section>
+      <section id="listing" hidden>
+        <div class="wrap">
+          <div class="intro">
+            <div><h2 id="heading"></h2><p id="description"></p></div>
+            <div class="actions">
+              <button id="reload" class="outline"><svg class="ic"><use href="#i-refresh"/></svg>刷新</button>
+              <button id="action" class="primary"></button>
+            </div>
+          </div>
+          <div id="metrics"></div>
+          <div class="panel">
+            <div id="tools">
+              <label class="search"><svg class="ic"><use href="#i-search"/></svg><input id="filter" type="search" aria-label="搜索列表" autocomplete="off"></label>
+              <select id="scope" aria-label="筛选列表"></select>
+              <small id="count" role="status"></small>
+            </div>
+            <div id="records"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog id="popup" aria-labelledby="dialogTitle">
+    <form id="modalForm">
+      <header><h2 id="dialogTitle"></h2><button id="dismiss" type="button" class="icon" aria-label="关闭窗口"><svg class="ic"><use href="#i-close"/></svg></button></header>
+      <div id="fields"></div>
+      <div id="modalError" role="alert"></div>
+      <footer><button type="button" id="cancel" class="outline">取消</button><button id="confirm" type="submit" class="primary">确认</button></footer>
+    </form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

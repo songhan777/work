@@ -1,6 +1,6 @@
 # 工程实践指南
 
-六份离线手册涵盖网络原理、前后端开发、运维、安全和企业 AI 应用交付。想了解一次网页请求的全过程，可以先看 NetLab。想了解前线部署工程师（FDE）如何交付企业知识助手，可以从[部门权限演示](#为什么同一个问题两个部门得到不同答案)开始。
+想了解一次网页请求的全过程，可以先看 NetLab。想练习用 AI 开发功能，可以从[订单导出案例](#ai-学习与开发)开始。想了解前线部署工程师（FDE）如何交付企业知识助手，可以先试试[部门权限演示](#为什么同一个问题两个部门得到不同答案)。
 
 也可以按任务查阅[算法专题](#算法专题)、[浏览器里的练习](#浏览器里的练习)和[本地实验](#本地实验)。
 
@@ -15,7 +15,12 @@
 | [Node.js 后端生产指南](./Backend/nodejs-production-guide.html) | 数据库事务、库存并发、查单权限、故障排查、代码评审与性能压测 | 两件商品，一条事件 |
 | [DevOps 生产环境技术架构与实践指南](./DevOps/DevOps-Production-Guide.html) | 环境管理、CI/CD、Kubernetes、监控与回滚 | 验证新版本与自动回滚 |
 | [网络安全实战手册](./Cyber%20Security%20Expert/network-security-expert-guide.html) | 安全架构、日常运营、告警验证与事件处置 | 监控断流，仪表盘突然归零 |
-| [FDE 生产环境实战指南](./ai/FDE/fde-production-guide.html) | 企业知识助手交付、按权限检索、工单审批、AI 质量评估与上线运维 | 差旅报销需要哪些材料 |
+| [FDE 生产环境实战指南 V3](./ai/FDE/fde-production-guide.html) | 企业知识助手交付、按权限检索、工单审批、模型评测与部署运维 | 差旅报销需要哪些材料 |
+
+## AI 学习与开发
+
+- [AI Path · AI 工程师学习路线](./ai/index.html)提供路线、卡片和图谱三种视图。按 `Ctrl+K` 可搜索课程、字幕和笔记。讲义、字幕和练习内嵌在 HTML 中，视频播放需要本机另备课程文件。对外分享 HTML 前请确认课程和字幕的分发授权。
+- [AI 开发时代，普通程序员该怎么工作？](./ai/ai-programmer-guide.html)以订单导出为例，讲解如何拆解任务、审查 AI 生成的代码并设计验收用例。打开第 3 章「订单导出实战」开始练习，按 `/` 搜索全书。
 
 ## 算法专题
 
@@ -54,7 +59,7 @@
 
 在 FDE 手册导读页找到「差旅报销需要哪些材料？」这道题。选择「财务部」时，助手列出发票、行程单和审批单，并引用《差旅报销办法》。切换到「销售部」，确认页面显示「无可用引用」。
 
-导读页使用预设结果。点击「查看权限设计」可跳到第 4 章，了解系统如何在检索前限定可见文档。要用代码验证这一规则，可运行下面的[知识与工单实验](#验证知识检索与工单审批)。
+导读页使用预设结果。点击「查看权限设计」可跳到第 4 章，了解系统如何在检索前限定可见文档。想用代码验证这一规则，可以运行 [V2 离线示例](#验证知识检索与工单审批)。想在浏览器中登录并审批工单，可以[启动 V3 工作台](#启动-fde-v3-工作台)。
 
 ## 本地实验
 
@@ -106,10 +111,10 @@ node perf/bench.mjs parallel
 
 ### 验证知识检索与工单审批
 
-在仓库根目录使用 Python 3.12 运行以下命令。示例用虚构数据和临时 SQLite 数据库，只需 Python 标准库，无需模型密钥。
+FDE 手册第 4～5 章沿用 [V2 离线示例](./ai/FDE/legacy-v2/README.md)。示例使用虚构数据和临时 SQLite 数据库，只需 Python 3.12 标准库，无需 Docker 或模型密钥。从仓库根目录运行以下命令。
 
 ```sh
-cd ai/FDE/example-project
+cd ai/FDE/legacy-v2
 python -B demo.py
 python -B -m app.agent
 python -B evaluate.py
@@ -119,9 +124,24 @@ python -B evaluate.py
 - `app.agent` 模拟工具调用。用户确认后只生成待审申请，另一位审核员批准后才返回 `ticket_id`。
 - `evaluate.py` 检查 12 道合成题。预期 6 道答对、6 道正确拒答，其中 3 道跨部门问题均未泄露资料（`acl_failures` 为 `0`）。
 
-也可以单独下载 [FDE 完整资料包](./ai/fde-production-guide.zip)，解压后进入 `example-project` 目录，直接运行上面的三条 Python 命令。
+如果使用 [FDE V3 完整资料包](./ai/fde-production-guide-v3.zip)，解压后进入 `FDE/legacy-v2`，直接运行上面的三条 Python 命令。
 
-按 [FDE 使用说明](./ai/FDE/README.md)和[项目说明](./ai/FDE/example-project/README.md)可启动本机工作台，切换身份并审批工单。准备交付时可参考 [14 份工作模板](./ai/FDE/templates.md)和[质量检查记录](./ai/FDE/quality-report.md)。
+### 启动 FDE V3 工作台
+
+第 18 章配套的[北辰制造知识与工单服务](./ai/FDE/example-project/README.md)需要 Python 3.12、Docker（Linux 容器模式）和 Compose 插件。首次构建需要下载镜像和依赖。默认开发模式直接摘录原文，无需模型密钥。
+
+首次启动时，从仓库根目录运行以下命令。如果只下载了[独立部署包](./ai/beichen-v3.zip)，解压后进入 `example-project`，从 `init` 那一行开始。
+
+```sh
+cd ai/FDE/example-project
+python scripts/manage.py init
+python scripts/manage.py start
+python scripts/manage.py smoke-test
+```
+
+冒烟测试会检查匿名访问限制、登录和用户身份。通过后打开[本机工作台](http://127.0.0.1:8080/)，使用租户 `beichen`、账号 `admin` 和本地 `.env` 中的 `ADMIN_PASSWORD` 登录。请勿分享或提交 `.env`。用 `python scripts/manage.py stop` 停止服务，再次启动只需执行 `python scripts/manage.py start`。
+
+准备交付时可查阅 [FDE 使用说明](./ai/FDE/README.md)、[18 份工作模板](./ai/FDE/templates.md)、[上线检查清单](./ai/FDE/production-checklist.md)和[质量检查记录](./ai/FDE/quality-report.md)。
 
 ### 离线验证订单与审计告警
 

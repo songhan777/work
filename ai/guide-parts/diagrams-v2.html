@@ -1,0 +1,126 @@
+<div class="atlas" id="atlas">
+<h3>图解订单导出的 AI 开发流程</h3>
+<div class="at-frame">
+<div class="at-tabs" role="tablist" aria-label="开发流程图解">
+<button type="button" role="tab" id="at-tab-0" aria-controls="at-sheet-0" aria-selected="true" tabindex="0">技术体系</button>
+<button type="button" role="tab" id="at-tab-1" aria-controls="at-sheet-1" aria-selected="false" tabindex="-1">Agent 循环</button>
+<button type="button" role="tab" id="at-tab-2" aria-controls="at-sheet-2" aria-selected="false" tabindex="-1">上下文</button>
+<button type="button" role="tab" id="at-tab-3" aria-controls="at-sheet-3" aria-selected="false" tabindex="-1">双助手协作</button>
+<button type="button" role="tab" id="at-tab-4" aria-controls="at-sheet-4" aria-selected="false" tabindex="-1">Git 与交付</button>
+</div>
+<div class="at-controls">
+<div class="at-run">
+<button type="button" class="at-prev" title="上一步" aria-label="上一步"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
+<button type="button" class="at-play"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 4 14 8-14 8Z"/></svg><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14m8-14v14"/></svg><span>演示</span></button>
+<button type="button" class="at-next" title="下一步" aria-label="下一步"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+<span class="at-pos" aria-live="off">1 / 5</span>
+</div>
+<div class="at-zoom">
+<button type="button" class="at-out" title="缩小" aria-label="缩小图解"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button>
+<button type="button" class="at-fit" title="还原大小" aria-label="还原大小">100%</button>
+<button type="button" class="at-in" title="放大" aria-label="放大图解"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7v14"/></svg></button>
+</div>
+</div>
+<div class="at-sheet at-on" role="tabpanel" id="at-sheet-0" data-graph="0" aria-labelledby="at-tab-0">
+<h4 class="at-heading"><span>AI 开发技术体系</span>为订单导出找接口时，Skills 和 MCP 各管哪一步？</h4>
+<div class="at-window">
+<div class="at-board at-tech">
+<svg class="at-lines" aria-hidden="true"></svg>
+<button type="button" class="at-node" aria-controls="at-tip-0-0" aria-pressed="true" aria-label="第 1 步，任务入口，需求与授权"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5ZM14 3v5h5M8 12h8m-8 4h6"/></svg>01</span><b>任务入口</b><small>需求与授权</small></button>
+<button type="button" class="at-node" aria-controls="at-tip-0-1" aria-pressed="false" aria-label="第 2 步，智能体，模型与工具"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14v13H5ZM12 3v4M2 11v5m20-5v5M9 12v1m6-1v1M9 16h6"/></svg>02</span><b>智能体</b><small>模型与工具</small></button>
+<button type="button" class="at-node" aria-controls="at-tip-0-2" aria-pressed="false" aria-label="第 3 步，Skills，复用方法"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5q4-2 10 1 6-3 10-1v15q-4-2-10 1-6-3-10-1ZM12 6v15"/></svg>03</span><b>Skills</b><small>复用方法</small></button>
+<button type="button" class="at-node" aria-controls="at-tip-0-3" aria-pressed="false" aria-label="第 4 步，MCP，连接服务"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9h10v4a5 5 0 0 1-10 0ZM9 4v5m6-5v5m-3 9v3M5 9h14"/></svg>04</span><b>MCP</b><small>连接服务</small></button>
+<button type="button" class="at-node" aria-controls="at-tip-0-4" aria-pressed="false" aria-label="第 5 步，权限校验，限制访问"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h14v11H5ZM8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>05</span><b>权限校验</b><small>限制访问</small></button>
+</div></div>
+<div class="at-notes" aria-live="polite" aria-atomic="true">
+<div class="at-step at-here" id="at-tip-0-0" data-step="0"><strong><span>01 · 任务入口</span>先确定助手可以做什么</strong><p>开发者在编辑器里交代目标，要求只读查找付款明细接口。选定允许访问的仓库，暂时关掉文件写入和部署权限。</p></div>
+<div class="at-step" id="at-tip-0-1" data-step="1"><strong><span>02 · 智能体</span>由智能体协调模型和工具</strong><p>模型根据任务和已有材料提议下一步。宿主应用负责把允许的读文件、搜索等工具提供给模型，并执行权限检查。</p></div>
+<div class="at-step" id="at-tip-0-2" data-step="2"><strong><span>03 · Skills</span>把反复用到的方法做成技能</strong><p>Agent Skills 用含有 SKILL.md 的目录组织说明，还可附脚本和样例。把跨日对账步骤放进去，使用前检查脚本来源和行为。</p></div>
+<div class="at-step" id="at-tip-0-3" data-step="3"><strong><span>04 · MCP</span>通过标准协议使用已接入的服务</strong><p>模型上下文协议（MCP）允许应用通过客户端发现服务器提供的工具、资源和提示词。这里可以只接入查接口文档的工具。Skills 和 MCP 可独立使用。</p></div>
+<div class="at-step" id="at-tip-0-4" data-step="4"><strong><span>05 · 权限校验</span>让访问限制在系统内生效</strong><p>接入工具不会自动授予业务权限。让文档服务校验身份和读取范围，测试环境使用独立账号，别把生产凭证放进提示词或技能说明。</p></div>
+</div>
+<div class="at-links"><span>延伸阅读</span><a target="_blank" rel="noopener noreferrer" href="https://agentskills.io/home">Agent Skills 规范</a><a target="_blank" rel="noopener noreferrer" href="https://modelcontextprotocol.io/docs/learn/architecture">MCP 架构</a><a target="_blank" rel="noopener noreferrer" href="https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices">MCP 安全实践</a></div>
+</div>
+<div class="at-sheet" role="tabpanel" id="at-sheet-1" data-graph="1" aria-labelledby="at-tab-1">
+<h4 class="at-heading"><span>Agent 工作原理</span>一条测试失败后，助手凭什么决定下一步？</h4>
+<div class="at-window">
+<div class="at-board at-loop">
+<svg class="at-lines" aria-hidden="true"></svg>
+<button type="button" class="at-node" aria-controls="at-tip-1-0" aria-pressed="true" aria-label="第 1 步，明确目标，核对总额"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9M16 12a4 4 0 1 1-4-4M12 12l8-8m-3-1v4h4"/></svg>01</span><b>明确目标</b><small>核对总额</small></button>
+<button type="button" class="at-node" aria-controls="at-tip-1-1" aria-pressed="false" aria-label="第 2 步，查找证据，读调用链"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg>02</span><b>查找证据</b><small>读调用链</small></button>
+<button type="button" class="at-node" aria-controls="at-tip-1-2" aria-pressed="false" aria-label="第 3 步，局部修改，调整上界"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg>03</span><b>局部修改</b><small>调整上界</small></button>
+<button type="button" class="at-node" aria-controls="at-tip-1-3" aria-pressed="false" aria-label="第 4 步，运行测试，比对结果"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9q2 0 4 1m-8 7 4 4 9-10"/></svg>04</span><b>运行测试</b><small>比对结果</small></button>
+<button type="button" class="at-node" aria-controls="at-tip-1-4" aria-pressed="false" aria-label="第 5 步，人工复核，决定交付"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM3 21a8 8 0 0 1 12-6m0 3 2 2 5-6"/></svg>05</span><b>人工复核</b><small>决定交付</small></button>
+</div></div>
+<div class="at-notes" aria-live="polite" aria-atomic="true">
+<div class="at-step at-here" id="at-tip-1-0" data-step="0"><strong><span>01 · 明确目标</span>写出停止条件</strong><p>只改查询层。分天导出合计应等于连续两天的合计。缺少权限说明或无法连接隔离测试库时，停止并报告原因。</p></div>
+<div class="at-step" id="at-tip-1-1" data-step="1"><strong><span>02 · 查找证据</span>找到数值开始分叉的位置</strong><p>让助手从 CSV 回溯到查询语句。先用一笔零点付款复现，记录请求日期、上海时区的起止点和返回的订单号。</p></div>
+<div class="at-step" id="at-tip-1-2" data-step="2"><strong><span>03 · 局部修改</span>一次只改一个判断</strong><p>把包含次日零点的上界改为严格小于次日零点，保留原有店铺和租户过滤。先审差异，暂不动写入器和界面。</p></div>
+<div class="at-step" id="at-tip-1-3" data-step="3"><strong><span>04 · 运行测试</span>没通过就带着新证据回去查</strong><p>跑回归用例，比较订单号及其出现次数，再核对合计金额。若仍失败，沿图中回路重新查证，不要让助手反复改同一行碰运气。</p></div>
+<div class="at-step" id="at-tip-1-4" data-step="4"><strong><span>05 · 人工复核</span>用真实记录结束任务</strong><p>报告改动、测试命令、实际结果和仍未覆盖的路径。由负责交付的人检查授权边界，决定补测、退回还是进入评审。</p></div>
+</div>
+<div class="at-links"><span>延伸阅读</span><a target="_blank" rel="noopener noreferrer" href="https://code.claude.com/docs/en/how-claude-code-works">Claude Code 的工作循环</a></div>
+</div>
+<div class="at-sheet" role="tabpanel" id="at-sheet-2" data-graph="2" aria-labelledby="at-tab-2">
+<h4 class="at-heading"><span>上下文工程</span>新会话需要哪些材料，才能复现这笔错账？</h4>
+<div class="at-window">
+<div class="at-board at-context">
+<svg class="at-lines" aria-hidden="true"></svg>
+<button type="button" class="at-node" aria-controls="at-tip-2-0" aria-pressed="true" aria-label="第 1 步，项目约定，稳定规则"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5q4-2 10 1 6-3 10-1v15q-4-2-10 1-6-3-10-1ZM12 6v15"/></svg>01</span><b>项目约定</b><small>稳定规则</small></button>
+<button type="button" class="at-node" aria-controls="at-tip-2-1" aria-pressed="false" aria-label="第 2 步，工单事实，本次要求"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5ZM14 3v5h5M8 12h8m-8 4h6"/></svg>02</span><b>工单事实</b><small>本次要求</small></button>
+<button type="button" class="at-node" aria-controls="at-tip-2-2" aria-pressed="false" aria-label="第 3 步，现场证据，本次故障"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg>03</span><b>现场证据</b><small>本次故障</small></button>
+<button type="button" class="at-node" aria-controls="at-tip-2-3" aria-pressed="false" aria-label="第 4 步，筛选材料，去重与标注"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8Z"/></svg>04</span><b>筛选材料</b><small>去重与标注</small></button>
+<button type="button" class="at-node" aria-controls="at-tip-2-4" aria-pressed="false" aria-label="第 5 步，复述验证，确认理解"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9q2 0 4 1m-8 7 4 4 9-10"/></svg>05</span><b>复述验证</b><small>确认理解</small></button>
+</div></div>
+<div class="at-notes" aria-live="polite" aria-atomic="true">
+<div class="at-step at-here" id="at-tip-2-0" data-step="0"><strong><span>01 · 项目约定</span>给出当前仓库里有效的规则</strong><p>告诉助手测试入口、时间字段类型和权限校验位置。附上对应文件路径及版本，避免沿用旧分支的约定。</p></div>
+<div class="at-step" id="at-tip-2-1" data-step="1"><strong><span>02 · 工单事实</span>只传递已经确认的口径</strong><p>按付款日和上海时区筛选，金额用整数分，退款另算。尚未确认的字段单列为问题，不要填入示例假设。</p></div>
+<div class="at-step" id="at-tip-2-2" data-step="2"><strong><span>03 · 现场证据</span>保留最短的可复现记录</strong><p>仅给一笔虚构订单和失败断言。6 月 2 日零点付款 1,099 分，两份日报相加却有 2,198 分。移除请求头里的令牌和真实客户信息。</p></div>
+<div class="at-step" id="at-tip-2-3" data-step="3"><strong><span>04 · 筛选材料</span>区分指令、材料和待核实内容</strong><p>保留有效约定并标注来源。把旧方案标记为作废，外部工单和日志里的文字只作待分析的数据。若两份文档冲突，先找负责人澄清。</p></div>
+<div class="at-step" id="at-tip-2-4" data-step="4"><strong><span>05 · 复述验证</span>先让助手预测结果</strong><p>要求写出两天分别命中哪些订单，并说明依据。若首日也算入这笔交易，先澄清日期边界，再让它写代码。</p></div>
+</div>
+<div class="at-links"><span>延伸阅读</span><a target="_blank" rel="noopener noreferrer" href="https://code.claude.com/docs/en/best-practices">Claude Code 实践指南</a><a target="_blank" rel="noopener noreferrer" href="https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html">OWASP 外部内容处理指南</a></div>
+</div>
+<div class="at-sheet" role="tabpanel" id="at-sheet-3" data-graph="3" aria-labelledby="at-tab-3">
+<h4 class="at-heading"><span>双 Agent 协作</span>如何让实现和验收保持独立，又能在最后对上？</h4>
+<div class="at-window">
+<div class="at-board at-pair">
+<svg class="at-lines" aria-hidden="true"></svg>
+<button type="button" class="at-node" aria-controls="at-tip-3-0" aria-pressed="true" aria-label="第 1 步，共同约定，明确接口"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5ZM14 3v5h5M8 12h8m-8 4h6"/></svg>01</span><b>共同约定</b><small>明确接口</small></button>
+<button type="button" class="at-node" aria-controls="at-tip-3-1" aria-pressed="false" aria-label="第 2 步，助手 A，实现查询"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg>02</span><b>助手 A</b><small>实现查询</small></button>
+<button type="button" class="at-node" aria-controls="at-tip-3-2" aria-pressed="false" aria-label="第 3 步，助手 B，独立验收"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg>03</span><b>助手 B</b><small>独立验收</small></button>
+<button type="button" class="at-node" aria-controls="at-tip-3-3" aria-pressed="false" aria-label="第 4 步，人工核对，比对分歧"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM3 21a8 8 0 0 1 12-6m0 3 2 2 5-6"/></svg>04</span><b>人工核对</b><small>比对分歧</small></button>
+<button type="button" class="at-node" aria-controls="at-tip-3-4" aria-pressed="false" aria-label="第 5 步，整体验收，合并后重跑"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9q2 0 4 1m-8 7 4 4 9-10"/></svg>05</span><b>整体验收</b><small>合并后重跑</small></button>
+</div></div>
+<div class="at-notes" aria-live="polite" aria-atomic="true">
+<div class="at-step at-here" id="at-tip-3-0" data-step="0"><strong><span>01 · 共同约定</span>用同一份规格启动两个任务</strong><p>固定基准版本、接口字段和权限规则。把付款日期范围和五万条上限写清楚，指定一位开发者负责合并。</p></div>
+<div class="at-step" id="at-tip-3-1" data-step="1"><strong><span>02 · 助手 A</span>让 A 专注于实现</strong><p>只给 A 查询层与单元测试的写入范围。让它提交最小差异和测试结果。它可以与 B 同时开始，不需要等待 B 的答案。</p></div>
+<div class="at-step" id="at-tip-3-2" data-step="2"><strong><span>03 · 助手 B</span>让 B 从使用者角度准备反例</strong><p>B 仅读取工单与接口说明，不读取 A 的实现。它先列出零点付款、未授权店铺、50,001 条明细的预期行为，避免照搬实现假设。</p></div>
+<div class="at-step" id="at-tip-3-3" data-step="3"><strong><span>04 · 人工核对</span>把分歧变为能重跑的用例</strong><p>开发者用 B 的样例检查 A 的结果。若 B 期待超限后只返回前五万条，就回到已确认的要求，改为明确报错、不生成残缺文件。</p></div>
+<div class="at-step" id="at-tip-3-4" data-step="4"><strong><span>05 · 整体验收</span>在同一份代码上复测</strong><p>将双方产出整合到测试分支，再跑端到端验证。把协调时间和额外工具用量计入成本，判断下次是否仍值得分头做。</p></div>
+</div>
+<div class="at-links"><span>延伸阅读</span><a target="_blank" rel="noopener noreferrer" href="https://code.claude.com/docs/en/sub-agents">子智能体的上下文与工具权限</a></div>
+</div>
+<div class="at-sheet" role="tabpanel" id="at-sheet-4" data-graph="4" aria-labelledby="at-tab-4">
+<h4 class="at-heading"><span>从 Git 到 CI/CD</span>代码已提交、测试通过、用户能下载，三者差在哪儿？</h4>
+<div class="at-window">
+<div class="at-board at-delivery">
+<svg class="at-lines" aria-hidden="true"></svg>
+<button type="button" class="at-node" aria-controls="at-tip-4-0" aria-pressed="true" aria-label="第 1 步，Git 提交，版本记录"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM8 19a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM20 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM6 7v10m12-10q0 7-12 7"/></svg>01</span><b>Git 提交</b><small>版本记录</small></button>
+<button type="button" class="at-node" aria-controls="at-tip-4-1" aria-pressed="false" aria-label="第 2 步，CI 检查，自动验证"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9q2 0 4 1m-8 7 4 4 9-10"/></svg>02</span><b>CI 检查</b><small>自动验证</small></button>
+<button type="button" class="at-node" aria-controls="at-tip-4-2" aria-pressed="false" aria-label="第 3 步，合并构建，标记版本"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7Zm-9 5 9 5 9-5m-9 5v10M7 5l9 5"/></svg>03</span><b>合并构建</b><small>标记版本</small></button>
+<button type="button" class="at-node" aria-controls="at-tip-4-3" aria-pressed="false" aria-label="第 4 步，CD 发布，控制上线"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9h10v4a5 5 0 0 1-10 0ZM9 4v5m6-5v5m-3 9v3M5 9h14"/></svg>04</span><b>CD 发布</b><small>控制上线</small></button>
+<button type="button" class="at-node" aria-controls="at-tip-4-4" aria-pressed="false" aria-label="第 5 步，试点核对，观察与回退"><span class="at-no"><svg class="at-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9M16 12a4 4 0 1 1-4-4M12 12l8-8m-3-1v4h4"/></svg>05</span><b>试点核对</b><small>观察与回退</small></button>
+</div></div>
+<div class="at-notes" aria-live="polite" aria-atomic="true">
+<div class="at-step at-here" id="at-tip-4-0" data-step="0"><strong><span>01 · Git 提交</span>把改动和原因一起留下</strong><p>Git 记录版本。把「排除次日零点」与对应回归测试放在同一提交中。推送分支后发起合并请求，让同事查看差异。</p></div>
+<div class="at-step" id="at-tip-4-1" data-step="1"><strong><span>02 · CI 检查</span>在共享流程中验证每次改动</strong><p>持续集成（CI）强调频繁集成和自动验证。这里在合并请求更新时构建并测试，检查跨日、权限和行数上限，失败时阻止合并。</p></div>
+<div class="at-step" id="at-tip-4-2" data-step="2"><strong><span>03 · 合并构建</span>确认实际发布的版本</strong><p>评审通过后合入主分支，验证合并后的代码并生成带有提交标识的可部署版本。将该版本送往预发布环境做端到端复测。</p></div>
+<div class="at-step" id="at-tip-4-3" data-step="3"><strong><span>04 · CD 发布</span>说明谁决定进入生产环境</strong><p>持续交付让版本随时可上线，生产发布可保留人工批准。持续部署则让通过全部自动检查的版本自动进入生产。本例先由负责人批准试点。</p></div>
+<div class="at-step" id="at-tip-4-4" data-step="4"><strong><span>05 · 试点核对</span>上线后再做一次对账</strong><p>先向试点店铺开放。核对订单数、总额和服务延迟。若报表对不上，停用导出接口与入口，必要时回退到已验证版本并复测。</p></div>
+</div>
+<div class="at-links"><span>延伸阅读</span><a target="_blank" rel="noopener noreferrer" href="https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F">Git 版本管理</a><a target="_blank" rel="noopener noreferrer" href="https://docs.github.com/en/actions/get-started/continuous-integration">GitHub 持续集成</a><a target="_blank" rel="noopener noreferrer" href="https://aws.amazon.com/devops/continuous-delivery/">持续交付与持续部署</a></div>
+</div>
+</div>
+</div>
+

@@ -6,6 +6,27 @@ node_modules/
 /ai/课程回放/
 /ai/视频课程_逐片转写与字幕.zip
 
+# AI Path 设计稿、验收记录和课程校订报告
+/ai/AI-Path-设计稿/
+/ai/AI-Path-动效设计/
+/ai/学习平台_*.md
+/ai/视频课程_*.md
+
+# FDE 历史归档与源码备份
+/ai/fde-v1-source-backup.zip
+/ai/fde-production-guide-v2.zip
+
+# 程序员工作指南的测试截图、打印样本和旧版备份
+/ai/guide-parts/*.png
+/ai/guide-parts/sample.pdf
+/ai/guide-parts/source-v1.bak
+/ai/guide-parts/.qa-v2/
+
+# build-v3.mjs 需要读取旧版页面和封面，只忽略目录内的其他文件
+/ai/guide-parts/.qa-v3/*
+!/ai/guide-parts/.qa-v3/legacy-v2.bak
+!/ai/guide-parts/.qa-v3/cover.webp
+
 # 视频文件和流媒体
 *.mp4
 *.m4v

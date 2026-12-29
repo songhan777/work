@@ -1,0 +1,26 @@
+<p>明天上班，先用十五分钟挑一张做过的工单，写下一个容易出错的边界，再请 AI 补充反例。接下来九十天，用同一个项目练习，方便回看哪些做法值得保留。</p>
+<div class="phase">
+  <h3>第 1–30 天 · 熟悉工具，摸清自己的工作节奏</h3>
+  <p>选一个工作中允许使用的 AI 工具。月底留下三份任务记录和一份自己能讲清楚的修复。</p>
+  <label class="task"><input type="checkbox" data-task="choose-ticket"><span>选一张已完成的工单，去掉客户信息，写出输入、预期结果和一个失败场景。</span></label>
+  <label class="task"><input type="checkbox" data-task="compare-cases"><span>先独立写三条测试，再让 AI 找遗漏。标记一条值得采纳的建议或说明拒绝理由。</span></label>
+  <label class="task"><input type="checkbox" data-task="trace-bug"><span>在本地复现一个缺陷，保留修复前失败、修复后通过的测试记录。</span></label>
+  <label class="task"><input type="checkbox" data-task="baseline"><span>记录三项同类小任务各自的实现、等待、审查和返工用时，标明并行时段与遗漏的缺陷，作为后续比较的起点。</span></label>
+</div>
+<div class="phase">
+  <h3>第 31–60 天 · 跑通一套可重复的交付流程</h3>
+  <p>选两张规模接近的真实工单，沿用相同的检查步骤。月底交付一份经实际使用修订过的模板。</p>
+  <label class="task"><input type="checkbox" data-task="brief"><span>写一份任务模板，列出目标、参考文件、禁止改动的范围、验收样例和测试命令。</span></label>
+  <label class="task"><input type="checkbox" data-task="review-plan"><span>用模板处理第一张工单，先审方案再生成代码，记录一处需要人来决定的取舍。</span></label>
+  <label class="task"><input type="checkbox" data-task="replay"><span>在第二张工单复用模板，请同事仅凭验收说明复测，补齐含糊的步骤。</span></label>
+  <label class="task"><input type="checkbox" data-task="measure"><span>按首月口径记录两次用时和遗漏的缺陷，找出最费时的环节，改进一个步骤。</span></label>
+</div>
+<div class="phase">
+  <h3>第 61–90 天 · 积累项目知识，自动执行重复检查</h3>
+  <p>把常被问到的规则和反复手动执行的操作留在项目里。月底用一次从零开始的复测验收成果。</p>
+  <label class="task"><input type="checkbox" data-task="notes"><span>整理三条业务规则，每条附一个反例、对应代码位置和最近核对日期。</span></label>
+  <label class="task"><input type="checkbox" data-task="automate"><span>把一项高频检查写成可重复运行的命令，分别用正确和错误样例验证输出。</span></label>
+  <label class="task"><input type="checkbox" data-task="clean-run"><span>开启新会话，只提供项目说明和样例，验证能否重现检查过程，补上缺失的依赖说明。</span></label>
+  <label class="task"><input type="checkbox" data-task="retrospective"><span>回顾九十天的记录，列出一项保留、一项停用和一项继续试验的做法，附上理由。</span></label>
+</div>
+<div class="takeaway"><strong>复盘时，把审查和返工一起算进去</strong><p>如果生成代码少用二十分钟，核对结果却多用半小时，就检查哪条约束本该提前说明。几张工单只够帮你找到线索，下一轮用相近任务再验证一次。</p></div>

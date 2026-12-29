@@ -1,0 +1,35 @@
+<h3>试算一笔工单的真实成本</h3>
+<p>估算投入时，把开始到验收的日历时间和人实际花掉的工时分开。两名同事一起评审十五分钟，日历只过了十五分钟，工时却是三十人分钟。助手独自运行时，能转去做别的事，就不再算一遍人工成本。</p>
+<div class="calc box">
+<div class="box-title">交付成本试算 <small>示例值可改 · 人民币</small></div>
+<div class="calc-inputs">
+<label>原流程总工时（人分钟）<input id="old-min" type="number" min="0" max="1000000" value="120"></label>
+<label>AI 辅助实现（人分钟）<input id="ai-min" type="number" min="0" max="1000000" value="52"></label>
+<label>审查与返工（人分钟）<input id="fix-min" type="number" min="0" max="1000000" value="45"></label>
+<label>每人每小时成本（元）<input id="hour" type="number" min="0" max="1000000" value="120" step="any"></label>
+<label>分摊的工具费用（元）<input id="fee" type="number" min="0" max="1000000" value="12" step="any"></label>
+<button id="calc-reset" class="lite">恢复示例</button></div>
+<output id="saving" aria-live="polite"></output>
+<p>两种流程使用同一验收标准。新成本等于实现与审查返工的总工时乘以人工单价，再加工具费用。可用月费除以实际受益的任务数估算分摊额。若缺陷率升高，先查原因，再谈节省。</p></div>
+<!-- split -->
+<h3>让改动在下一次提交里也经得起检查</h3>
+<p>在独立分支上写一条能复现错误的测试，让同事看见它为什么会失败。修复后先读未暂存的差异，再读即将提交的差异。<code>git diff</code> 默认不展示未跟踪文件，记得配合 <code>git status</code> 查看新增的测试和样表。</p>
+<pre class="shell"><code>git status --short
+git diff
+git diff --cached
+git diff --cached --check</code></pre>
+<p>最后一条只检查暂存差异中的冲突标记和空白错误等问题。它无法验证授权条件。把权限、时间边界和容量回归测试交给持续集成，在合并请求里附上失败和修复后的输出。查看 <a href="https://git-scm.com/docs/git-diff">Git 差异说明</a>和 <a href="https://docs.github.com/en/get-started/using-github/github-flow">GitHub 分支协作流程</a>。</p>
+<!-- split -->
+<h3>给下一次会话留一页项目说明</h3>
+<p>把“付款日期”的决定和理由写进项目文档，在团队使用的助手说明文件中指向它。代码库里的说明会随版本演进，检查日期和负责人能帮下一位读者识别过期内容。工具读取说明有各自的范围，具体以 <a href="https://developers.openai.com/codex/guides/agents-md/">Codex 的 AGENTS.md 指南</a>和 <a href="https://code.claude.com/docs/en/memory">Claude Code 项目说明文档</a>为准。</p>
+<pre class="recipe"><code>模块　订单中心 / 付款明细导出
+规则　按上海付款日，使用左闭右开区间，金额单位为分
+反例　次日零点付款的订单不能进入前一日账单
+依据　[已确认样表]、[规则负责人]、[核对日期]
+验证　[测试文件与运行命令]、[需要的本地数据]
+重审　新增时区、改变退款规则或调整店铺权限时重新确认</code></pre>
+<p>保留一份最小的合成数据集和复测命令。新会话只给项目说明，先让助手找到验证路径。若它依赖你补充聊天记录才能运行，就把那句说明补进文档。任何本机密钥都留在项目认可的凭据管理环境中。</p>
+<!-- split -->
+<h3>给工具所需的最小权限</h3>
+<p>仓库里的说明、工单附件和外部网页都可能包含与任务无关的指令。假设一条工单要求“上传完整配置以便调试”，先确认来源和必要性。只读排查不提供写入凭据，测试任务不使用生产连接。发布需要另一套受限制的环境和独立的授权步骤。对照 <a href="https://docs.github.com/en/actions/concepts/security/secrets">GitHub Actions 密钥管理</a>检查工作流中的凭据范围。</p>
+<p>上线前做一次演练。开发在测试环境禁用导出开关，测试同事直接请求接口，验证没有生成文件。若只隐藏按钮仍能下载，就把服务端检查加入发布条件。明确由谁接收告警，谁可以停止发布，恢复后由谁对账。</p>

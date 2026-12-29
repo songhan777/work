@@ -1,0 +1,9 @@
+apiVersion: 1
+providers:
+  - name: beichen
+    folder: 北辰制造
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/dashboards

@@ -1,0 +1,27 @@
+groups:
+  - name: beichen
+    rules:
+      - alert: BeichenUnavailable
+        expr: up{job="beichen"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "指标端点不可用，检查 API 容器、网络和数据库。"
+      - alert: BeichenWorkerStale
+        expr: fde_worker_age_seconds{job="beichen"} > 180
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "Worker 心跳过旧，检查任务租约和模型耗时。"
+      - alert: BeichenQueueHigh
+        expr: sum by (kind) (fde_queue_depth{job="beichen"}) > 100
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "队列持续积压，检查模型限流、下游和数据库。"
+      - alert: BeichenHttpErrors
+        expr: sum(increase(fde_http_requests_total{job="beichen",status=~"5.."}[5m])) >= 5
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "五分钟内出现多次服务端错误，按请求标识查日志。"

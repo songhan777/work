@@ -1,0 +1,42 @@
+const {chromium}=require('playwright'),path=require('path'),{pathToFileURL}=require('url'),assert=require('assert/strict')
+;(async()=>{
+const b=await chromium.launch({channel:'chrome',headless:true})
+const errors=[]
+try{
+for (const width of [375,1440]){
+const p=await b.newPage({viewport:{width,height:820},offline:true,reducedMotion:'no-preference'})
+p.on('pageerror',e=>{console.log(e);errors.push(e.message)})
+p.setDefaultTimeout(3200)
+await p.goto(pathToFileURL(path.resolve('./ai-programmer-guide.html')).href)
+const wait=(n=600)=>p.waitForTimeout(n)
+const click=async s=>{const el=p.locator(s).first(),box=await el.boundingBox();assert(box,s);await p.mouse.click(box.x+box.width/2,box.y+box.height/2);await wait(380)}
+assert(await p.evaluate(()=>window.canAnimate()&&bootstrap.Tab.VERSION==='5.3.8'))
+await wait()
+await click('.meta [data-open=quizzes]');await p.locator('[data-chapter="4"]').click();await wait()
+console.log('quiz top',await p.locator('[data-q="8"]').boundingBox())
+assert(await p.locator('#quiz4').isVisible())
+await click('.settings');await p.locator('#motion').click();await p.keyboard.press('Escape')
+assert(!await p.evaluate(()=>window.canAnimate()))
+await click('#nav-bench');await p.locator('[data-deep=atlas]').click();await wait()
+await p.locator('.at-next').first().click()
+await click('.search-opener')
+await p.fill('#query','模板')
+await p.keyboard.press('Escape')
+await p.locator('#back').click();await wait()
+await p.locator('.meta [data-open=map]').click()
+await p.locator('#drawer [data-route="4"]').click()
+await wait()
+await p.locator('#ch5 .quiz-toggle').click()
+await p.close()
+}
+const blocked=await b.newPage({offline:true,reducedMotion:'reduce'})
+blocked.on('pageerror',e=>errors.push(e.message))
+await blocked.addInitScript(()=>{Object.defineProperty(window,'localStorage',{get(){throw Error('no')}})})
+await blocked.goto(pathToFileURL(path.resolve('ai-programmer-guide.html')).href)
+await blocked.check('[data-task=trace-bug]')
+assert.equal(await blocked.locator('#count').textContent(),'1 / 12')
+assert(await blocked.locator('#storage').isVisible())
+assert(!errors.length,JSON.stringify(errors))
+console.log('PASS animated tabs / dialogs, motion disabled, storage blocked')
+}finally{await b.close()}
+})()

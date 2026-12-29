@@ -1,39 +1,34 @@
-# FDE 生产环境实战指南
+# FDE 生产环境实战指南 · V3.0
 
-双击 [fde-production-guide.html](fde-production-guide.html) 即可阅读。手册、流程图和示例源码都已内嵌，单独复制 HTML 也能使用。访问外部参考资料或首次安装接口依赖需要网络。
+先打开 [离线 HTML 手册](fde-production-guide.html)。正文、图、检索、源码和下载在本机可用。GitHub 及官方资料链接需要网络。运行应用需要单独启动服务。
 
-## 从同一个问题开始
+| 要完成的事 | 从哪里开始 | 完成标志 |
+| --- | --- | --- |
+| 读懂交付流程 | [15 阶段流程](fde-production-guide.html#ch2) 与 [18 份模板](templates.md) | 写出范围、验收样本、停止条件和交接人 |
+| 部署北辰制造 | [项目说明](example-project/README.md)、[部署与恢复](deployment-guide.md)、[配置字典](configuration-guide.md) | 登录工作台，发布资料，拿到当前版本的授权引文 |
+| 接入模型 | [模型与评测](model-guide.md)、[接口契约](api-reference.md)、[工作台](frontend-guide.md) | 真实连接探针通过，检查用量、引用和拒答 |
+| 复核设计 | [技术架构](architecture.md)、[性能与容量](performance.md)、[安全检查](security-checklist.md) | 复测跨租户隔离、撤版失效和工单去重 |
+| 从旧版迁移 | [V2 升级手册](upgrade-v2-to-v3.md)、[旧版项目](legacy-v2/README.md) | 核对用户映射、重建索引、单据数量和回退点 |
+| 组织试点 | [北辰试点](fde-production-guide.html#ch31)、[五个行业案例](industry-v3.md)、[上线清单](production-checklist.md) | 在现场跑完验收后再决定是否扩大范围 |
+| 处理异常 | [排障步骤](troubleshooting.md)、[质量报告](quality-report.md)、[差距分析](gap-analysis.md) | 区分本机可复现项与目标环境仍需验证的部分 |
 
-在导读页切换财务部和销售部，观察谁能看见《差旅报销办法》。第 2 章说明如何把这种差异写成可验收的需求，第 3～5 章解释权限如何传到代码。第 6～8 章给出实施预算、发布手册和质量门槛。选型与模板在第 9～10 章。
+## 启动一个隔离的开发实例
 
-- **项目负责人**可以先看第 6 章的十周排期，再调整第 4 章的收益假设。工期、成本、流量、客户和考核目标均为虚构教学案例。
-- **工程师**可先运行离线项目。无需模型密钥，无需数据库服务。真实 HTTP 工作台为可选路径。
-- **现场交付人员**可直接复制 [14 份工作模板](templates.md)。模板中留空的项目字段用于实际填写。
-- **复核人员**可查看 [质量检查与修复记录](quality-report.md)。
-
-## 运行离线示例
-
-在解压后的本目录打开终端，使用 Python 3.12。若 Windows 上只有 Python 启动器，可将命令中的 `python` 换成 `py -3.12`。
+进入 `example-project`。准备 Python 3.12、Docker Linux 容器和 Compose 插件。首次构建需要下载镜像和依赖。
 
 ```sh
-cd example-project
-python -B demo.py
-python -B -m app.agent
-python -B evaluate.py
-python -B -m unittest discover -s tests -v
+python scripts/manage.py init
+python scripts/manage.py start
+python scripts/manage.py smoke-test
 ```
 
-第一条 Python 命令依次演示财务问答、追问、销售拒答、反馈、工单申请、批准和统计。第二条演示模型提出工具调用后，业务系统如何确认并限制写入。第三条使用 12 条合成题做回归。纯标准库模式通过 8 项测试，另外 4 项按依赖条件跳过。
+访问 [本机工作台](http://127.0.0.1:8080/)。租户 `beichen`，管理员 `admin`，随机密码保存在本机 `.env` 的 `ADMIN_PASSWORD`。请勿分享该文件。默认开发模式返回原文摘录。`start` 自动校验配置、执行 `docker compose up -d --build` 并等待健康检查。
 
-## 运行可交互的本地服务
+生产环境在独立目录运行 `python scripts/manage.py init --mode production`，配置真实对话与向量服务后再启动。生产模式不允许只用摘录。服务经受控网关和 TLS 对外开放。配置和代码面向单机部署，本次实测为 Windows 原生临时服务，目标 Linux 容器环境仍需执行首次部署与验收。
 
-按 [项目使用说明](example-project/README.md) 安装依赖，在当前终端生成随机密钥和短时实验令牌，启动 Uvicorn 后访问 [本机控制台](http://127.0.0.1:8000/)。用 lin 申请工单，用 bo 验证部门隔离，再由 mei 审核或上传 UTF-8 制度文件。不要把签名密钥粘贴到浏览器中。
+## 版本和资料
 
-手册里的身份切换是说明性演示。实际业务规则由 Python 后端实施。本机版本使用 SQLite、字符二元组检索和原文摘录，离线演练不调用外部模型。可选适配器和容器清单有各自的前提条件，请勿直接用于生产数据。
-
-## 阅读与导出
-
-- 使用 Ctrl + K 或 ⌘ + K 搜索正文、图表和折叠源码。按 Enter 跳转首个结果。
-- 在图表右上角打开大图，可缩放或适应窗口。宽表与长代码可横向滚动。
-- 第 5 章提供同一份示例项目的内嵌 ZIP 下载，第 10 章提供模板下载。
-- 顶部打印按钮会临时展开源码。选择 A4 和“另存为 PDF”即可导出。长文档建议先在打印预览中选定需要的页码。
+- 第 1～16 章保留 V2 教学路线。第 5 章的 SQLite 工程单独保存在 `legacy-v2`。
+- 第 17～33 章覆盖 V3。第 18 章可直接下载与 `example-project` 一致的部署包。第 34 个入口是 [参考资料](fde-production-guide.html#ch34)。
+- [GitHub 调研](github-research.md)、[项目对照表](project-comparison.md)、[固定提交快照](github-projects.json)、[学习路线](learning-roadmap.md) 和 [变更记录](CHANGELOG.md) 可独立阅读。
+- 完整压缩包包含 [手册构建与复测脚本](../build-guide/README.md)。单独部署包仅包含应用和配套脚本。两者都不含已生成的密码、权重、数据库或客户资料。

@@ -48,14 +48,15 @@ def make_cover():
     return ''.join(pieces)+'</svg>'
 def cover():
     return '''<header class="intro" id="start">
-    <div class="eyebrow"><i></i> FORWARD DEPLOYED ENGINEERING</div>
+    <div class="eyebrow"><i></i> FORWARD DEPLOYED ENGINEERING <span class="edition">V3.0</span></div>
     <h1>FDE 生产环境实战指南</h1>
-    <p>跟随一个企业知识助手的交付过程，从第一次客户访谈，到系统上线后的值班与复盘。</p>
-    <div class="buttons"><a class="btn primary" href="#ch2">查看工作流程 <span>→</span></a><a class="btn" href="#ch5"><span class="braces">&lt;/&gt;</span> 运行示例项目</a></div>
+    <p>用北辰制造的知识与工单系统，走过客户访谈、模型接入、权限验证与生产部署。</p>
+    <div class="buttons"><a class="btn primary" href="#ch18">V3 项目与源码 <span>→</span></a><a class="btn" href="#ch26">部署指南</a><a class="btn" href="#ch11">GitHub 项目库</a><a class="btn" href="#ch2">交付流程</a></div>
     </header>
     <div class="showcase"><div class="art">'''+make_cover()+'''</div>
     <div class="try"><div class="trytop"><div class="tiny">北辰制造 · 虚构案例</div><div class="switch" aria-label="切换演示身份" role="group"><button data-dept="fin" aria-pressed="true">财务部</button><button data-dept="sales" aria-pressed="false">销售部</button></div></div>
     <strong>差旅报销需要哪些材料？</strong>
     <div aria-live="polite" id="demoans"><span>差旅报销需要发票、行程单和审批单。</span><small>《差旅报销办法》v1 · 片段 1</small></div>
     </div></div>
-    <div class="introfoot">切换部门，观察同一问题的可见证据如何变化。此处为离线演示，<a href="#ch4">查看权限设计 →</a></div>'''
+    <div class="introfoot">切换部门，观察同一问题的可见证据如何变化。此处为离线演示，<a href="#ch4">查看权限设计 →</a></div>
+    <div class="quicklinks"><a href="#ch17"><b>17</b>技术架构</a><a href="#ch22"><b>22</b>模型接入</a><a href="#ch25"><b>25</b>工作台</a><a href="#ch31"><b>31</b>客户实战</a></div>'''

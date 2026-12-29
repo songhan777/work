@@ -136,7 +136,7 @@ function indexDocument(){
  let node,prev,heading='导读';
  while(node=walker.nextNode()){
   const el=node.parentElement;
-  if((!node.textContent.trim()&&!el.closest('pre'))||el.closest('button, .codebar, .coverart, output'))continue;
+  if((!node.textContent.trim()&&!el.closest('pre'))||el.closest('button, .codebar, .coverart, output, select, #taskstats, #ctable, #rcount, #nohits'))continue;
   const item=el.closest('h1,h2,h3,h4,p,li,td,th,dd,dt,summary,pre,figcaption,figure,.note,.warn,.card')||el.closest('div')||el;
   if(item.matches('h1,h2,h3'))heading=item.textContent;
   if(!prev||prev.item!==item){prev={item,heading,txt:'',nodes:[]};index.push(prev)}
@@ -145,7 +145,9 @@ function indexDocument(){
 }
 function jump(row,n,term){
  search.close();
- const el=row.item, det=el.closest('details');if(det)det.open=true;
+ const el=row.item;
+ if(el.closest('.repo')?.hidden)$('#resetrepos').click();
+ for(let det=el.closest('details');det;det=det.parentElement?.closest('details'))det.open=true;
  const last=row.nodes.filter(([node,start])=>start<=n).at(-1);
  let r;
  if(last){

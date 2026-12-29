@@ -1,0 +1,88 @@
+.edition,.flag{display:inline-block;border-radius:5px;background:var(--a1);color:var(--teal);font-weight:650;padding:2px 7px;letter-spacing:.4px;font-size:12px}
+.edition{margin-left:.5em;vertical-align:1px}
+.v2split{border-top:1px solid var(--line);padding:13px 12px 5px;margin-top:9px;font-size:11px;color:var(--teal);letter-spacing:1.3px;font-weight:700}
+.nrow>a{padding-block:8px}
+.quicklinks{display:grid;grid-template-columns:repeat(4,1fr);margin-top:28px;padding:16px 0;border-block:1px solid var(--line)}
+.quicklinks a{font-size:14px;line-height:1.4;display:flex;align-items:center;gap:10px;justify-content:center;text-decoration:none;color:var(--sub)}
+.quicklinks a+a{border-left:1px solid var(--line)}
+.quicklinks b{font-family:Consolas,monospace;color:var(--teal);font-size:24px;letter-spacing:-.5px}
+.quicklinks small{font-size:12px;margin-left:-5px}
+.quicklinks a:hover{text-decoration:underline;color:var(--teal)}
+.filters,#taskstats{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:12px}
+.filters label{font-size:13px;color:var(--sub);min-width:0;font-weight:600}
+.filters input,.filters select{display:block;margin-top:5px;width:100%;height:42px;line-height:1.5;font:inherit;font-weight:400;font-size:14px;padding:8px 9px;border-radius:8px;background:var(--paper);border:1px solid var(--line);color:var(--ink)}
+.repotools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 0;background:var(--bar);backdrop-filter:blur(13px);font-size:13px;line-height:1.4;position:sticky;top:var(--top);z-index:5;border-bottom:1px solid var(--line);margin-bottom:16px}
+#rcount{font:600 16px/1.2 Consolas,monospace;color:var(--teal)}
+.repotools button:disabled{opacity:.6;cursor:default}
+#compare{margin-left:auto;padding:9px 14px;font-size:13px}
+#ctable{scroll-margin-top:calc(var(--top) + 80px)}
+#ctable td,#ctable thead th{min-width:14em}
+#ctable th:first-child{min-width:7em;position:sticky;left:0;background:var(--panel);z-index:1}
+#repos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.repo{min-width:0;display:flex;flex-direction:column;align-self:stretch;border:1px solid var(--line);border-radius:13px;padding:20px;background:var(--paper);font-size:14px;line-height:1.75;box-shadow:0 3px 9px var(--shadow)}
+.repo.picked{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+.repo .meta,.repofoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}
+.repo .meta{color:var(--sub);font-size:12px}
+.repo .meta b{font-size:14px;font-variant-numeric:tabular-nums;color:var(--teal)}
+.repo h4,.study h4{font-size:19px;margin:8px 0 2px}
+.repo p{margin:10px 0}
+.rname,.pointers a{font:13px/1.6 Consolas,monospace;overflow-wrap:anywhere}
+.rname a,.pointers a{color:var(--blue)}
+.rnums,.stack{font-size:12.5px;color:var(--sub)}
+.stack{color:var(--blue);margin-bottom:6px}
+.repo details{border:0;margin:10px 0 14px}
+.repo summary,.tree summary{font-size:13.5px;border-radius:6px;padding:7px 11px}
+.repo details p{font-size:13px}
+.repofoot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
+.repofoot label,.release label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.repofoot label{margin-right:auto}
+input[type=checkbox],progress{accent-color:var(--solid)}
+input[type=checkbox]{width:17px;height:17px;flex-shrink:0;margin:0;cursor:pointer}
+.study{border-top:1px solid var(--line);padding:28px 0 10px;margin-top:22px}
+.study h4{font-size:22px}
+.study .rname{margin:5px 0 15px;font-size:14px}
+.pointers{padding-left:20px;font-size:14px}
+.pointers span{color:var(--sub)}
+.tree details{border:none}
+.tree details summary{padding:3px 8px;background:var(--paper);color:var(--body);border-bottom:none}
+.tree ul{border-left:1px dashed var(--a2);padding-left:12px;margin:8px 0 8px 16px;list-style:none}
+.tree>ul{margin:16px}
+.tree a{font:13px/1.6 Consolas,monospace}
+#progresscard,.release{padding:22px;background:var(--pale);border:1px solid var(--line);border-radius:12px;margin:20px 0}
+#taskstats{grid-template-columns:repeat(4,1fr);margin:10px 0}
+#taskstats div{min-width:0}
+#taskstats span{font-size:14px;color:var(--teal);font-weight:600}
+#taskstats progress{display:block;width:100%;height:11px;margin:6px 0}
+#progressinfo{color:var(--sub);font-size:13px}
+.release label{align-items:flex-start;line-height:1.8;gap:12px;font-size:15px}
+.release input{margin-top:5px}
+.release label+label{margin-top:10px}
+label.complete{font-weight:650;color:var(--teal)}
+@media(max-width:800px){
+ .filters,#taskstats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .quicklinks a{flex-direction:column;gap:4px;font-size:12px}
+ .repo{padding:16px}
+}
+@media(max-width:690px){
+ #repos{grid-template-columns:1fr}
+ .intro .buttons a:first-child{width:100%}
+ .intro .buttons a:not(:first-child){flex:1;padding-inline:6px;min-width:max-content}
+ .repotools{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;text-align:center;padding:10px 0}
+ .repotools button{font-size:13px}
+ #compare{margin-left:0;padding:8px 2px}
+ #ctable{scroll-margin-top:calc(var(--top) + 100px)}
+ #progresscard,.release{padding:15px}
+ .study h4{font-size:19px}
+ .intro .eyebrow{letter-spacing:.7px}
+}
+@media print{
+ #repos{display:block}
+ #repos .repo[hidden],#repos .repo{display:block!important;break-inside:avoid;padding:12px;margin:12px 0;box-shadow:none;border:1px solid var(--line)}
+ .repo p,.repo details p,.repo .meta,.repo .rnums,.repo .stack{margin:3px 0;padding:0;font-size:9pt}
+ .repo h4{font-size:12pt}
+ .repo details,.tree details{margin:4px 0}
+ .repofoot label,.filters,.repotools,#ctable,#nohits{display:none!important}
+ .release,#progresscard,.tree,.p14-flows{break-inside:avoid}
+ .study .eyebrow,.study .rname{break-after:avoid}
+ .quicklinks{margin-top:12px}
+}
